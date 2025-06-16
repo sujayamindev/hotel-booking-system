@@ -29,9 +29,23 @@ const Header = () => {
   };
 
   return (
-    <AppBar position="fixed" sx={{ backgroundColor: 'white', boxShadow: 'none', borderBottom: '1px solid #e0e0e0' }}>
+    <AppBar 
+    position="fixed" 
+    sx={{      
+      backgroundColor: 'white',      
+      boxShadow: 'none', 
+      borderBottom: '1px solid #e0e0e0',
+      height: '60px'
+      }}>
       <Container maxWidth="xl">
-        <Toolbar disableGutters>
+        <Toolbar 
+          disableGutters
+          sx={{ 
+            minHeight: '60px !important',
+            height: '60px',
+            display: 'flex',
+            alignItems: 'center'
+          }}>
           {/* Logo */}
           <Typography
             variant="h6"
@@ -113,14 +127,14 @@ const Header = () => {
             </Button>
           </Box>
 
-          {/* Currency and Language Selectors */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <FormControl size="small">
+          {/* Currency and Language Selectors */}          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, height: '100%' }}>
+            <FormControl size="small" sx={{ height: '100%' }}>
               <Select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
                 sx={{ 
                   minWidth: 100,
+                  height: '100%',
                   '& .MuiSelect-select': { py: 1 },
                   '& fieldset': { border: 'none' },
                 }}
@@ -129,14 +143,13 @@ const Header = () => {
                 <MenuItem value="USD">USD ($)</MenuItem>
                 <MenuItem value="EUR">EUR (€)</MenuItem>
               </Select>
-            </FormControl>
-
-            <FormControl size="small">
+            </FormControl>            <FormControl size="small" sx={{ height: '100%' }}>
               <Select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
                 sx={{ 
                   minWidth: 100,
+                  height: '100%',
                   '& .MuiSelect-select': { py: 1 },
                   '& fieldset': { border: 'none' },
                 }}

@@ -12,15 +12,20 @@ const HeroSection = () => {
   const [checkOut, setCheckOut] = useState(null);
   const [guests, setGuests] = useState(1);
 
-  return (
-    <Box
+  return (      
+    <Box      
       sx={{
-        position: 'relative',
-        minHeight: 'calc(100vh - 64px)', // Account for header height
+        position: 'relative',        
+        minHeight: 'calc(90vh - 60px)', // Account for header height
         display: 'flex',
         alignItems: 'center',
         bgcolor: '#f5f5f5',
-        mt: '64px', // Add margin top equal to header height
+        mt: '60px',
+        width: '100vw',
+        left: '50%',
+        right: '50%',
+        marginLeft: '-50vw',
+        marginRight: '-50vw',
         '&::before': {
           content: '""',
           position: 'absolute',
@@ -31,7 +36,9 @@ const HeroSection = () => {
           backgroundImage: `url('https://images.sonder.com/image/upload/q_auto:best,f_auto,w_992,ar_16:9,c_fill//v1704838486/sondercom/homepage/hero_carousel/01_Sonder_The_Winfield___Los_Angeles.jpg')`,
           backgroundPosition: 'center',
           backgroundSize: 'cover',
+          backgroundRepeat: 'no-repeat',
           opacity: 0.9,
+          width: '100%',
         }
       }}
     >
