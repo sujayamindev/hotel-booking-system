@@ -2,6 +2,7 @@ import { CssBaseline } from '@mui/material'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import MainLayout from './layouts/MainLayout'
 import Home from './pages/Home'
+import RoomsPage from './pages/RoomsPage'
 import './App.css'
 
 function App() {
@@ -11,6 +12,7 @@ function App() {
       <MainLayout>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/rooms" element={<RoomsPage />} />
         </Routes>
       </MainLayout>
     </BrowserRouter>

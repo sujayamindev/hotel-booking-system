@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Container, Paper, TextField, Button, IconButton, InputAdornment } from '@mui/material';
-import { KeyboardArrowLeft, KeyboardArrowRight, Search, Add, Remove, ArrowForward } from '@mui/icons-material';
+import { Box, Typography, Container, Paper, TextField, Button, IconButton } from '@mui/material';
+import { Search, Add, Remove, ArrowForward } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import hero1 from '../../assets/images/hero_01.webp';
 import hero2 from '../../assets/images/hero_02.webp';
 import hero3 from '../../assets/images/hero_03.webp';
@@ -9,10 +10,11 @@ import hero5 from '../../assets/images/hero_05.webp';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
+import dayjs from 'dayjs';
 import PersonIcon from '@mui/icons-material/Person';
 
 const HeroSection = () => {
+  const navigate = useNavigate();
   const [destination, setDestination] = useState('');
   const [checkIn, setCheckIn] = useState(null);
   const [checkOut, setCheckOut] = useState(null);
@@ -35,6 +37,21 @@ const HeroSection = () => {
 
     return () => clearInterval(interval);
   }, []);
+
+  const handleSearch = () => {
+    if (!destination || !checkIn || !checkOut) {
+      return; // Add error handling here if needed
+    }
+
+    const searchParams = new URLSearchParams({
+      destination,
+      checkIn: dayjs(checkIn).format('YYYY-MM-DD'),
+      checkOut: dayjs(checkOut).format('YYYY-MM-DD'),
+      guests: guests.toString()
+    });
+
+    navigate(`/rooms?${searchParams.toString()}`);
+  };
 
   return (      
     <Box      
@@ -283,6 +300,7 @@ const HeroSection = () => {
             </Box>
           </Box>          <Button
             variant="contained"
+            onClick={handleSearch}
             sx={{
               height: '48px',
               bgcolor: '#1b3a36',
