@@ -58,7 +58,7 @@ const HotelHeader = ({ destination }) => {
       {/* Banner Image */}
       <Box sx={{
         width: '100%',
-        height: '300px',
+        height: '350px',
         position: 'relative',
         '&::before': {
           content: '""',

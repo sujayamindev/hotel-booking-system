@@ -27,9 +27,6 @@ const RoomsPage = () => {
     bedType: 'King',
     maxOccupancy: '2 Adults',
     image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&h=500',
-    totalPrice: 1226,
-    rateType: 'Member Rate Prepay Non-refundable Non-changeable',
-    details: '6+ Nights, prepay in full, non-refundable if cancelled more than 1 day after booking'
   }, {
     id: 2,
     name: 'Premium Ocean View',
@@ -39,9 +36,6 @@ const RoomsPage = () => {
     bedType: 'Queen',
     maxOccupancy: '2 Adults',
     image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&h=500',
-    totalPrice: 1251,
-    rateType: 'Prepay Non-refundable Non-changeable',
-    details: '6+ Nights, prepay in full, non-refundable if cancelled more than 1 day after booking'
   }, {
     id: 3,
     name: 'Executive Suite',
@@ -51,9 +45,6 @@ const RoomsPage = () => {
     bedType: 'King',
     maxOccupancy: '3 Adults',
     image: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=800&h=500',
-    totalPrice: 2793,
-    rateType: 'Prepay Non-refundable Non-changeable',
-    details: '6+ Nights, prepay in full, non-refundable if cancelled more than 1 day after booking'
   }]);
 
   return (
@@ -76,7 +67,33 @@ const RoomsPage = () => {
             </Typography>
           </Box>
 
-          <Grid container spacing={3} sx={{ maxWidth: '800px', mx: 'auto' }}>
+          <Grid container spacing={3} 
+          sx={{ 
+            maxWidth: '70vw', 
+            mx: 'auto', 
+            backgroundColor: 'white', 
+            borderRadius: 2,
+            p: 4,
+            px: 10, 
+            }}>
+
+            <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+              <Typography 
+                sx={{ 
+                  bgcolor: '#f5f5f5',
+                  px: 1.5,
+                  py: 0.5,
+                  borderRadius: 1,
+                  color: '#666',
+                  fontWeight: 600,
+                  fontSize: 16,
+                  mb: -2
+                }}
+              >
+                {rooms.length} Room {rooms.length === 1 ? 'Type' : 'Types'} Available 
+              </Typography>
+            </Box>
+
             {rooms.map((room) => (
               <Grid item xs={12} key={room.id}>
                 <RoomCard room={room} />

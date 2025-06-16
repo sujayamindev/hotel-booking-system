@@ -42,17 +42,44 @@ const RoomCard = ({ room }) => {
       </Box>
 
       <CardContent sx={{ p: 3, flex: 1 }}>
-        <Typography variant="h5" 
-        href="#"
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+          <Typography variant="h5" 
+          sx={{ 
+            fontWeight: 600,
+            color: '#1a1a1a',
+          }}>
+            {room.name}
+          </Typography>
+          <Button
+            variant="outlined"
+            size="small"
+            sx={{
+              textTransform: 'none',
+              borderColor: ' #dddddd',
+              color: 'rgb(50, 50, 50)',
+              '&:hover': {
+                borderColor: '#999',
+                bgcolor: 'transparent'
+              },
+              fontSize: '0.85rem',
+              fontWeight: 500,
+              borderRadius: 5,
+            }}
+          >
+            View Room Details
+          </Button>
+        </Box>
+
+        <Typography
         sx={{ 
-          fontWeight: 600,
-          mb: 2,
+          fontWeight: 400,
+          fontSize: '0.9rem',
           color: '#1a1a1a',
         }}>
-          {room.name}
+          {room.description}
         </Typography>
 
-        <Box sx={{ mb: 'auto' }}>
+        <Box sx={{ mb: 'auto', mt: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
             <LocalOfferOutlinedIcon color="action" />
                 <Typography variant="body2" color="text.secondary">
@@ -71,7 +98,7 @@ const RoomCard = ({ room }) => {
                 textDecoration: 'line-through',
               }}
             >
-              was ${room.originalPrice}
+              was ${room.price + (room.price * 0.5)}
             </Typography>
           )}
           <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.5 }}>
@@ -82,7 +109,7 @@ const RoomCard = ({ room }) => {
               USD Avg/Night
             </Typography>
           </Box>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
             *Taxes and all fees included
           </Typography>
         </Box>
@@ -97,7 +124,8 @@ const RoomCard = ({ room }) => {
             mt: 2,
             fontSize: '1rem',
             '&:hover': {
-              bgcolor: '#1a1a1a'
+              bgcolor: 'rgb(92, 92, 92)',
+              boxShadow: 'none',
             },
             textTransform: 'none',
             fontWeight: 600,
