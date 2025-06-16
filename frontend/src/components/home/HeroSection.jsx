@@ -1,5 +1,11 @@
-import { useState } from 'react';
-import { Box, Typography, Container, Paper, TextField, Button } from '@mui/material';
+import { useState, useEffect } from 'react';
+import { Box, Typography, Container, Paper, TextField, Button, IconButton, InputAdornment } from '@mui/material';
+import { KeyboardArrowLeft, KeyboardArrowRight, Search, Add, Remove, ArrowForward } from '@mui/icons-material';
+import hero1 from '../../assets/images/hero_01.webp';
+import hero2 from '../../assets/images/hero_02.webp';
+import hero3 from '../../assets/images/hero_03.webp';
+import hero4 from '../../assets/images/hero_04.webp';
+import hero5 from '../../assets/images/hero_05.webp';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -11,6 +17,24 @@ const HeroSection = () => {
   const [checkIn, setCheckIn] = useState(null);
   const [checkOut, setCheckOut] = useState(null);
   const [guests, setGuests] = useState(1);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const backgroundImages = [
+    hero1,
+    hero2,
+    hero3,
+    hero4,
+    hero5
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prevIndex) => 
+        prevIndex === backgroundImages.length - 1 ? 0 : prevIndex + 1
+      );
+    }, 5000); // Change image every 5 seconds
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (      
     <Box      
@@ -32,18 +56,55 @@ const HeroSection = () => {
           top: 0,
           left: 0,
           right: 0,
-          bottom: 0,
-          backgroundImage: `url('https://images.sonder.com/image/upload/q_auto:best,f_auto,w_992,ar_16:9,c_fill//v1704838486/sondercom/homepage/hero_carousel/01_Sonder_The_Winfield___Los_Angeles.jpg')`,
+          bottom: 0,            
+          backgroundImage: `url(${backgroundImages[currentImageIndex]})`,
           backgroundPosition: 'center',
           backgroundSize: 'cover',
           backgroundRepeat: 'no-repeat',
           opacity: 0.9,
           width: '100%',
+          transition: 'background-image 0.5s ease-in-out',
+        },
+        '&::after': {
+          content: '""',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'linear-gradient(90deg,rgba(255, 251, 246, 0.6) 0%, rgba(255,255,255,0) 100%)',
+          pointerEvents: 'none',
+          zIndex: 1
         }
       }}
     >
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
-        <Box sx={{ color: 'white', mb: 4, textAlign: 'left' }}>
+      {/* Carousel Navigation */}
+      <Box sx={{ 
+        position: 'absolute', 
+        bottom: 20, 
+        left: '50%', 
+        transform: 'translateX(-50%)',
+        zIndex: 2,
+        display: 'flex',
+        gap: 1
+      }}>
+        {backgroundImages.map((_, index) => (
+          <Box
+            key={index}
+            onClick={() => setCurrentImageIndex(index)}
+            sx={{
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              backgroundColor: currentImageIndex === index ? 'white' : 'rgba(255,255,255,0.5)',
+              cursor: 'pointer',
+            }}
+          />
+        ))}
+      </Box>
+      
+      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2 }}>
+        <Box sx={{ color: 'white', mb: 4, textAlign: 'left' }}>          
           <Typography
             variant="h1"
             sx={{
@@ -51,7 +112,9 @@ const HeroSection = () => {
               fontWeight: 600,
               color: '#1b3a36',
               mb: 2,
-              maxWidth: '600px'
+              maxWidth: '600px',
+              fontFamily: "'DM Sans', sans-serif",
+              letterSpacing: '-0.02em'
             }}
           >
             A better way to stay
@@ -61,75 +124,177 @@ const HeroSection = () => {
             sx={{
               color: '#1b3a36',
               maxWidth: '500px',
-              lineHeight: 1.5
+              lineHeight: 1.5,
+              fontFamily: "'DM Sans', sans-serif",
+              fontWeight: 400
             }}
           >
             Inspiring, award-winning design meets modern, mobile-first service.
             Welcome to the future of hospitality.
           </Typography>
-        </Box>
-
+        </Box>        
+        
         <Paper
-          elevation={3}
+          elevation={0}
           sx={{
-            p: 3,
+            p: 1,
+            mt: 10,
             maxWidth: '100%',
             display: 'flex',
             flexDirection: { xs: 'column', md: 'row' },
-            gap: 2,
+            alignItems: 'center',
+            gap: 0,
             bgcolor: 'white',
-            borderRadius: 2
+            borderRadius: 100,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: 2,
+              '& fieldset': {
+                border: 'none',
+              },
+              '&:hover fieldset': {
+                border: 'none',
+              },
+            },
+            '& .MuiInputBase-root': {
+              height: '48px',
+              fontFamily: "'DM Sans', sans-serif",
+            },
+            '& .MuiInputLabel-root': {
+              fontFamily: "'DM Sans', sans-serif",
+            }
           }}
-        >
-          <Box sx={{ flex: 1 }}>
+        >          
+        <Box sx={{ 
+            flex: 1.2,
+            display: 'flex',
+            alignItems: 'center',
+            borderRight: { xs: 'none', md: '1px solid #e0e0e0' },
+            pr: { xs: 0, md: 2 },
+            ml: 1
+          }}>
+            <Search sx={{ ml: 1, mr: 1, color: '#666' }} />
             <TextField
               fullWidth
               placeholder="Select a city"
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
-              InputProps={{
-                startAdornment: <LocationOnIcon sx={{ mr: 1, color: 'text.secondary' }} />,
+              sx={{ 
+                '& .MuiOutlinedInput-root': {
+                  backgroundColor: 'transparent',
+                }
               }}
             />
           </Box>
 
           <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <Box sx={{ flex: 1, display: 'flex', gap: 2 }}>
-              <DatePicker
-                label="Check-in"
-                value={checkIn}
-                onChange={(newValue) => setCheckIn(newValue)}
-                sx={{ flex: 1 }}
-              />
-              <DatePicker
-                label="Check-out"
-                value={checkOut}
-                onChange={(newValue) => setCheckOut(newValue)}
-                sx={{ flex: 1 }}
-              />
+            <Box sx={{ 
+              flex: 1.5,
+              display: 'flex',
+              gap: 1,
+              borderRight: { xs: 'none', md: '1px solid #e0e0e0' },
+              px: { xs: 0, md: 2 }
+            }}>              
+            <Box sx={{ 
+                display: 'flex',
+                alignItems: 'center',
+                width: '100%'
+              }}>
+                <DatePicker
+                  label="Check-in"
+                  value={checkIn}
+                  onChange={(newValue) => setCheckIn(newValue)}
+                  sx={{
+                    flex: 1,
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#f8f8f8',
+                    }
+                  }}
+                  slotProps={{
+                    textField: {
+                      placeholder: 'Check-in',
+                      sx: {
+                        '& .MuiInputLabel-root': { color: '#666' },
+                      }
+                    }
+                  }}
+                />
+                <ArrowForward sx={{ mx: 1, color: '#666' }} />
+                <DatePicker
+                  label="Check-out"
+                  value={checkOut}
+                  onChange={(newValue) => setCheckOut(newValue)}
+                  sx={{
+                    flex: 1,
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: '#f8f8f8',
+                    }
+                  }}
+                  slotProps={{
+                    textField: {
+                      placeholder: 'Check-out',
+                      sx: {
+                        '& .MuiInputLabel-root': { color: '#666' },
+                      }
+                    }
+                  }}
+                />
+              </Box>
             </Box>
-          </LocalizationProvider>
-
-          <Box sx={{ flex: 0.5, display: 'flex', gap: 2 }}>
-            <TextField
-              fullWidth
-              type="number"
-              label="Guests"
-              value={guests}
-              onChange={(e) => setGuests(e.target.value)}
-              InputProps={{
-                startAdornment: <PersonIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-                inputProps: { min: 1 }
-              }}
-            />
-          </Box>
-
-          <Button
+          </LocalizationProvider>          <Box sx={{ 
+            flex: 0.8,
+            display: 'flex',
+            alignItems: 'center',
+            borderRight: { xs: 'none', md: '1px solid #e0e0e0' },
+            px: { xs: 0, md: 2 }
+          }}>
+            <Box sx={{ 
+              display: 'flex',
+              alignItems: 'center',
+              width: '100%',
+              backgroundColor: '#f8f8f8',
+              borderRadius: 1,
+              height: '48px',
+              px: 2
+            }}>
+              <PersonIcon sx={{ mr: 1, color: 'text.secondary' }} />
+              <Box sx={{ 
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between'
+              }}>
+                <Box>Guests</Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <IconButton 
+                    size="small"
+                    onClick={() => setGuests(prev => Math.max(1, prev - 1))}
+                  >
+                    <Remove fontSize="small" />
+                  </IconButton>
+                  <Typography>{guests}</Typography>
+                  <IconButton
+                    size="small"
+                    onClick={() => setGuests(prev => prev + 1)}
+                  >
+                    <Add fontSize="small" />
+                  </IconButton>
+                </Box>
+              </Box>
+            </Box>
+          </Box>          <Button
             variant="contained"
             sx={{
+              height: '48px',
               bgcolor: '#1b3a36',
               color: 'white',
               px: 4,
+              borderRadius: 100,
+              textTransform: 'none',
+              fontFamily: "'DM Sans', sans-serif",
+              fontWeight: 500,
+              fontSize: '1rem',
+              ml: 1,
+              mr: 1,
               '&:hover': {
                 bgcolor: '#152b28'
               }
