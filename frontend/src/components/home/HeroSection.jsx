@@ -257,7 +257,8 @@ const HeroSection = () => {
                 />
               </Box>
             </Box>
-          </LocalizationProvider>          <Box sx={{ 
+          </LocalizationProvider>          
+          <Box sx={{ 
             flex: 0.8,
             display: 'flex',
             alignItems: 'center',
@@ -298,7 +299,8 @@ const HeroSection = () => {
                 </Box>
               </Box>
             </Box>
-          </Box>          <Button
+          </Box>          
+          <Button
             variant="contained"
             onClick={handleSearch}
             sx={{
