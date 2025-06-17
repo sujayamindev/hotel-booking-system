@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Container, Paper, TextField, Button, IconButton } from '@mui/material';
+import { Box, Typography, Container, Paper, TextField, Button, IconButton, Autocomplete } from '@mui/material';
 import { Search, Add, Remove, ArrowForward } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { getHotels } from '../../services/hotelService';
 import hero1 from '../../assets/images/hero_01.webp';
 import hero2 from '../../assets/images/hero_02.webp';
 import hero3 from '../../assets/images/hero_03.webp';
@@ -15,10 +16,28 @@ import PersonIcon from '@mui/icons-material/Person';
 
 const HeroSection = () => {
   const navigate = useNavigate();
-  const [destination, setDestination] = useState('');
+  const [destination, setDestination] = useState(null);
   const [checkIn, setCheckIn] = useState(null);
   const [checkOut, setCheckOut] = useState(null);
   const [guests, setGuests] = useState(1);
+  const [hotels, setHotels] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchHotels = async () => {
+      try {
+        setLoading(true);
+        const data = await getHotels();
+        setHotels(data);
+      } catch (error) {
+        console.error('Error fetching hotels:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHotels();
+  }, []);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const backgroundImages = [
     hero1,
@@ -37,14 +56,14 @@ const HeroSection = () => {
 
     return () => clearInterval(interval);
   }, []);
-
   const handleSearch = () => {
     if (!destination || !checkIn || !checkOut) {
       return; // Add error handling here if needed
     }
 
     const searchParams = new URLSearchParams({
-      destination,
+      destination: destination.city,
+      hotelId: destination.hotelId.toString(),
       checkIn: dayjs(checkIn).format('YYYY-MM-DD'),
       checkOut: dayjs(checkOut).format('YYYY-MM-DD'),
       guests: guests.toString()
@@ -187,18 +206,33 @@ const HeroSection = () => {
             borderRight: { xs: 'none', md: '1px solid #e0e0e0' },
             pr: { xs: 0, md: 2 },
             ml: 1
-          }}>
-            <Search sx={{ ml: 1, mr: 1, color: '#666' }} />
-            <TextField
+          }}>            
+          <Search sx={{ ml: 1, mr: 1, color: '#666' }} />
+            <Autocomplete
               fullWidth
-              placeholder="Select a city"
+              options={hotels}
               value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-              sx={{ 
-                '& .MuiOutlinedInput-root': {
-                  backgroundColor: 'transparent',
-                }
-              }}
+              onChange={(_, newValue) => setDestination(newValue)}
+              getOptionLabel={(option) => option ? `${option.city} - ${option.name}` : ''}
+              loading={loading}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  placeholder="Select a city or hotel"
+                  sx={{ 
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: 'transparent',
+                    }
+                  }}
+                />
+              )}
+              renderOption={(props, option) => (
+                <Box component="li" {...props}>
+                  <Box>
+                    <Typography variant="subtitle1">{option.city}</Typography>
+                  </Box>
+                </Box>
+              )}
             />
           </Box>
 
