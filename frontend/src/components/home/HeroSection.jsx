@@ -189,13 +189,16 @@ const HeroSection = () => {
               '&:hover fieldset': {
                 border: 'none',
               },
-            },
-            '& .MuiInputBase-root': {
-              height: '48px',
+            },            '& .MuiInputBase-root': {
+              height: '40px',
               fontFamily: "'DM Sans', sans-serif",
             },
             '& .MuiInputLabel-root': {
               fontFamily: "'DM Sans', sans-serif",
+              transform: 'translate(14px, 8px) scale(1)',
+              '&.MuiInputLabel-shrink': {
+                transform: 'translate(14px, -9px) scale(0.75)'
+              }
             }
           }}
         >          
@@ -213,7 +216,7 @@ const HeroSection = () => {
               options={hotels}
               value={destination}
               onChange={(_, newValue) => setDestination(newValue)}
-              getOptionLabel={(option) => option ? `${option.city} - ${option.name}` : ''}
+              getOptionLabel={(option) => option ? `${option.city}` : ''}
               loading={loading}
               renderInput={(params) => (
                 <TextField
@@ -234,11 +237,10 @@ const HeroSection = () => {
                 </Box>
               )}
             />
-          </Box>
-
+          </Box>          
           <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <Box sx={{ 
-              flex: 1.5,
+            <Box sx={{
+              flex: 1,
               display: 'flex',
               gap: 1,
               borderRight: { xs: 'none', md: '1px solid #e0e0e0' },
@@ -247,43 +249,46 @@ const HeroSection = () => {
             <Box sx={{ 
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 width: '100%'
-              }}>
-                <DatePicker
+              }}>                
+              <DatePicker
                   label="Check-in"
                   value={checkIn}
-                  onChange={(newValue) => setCheckIn(newValue)}
-                  sx={{
-                    flex: 1,
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: '#f8f8f8',
-                    }
-                  }}
+                  onChange={(newValue) => setCheckIn(newValue)}                  
                   slotProps={{
                     textField: {
                       placeholder: 'Check-in',
+                      size: "small",
                       sx: {
-                        '& .MuiInputLabel-root': { color: '#666' },
+                        width: '150px',
+                        '& .MuiInputBase-root': {
+                          backgroundColor: '#f8f8f8'
+                        },
+                        '& .MuiInputLabel-root': { 
+                          color: '#666'
+                        }
                       }
                     }
                   }}
                 />
-                <ArrowForward sx={{ mx: 1, color: '#666' }} />
+                <ArrowForward sx={{ mx: 1, color: '#666' }} />                
                 <DatePicker
                   label="Check-out"
                   value={checkOut}
-                  onChange={(newValue) => setCheckOut(newValue)}
-                  sx={{
-                    flex: 1,
-                    '& .MuiOutlinedInput-root': {
-                      backgroundColor: '#f8f8f8',
-                    }
-                  }}
+                  onChange={(newValue) => setCheckOut(newValue)}                  
                   slotProps={{
                     textField: {
                       placeholder: 'Check-out',
+                      size: "small",
                       sx: {
-                        '& .MuiInputLabel-root': { color: '#666' },
+                        width: '150px',
+                        '& .MuiInputBase-root': {
+                          backgroundColor: '#f8f8f8'
+                        },
+                        '& .MuiInputLabel-root': { 
+                          color: '#666'
+                        }
                       }
                     }
                   }}
@@ -304,7 +309,7 @@ const HeroSection = () => {
               width: '100%',
               backgroundColor: '#f8f8f8',
               borderRadius: 1,
-              height: '48px',
+              height: '40px',
               px: 2
             }}>
               <PersonIcon sx={{ mr: 1, color: 'text.secondary' }} />
@@ -315,7 +320,7 @@ const HeroSection = () => {
                 justifyContent: 'space-between'
               }}>
                 <Box>Guests</Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                   <IconButton 
                     size="small"
                     onClick={() => setGuests(prev => Math.max(1, prev - 1))}
