@@ -134,10 +134,10 @@ const HeroSection = () => {
               letterSpacing: '-0.02em'
             }}
           >
-            A better way to stay
+            Stay Your Way
           </Typography>
           <Typography
-            variant="h5"
+            variant="h6"
             sx={{
               color: '#1b3a36',
               maxWidth: '500px',
@@ -146,8 +146,7 @@ const HeroSection = () => {
               fontWeight: 400
             }}
           >
-            Inspiring, award-winning design meets modern, mobile-first service.
-            Welcome to the future of hospitality.
+            More than just a room — it’s your gateway to comfort, adventure, and savings.
           </Typography>
         </Box>        
         
