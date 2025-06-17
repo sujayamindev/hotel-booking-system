@@ -189,7 +189,8 @@ const HeroSection = () => {
               '&:hover fieldset': {
                 border: 'none',
               },
-            },            '& .MuiInputBase-root': {
+            },            
+            '& .MuiInputBase-root': {
               height: '40px',
               fontFamily: "'DM Sans', sans-serif",
             },
@@ -261,7 +262,7 @@ const HeroSection = () => {
                       placeholder: 'Check-in',
                       size: "small",
                       sx: {
-                        width: '150px',
+                        width: '180px',
                         '& .MuiInputBase-root': {
                           backgroundColor: '#f8f8f8'
                         },
@@ -282,7 +283,7 @@ const HeroSection = () => {
                       placeholder: 'Check-out',
                       size: "small",
                       sx: {
-                        width: '150px',
+                        width: '180px',
                         '& .MuiInputBase-root': {
                           backgroundColor: '#f8f8f8'
                         },

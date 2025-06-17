@@ -11,3 +11,13 @@ export const getHotels = async () => {
     throw error;
   }
 };
+
+export const getHotelById = async (id) => {
+  try {
+    const response = await axios.get(`${API_URL}/hotels/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching hotel:', error);
+    throw error;
+  }
+};
