@@ -16,4 +16,8 @@ public class HotelService {
     public List<Hotel> getAllHotels() {
         return hotelRepository.findAll();
     }
+
+    public Hotel getHotelById(int id) {
+        return hotelRepository.findById(id).orElse(null);
+    }
 }

@@ -12,6 +12,7 @@ import RoomCard from '../components/rooms/RoomCard';
 const RoomsPage = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
+  const hotelId = searchParams.get('hotelId') || '';
   const destination = searchParams.get('destination') || '';
   const checkIn = searchParams.get('checkIn') || '';
   const checkOut = searchParams.get('checkOut') || '';

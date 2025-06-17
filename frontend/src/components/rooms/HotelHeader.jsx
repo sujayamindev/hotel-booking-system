@@ -3,13 +3,51 @@ import {
   Container, 
   Typography, 
   Stack, 
-  Rating 
+  Rating,
+  CircularProgress
 } from '@mui/material';
+import { useState, useEffect } from 'react';
 import PlaceIcon from '@mui/icons-material/Place';
 import ApartmentIcon from '@mui/icons-material/Apartment';
-import logoSvg from '../../assets/images/mandala.svg'; 
+import logoSvg from '../../assets/images/mandala.svg';
+import { getHotelById } from '../../services/hotelService';
 
-const HotelHeader = ({ destination }) => {
+const HotelHeader = ({ hotelId = 1 }) => {
+  const [hotel, setHotel] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchHotelDetails = async () => {
+      try {
+        const data = await getHotelById(hotelId);
+        setHotel(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHotelDetails();
+  }, [hotelId]);
+
+  if (loading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box sx={{ mt: 10, textAlign: 'center' }}>
+        <Typography color="error">Error loading hotel details: {error}</Typography>
+      </Box>
+    );
+  }
+
   return (
     <Box>
       {/* Hotel Details */}
@@ -38,24 +76,36 @@ const HotelHeader = ({ destination }) => {
                 fontWeight: 600,
                 letterSpacing: '-0.5px'
               }}>
-                Beachside Resort {destination}
+                {hotel?.name}
               </Typography>
-              <Stack direction="row" spacing={4} sx={{ color: 'rgba(255,255,255,0.9)' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <ApartmentIcon sx={{ fontSize: 20 }} />
-                  <Typography variant="body2">Hotel Details</Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <PlaceIcon sx={{ fontSize: 20 }} />
-                  <Typography variant="body2">123 Beach Road, {destination}, Sri Lanka</Typography>
-                </Box>
+              <Stack spacing={4} sx={{ color: 'rgba(255,255,255,0.9)' }}>
+                <Stack direction="row" spacing={4}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <ApartmentIcon sx={{ fontSize: 20 }} />
+                    <Typography variant="body2">Hotel Details</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <PlaceIcon sx={{ fontSize: 20 }} />
+                    <Typography variant="body2">{hotel?.address}</Typography>
+                  </Box>
+                  <Typography variant="body2"> | </Typography>
+                  <Rating 
+                    value={hotel?.rating} 
+                    precision={0.1} 
+                    readOnly 
+                    sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '1rem' }}
+                  />
+                  
+                  </Box>
+                </Stack>
               </Stack>
             </Stack>
           </Box>
         </Container>
       </Box>
 
-      {/* Banner Image */}
+      {/* Hotel Image */}
       <Box sx={{
         width: '100%',
         height: '350px',
