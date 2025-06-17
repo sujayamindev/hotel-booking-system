@@ -9,6 +9,14 @@ import {
 import HotelHeader from '../components/rooms/HotelHeader';
 import RoomCard from '../components/rooms/RoomCard';
 
+const formatDate = (dateString) => {
+  const date = new Date(dateString);
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  
+  return `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]}`;
+};
+
 const RoomsPage = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
@@ -49,30 +57,82 @@ const RoomsPage = () => {
 
   return (
     <Box sx={{ bgcolor: '#f5f5f5', minHeight: '100vh' }}>
-      <HotelHeader destination={destination} />
+      <HotelHeader hotelId={hotelId} />
 
       {/* Main Content */}
       <Box sx={{ py: 3 }}>
         <Container maxWidth="lg">
-          <Box sx={{ mb: 3, display: 'flex', alignItems: 'center' }}>
-            <Typography variant="body2" sx={{ 
-              color: '#666',
-              border: '1px solid #ddd',
-              px: 2,
-              py: 1,
-              borderRadius: 1,
-              bgcolor: 'white'
+          <Box sx={{ 
+            mb: 3, 
+            display: 'flex',
+            backgroundColor: 'white',
+            border: '1px solid #ddd',
+            borderRadius: 1,
+            p: 2,
+            px: 10,
+          }}>
+            <Box sx={{ 
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5
             }}>
-              {checkIn} - {checkOut} · {guests} {parseInt(guests) === 1 ? 'guest' : 'guests'}
-            </Typography>
+              <Box>
+                <Typography variant="caption" sx={{ 
+                  color: '#666',
+                  display: 'block',
+                  mb: 0.5,
+                  fontWeight: 500
+                }}>
+                  STAY DATES
+                </Typography>
+                <Typography variant="body1">
+                  {formatDate(checkIn)} → {formatDate(checkOut)}
+                </Typography>
+              </Box>
+
+              <Box sx={{ 
+                borderLeft: '1px solid #ddd', 
+                pl: 3,
+              }}>
+                <Typography variant="caption" sx={{ 
+                  color: '#666',
+                  display: 'block',
+                  mb: 0.5,
+                  fontWeight: 500
+                }}>
+                  ROOMS
+                </Typography>
+                <Typography variant="body1">
+                  N/A
+                </Typography>
+              </Box>
+
+              <Box sx={{ 
+                borderLeft: '1px solid #ddd', 
+                pl: 3,
+              }}>
+                <Typography variant="caption" sx={{ 
+                  color: '#666',
+                  display: 'block',
+                  mb: 0.5,
+                  fontWeight: 500
+                }}>
+                  GUESTS
+                </Typography>
+                <Typography variant="body1">
+                  {guests} {parseInt(guests) === 1 ? 'Guest' : 'Guests'}
+                </Typography>
+              </Box>
+            </Box>
           </Box>
 
           <Grid container spacing={3} 
           sx={{ 
-            maxWidth: '70vw', 
+            maxWidth: 'lg', 
             mx: 'auto', 
             backgroundColor: 'white', 
             borderRadius: 2,
+            border: '1px solid #ddd',
             p: 4,
             px: 10, 
             }}>

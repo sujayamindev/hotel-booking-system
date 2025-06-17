@@ -11,8 +11,9 @@ import PlaceIcon from '@mui/icons-material/Place';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import logoSvg from '../../assets/images/mandala.svg';
 import { getHotelById } from '../../services/hotelService';
+import { getHotelImage } from '../../utils/hotelImages';
 
-const HotelHeader = ({ hotelId = 1 }) => {
+const HotelHeader = ({ hotelId }) => {
   const [hotel, setHotel] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -72,9 +73,11 @@ const HotelHeader = ({ hotelId = 1 }) => {
               }}
             />
             <Stack spacing={1} sx={{ml: 2, alignSelf: 'center'}}>
-              <Typography variant="h5" component="h1" sx={{ 
+              <Typography variant="h5" component="h1" 
+              sx={{ 
                 fontWeight: 600,
-                letterSpacing: '-0.5px'
+                letterSpacing: '-0.5px',
+                fontFamily: "Old Standard TT",
               }}>
                 {hotel?.name}
               </Typography>
@@ -122,12 +125,13 @@ const HotelHeader = ({ hotelId = 1 }) => {
       }}>
         <Box
           component="img"
-          src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=2000&h=800"
-          alt="Hotel Exterior"
+          src={getHotelImage(hotel?.hotelId)}
+          alt={`${hotel?.name} Exterior`}
           sx={{
             width: '100%',
             height: '100%',
             objectFit: 'cover',
+            filter: 'saturate(1.1)',
           }}
         />
       </Box>
