@@ -1,0 +1,21 @@
+package com.hbs.room_service.Controller;
+
+import com.hbs.room_service.Data.Hotel;
+import com.hbs.room_service.Service.HotelService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+public class HotelController {
+
+    @Autowired
+    private HotelService hotelService;
+
+    @GetMapping(path = "/hotels")
+    public List<Hotel> getAllHotels() {
+        return hotelService.getAllHotels();}
+
+}
