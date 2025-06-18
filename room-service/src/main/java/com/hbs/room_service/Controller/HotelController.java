@@ -15,10 +15,12 @@ public class HotelController {
     @Autowired
     private HotelService hotelService;
 
+    //  Get all hotels
     @GetMapping(path = "/hotels")
     public List<Hotel> getAllHotels() {
         return hotelService.getAllHotels();}
 
+    // Get hotel by ID
     @GetMapping(path = "/hotels/{id}")
     public Hotel getHotelById(@PathVariable int id) {
         return hotelService.getHotelById(id);

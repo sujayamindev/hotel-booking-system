@@ -13,10 +13,12 @@ public class HotelService {
     @Autowired
     private HotelRepository hotelRepository;
 
+    // Get all hotels
     public List<Hotel> getAllHotels() {
         return hotelRepository.findAll();
     }
 
+    // Get hotel by ID
     public Hotel getHotelById(int id) {
         return hotelRepository.findById(id).orElse(null);
     }
