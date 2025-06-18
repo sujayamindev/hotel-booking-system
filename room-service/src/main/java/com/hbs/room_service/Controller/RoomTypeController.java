@@ -3,9 +3,7 @@ package com.hbs.room_service.Controller;
 import com.hbs.room_service.Data.RoomType;
 import com.hbs.room_service.Service.RoomTypeService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -31,5 +29,17 @@ public class RoomTypeController {
     @GetMapping(path = "/room-types/hotel/{hotelId}")
     public List<RoomType> getRoomTypesByHotelId(@PathVariable int hotelId) {
         return roomTypeService.getRoomTypesByHotelId(hotelId);
+    }
+
+    // Search room types by hotel ID and capacity
+    @GetMapping(path = "/room-types/search", params = {"hotelId", "capacity"})
+    public List<RoomType> searchRoomTypesByHotelIdAndCapacity(@RequestParam int hotelId, @RequestParam int capacity) {
+        return roomTypeService.searchRoomTypesByHotelIdAndCapacity(hotelId, capacity);
+    }
+
+    // Get total number of rooms for a specific room type
+    @GetMapping(path = "/room-types/{id}/total-rooms")
+    public int getTotalRoomsByRoomTypeId(@PathVariable int id) {
+        return roomTypeService.getTotalRoomsByRoomTypeId(id);
     }
 }
