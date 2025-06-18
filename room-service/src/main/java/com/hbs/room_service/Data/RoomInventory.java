@@ -18,17 +18,13 @@ public class RoomInventory {
     @Column(name = "total_rooms")
     private int totalRooms;
 
-    @Column(name = "booked_rooms")
-    private int bookedRooms;
-
     public RoomInventory() {
     }
 
-    public RoomInventory(int inventoryId, int roomTypeId, int totalRooms, int bookedRooms) {
+    public RoomInventory(int inventoryId, int roomTypeId, int totalRooms) {
         this.inventoryId = inventoryId;
         this.roomTypeId = roomTypeId;
         this.totalRooms = totalRooms;
-        this.bookedRooms = bookedRooms;
     }
 
     public int getInventoryId() {
@@ -43,9 +39,6 @@ public class RoomInventory {
         return totalRooms;
     }
 
-    public int getBookedRooms() {
-        return bookedRooms;
-    }
 
     public void setInventoryId(int inventoryId) {
         this.inventoryId = inventoryId;
@@ -57,9 +50,5 @@ public class RoomInventory {
 
     public void setTotalRooms(int totalRooms) {
         this.totalRooms = totalRooms;
-    }
-
-    public void setBookedRooms(int bookedRooms) {
-        this.bookedRooms = bookedRooms;
     }
 }
