@@ -23,15 +23,19 @@ public class RoomType {
     @Column(name = "price")
     private double price;
 
+    @Column(name = "total_rooms")
+    private int totalRooms;
+
     public RoomType() {
     }
 
-    public RoomType(int roomTypeId, int hotelId, String type, int capacity, double price) {
+    public RoomType(int roomTypeId, int hotelId, String type, int capacity, double price, int totalRooms) {
         this.roomTypeId = roomTypeId;
         this.hotelId = hotelId;
         this.type = type;
         this.capacity = capacity;
         this.price = price;
+        this.totalRooms = totalRooms;
     }
 
     public int getRoomTypeId() {
@@ -54,6 +58,10 @@ public class RoomType {
         return price;
     }
 
+    public int getTotalRooms() {
+        return totalRooms;
+    }
+
     public void setRoomTypeId(int roomTypeId) {
         this.roomTypeId = roomTypeId;
     }
@@ -72,5 +80,9 @@ public class RoomType {
 
     public void setPrice(double price) {
         this.price = price;
+    }
+
+    public void setTotalRooms(int totalRooms) {
+        this.totalRooms = totalRooms;
     }
 }
