@@ -28,4 +28,14 @@ public class RoomTypeService {
         return roomTypeRepository.findByHotelId(hotelId);
     }
 
+    // Search room types by hotel ID and capacity
+    public List<RoomType> searchRoomTypesByHotelIdAndCapacity(int hotelId, int capacity) {
+        return roomTypeRepository.findByHotelIdAndCapacity(hotelId, capacity);
+    }
+
+    // Get total number of rooms for a specific room type
+    public int getTotalRoomsByRoomTypeId(int id) {
+        return roomTypeRepository.getTotalRooms(id);
+    }
+
 }
