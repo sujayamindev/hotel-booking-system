@@ -9,12 +9,15 @@ import java.util.List;
 @Repository
 public interface RoomTypeRepository extends JpaRepository<RoomType, Integer> {
 
+    // Get all room types
     @Query("SELECT r FROM RoomType r WHERE r.hotelId = ?1")
     List<RoomType> findByHotelId(int hotelId);
 
+    // Search room types by hotel ID and capacity
     @Query("SELECT r FROM RoomType r WHERE r.hotelId = ?1 AND r.capacity >= ?2")
     List<RoomType> findByHotelIdAndCapacity(int hotelId, int capacity);
 
-    @Query("SELECT SUM(ri.totalRooms) FROM RoomInventory ri WHERE ri.roomTypeId = ?1")
+    // Get total number of rooms for a specific room type
+    @Query("SELECT r.totalRooms FROM RoomType r WHERE r.roomTypeId = ?1")
     int getTotalRooms(int roomTypeId);
 }
