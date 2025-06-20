@@ -1,6 +1,6 @@
 // Map hotel IDs to their respective image paths or URLs
 const hotelImages = {
-    1: 'https://images.unsplash.com/photo-1579989197111-928f586796a3?auto=format&fit=crop&w=2000&h=800',  // Ocean Breeze Resort
+    1: 'https://images.unsplash.com/photo-1645839450734-4f3e61891899?q=100',  // Ocean Breeze Resort
     2: 'https://images.unsplash.com/photo-1596371570325-95602c930e6e?auto=format&fit=crop&w=2000&h=800',  // Hilltop Haven
     3: 'https://images.unsplash.com/photo-1706174146606-aaab2da26107?auto=format&fit=crop&w=2000&h=800',  // Urban Retreat Hotel
     4: 'https://images.unsplash.com/photo-1460627390041-532a28402358?auto=format&fit=crop&w=2000&h=800',  // Sapphire Sands
