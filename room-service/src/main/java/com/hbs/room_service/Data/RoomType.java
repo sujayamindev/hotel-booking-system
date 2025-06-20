@@ -26,16 +26,68 @@ public class RoomType {
     @Column(name = "total_rooms")
     private int totalRooms;
 
+    @Column(name = "description")
+    private String description;
+
+    @Column(name = "bed_type")
+    private String bedType;
+
+    @Column(name = "room_size_sqft")
+    private int roomSizeSqft;
+
+    @Column(name = "has_ac")
+    private boolean hasAc;
+
+    @Column(name = "has_wifi")
+    private boolean hasWifi;
+
+    @Column(name = "has_tv")
+    private boolean hasTv;
+
+    @Column(name = "has_minibar")
+    private boolean hasMinibar;
+
+    @Column(name = "has_balcony")
+    private boolean hasBalcony;
+
+    @Column(name = "has_kitchenette")
+    private boolean hasKitchenette;
+
+    @Column(name = "has_jacuzzi")
+    private boolean hasJacuzzi;
+
+    @Column(name = "has_safe")
+    private boolean hasSafe;
+
+    @Column(name = "amenities")
+    private String amenities;
+
+    @Column(name = "view_type")
+    private String viewType;
+
     public RoomType() {
     }
 
-    public RoomType(int roomTypeId, int hotelId, String type, int capacity, double price, int totalRooms) {
+    public RoomType(int roomTypeId, int hotelId, String type, int capacity, double price, int totalRooms, String description, String bedType, int roomSizeSqft, boolean hasAc, boolean hasWifi, boolean hasTv, boolean hasMinibar, boolean hasBalcony, boolean hasKitchenette, boolean hasJacuzzi, boolean hasSafe, String amenities, String viewType) {
         this.roomTypeId = roomTypeId;
         this.hotelId = hotelId;
         this.type = type;
         this.capacity = capacity;
         this.price = price;
         this.totalRooms = totalRooms;
+        this.description = description;
+        this.bedType = bedType;
+        this.roomSizeSqft = roomSizeSqft;
+        this.hasAc = hasAc;
+        this.hasWifi = hasWifi;
+        this.hasTv = hasTv;
+        this.hasMinibar = hasMinibar;
+        this.hasBalcony = hasBalcony;
+        this.hasKitchenette = hasKitchenette;
+        this.hasJacuzzi = hasJacuzzi;
+        this.hasSafe = hasSafe;
+        this.amenities = amenities;
+        this.viewType = viewType;
     }
 
     public int getRoomTypeId() {
@@ -62,6 +114,58 @@ public class RoomType {
         return totalRooms;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public String getBedType() {
+        return bedType;
+    }
+
+    public int getRoomSizeSqft() {
+        return roomSizeSqft;
+    }
+
+    public boolean isHasAc() {
+        return hasAc;
+    }
+
+    public boolean isHasWifi() {
+        return hasWifi;
+    }
+
+    public boolean isHasTv() {
+        return hasTv;
+    }
+
+    public boolean isHasMinibar() {
+        return hasMinibar;
+    }
+
+    public boolean isHasBalcony() {
+        return hasBalcony;
+    }
+
+    public boolean isHasKitchenette() {
+        return hasKitchenette;
+    }
+
+    public boolean isHasJacuzzi() {
+        return hasJacuzzi;
+    }
+
+    public boolean isHasSafe() {
+        return hasSafe;
+    }
+
+    public String getAmenities() {
+        return amenities;
+    }
+
+    public String getViewType() {
+        return viewType;
+    }
+
     public void setRoomTypeId(int roomTypeId) {
         this.roomTypeId = roomTypeId;
     }
@@ -84,5 +188,57 @@ public class RoomType {
 
     public void setTotalRooms(int totalRooms) {
         this.totalRooms = totalRooms;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setBedType(String bedType) {
+        this.bedType = bedType;
+    }
+
+    public void setRoomSizeSqft(int roomSizeSqft) {
+        this.roomSizeSqft = roomSizeSqft;
+    }
+
+    public void setHasAc(boolean hasAc) {
+        this.hasAc = hasAc;
+    }
+
+    public void setHasWifi(boolean hasWifi) {
+        this.hasWifi = hasWifi;
+    }
+
+    public void setHasTv(boolean hasTv) {
+        this.hasTv = hasTv;
+    }
+
+    public void setHasMinibar(boolean hasMinibar) {
+        this.hasMinibar = hasMinibar;
+    }
+
+    public void setHasBalcony(boolean hasBalcony) {
+        this.hasBalcony = hasBalcony;
+    }
+
+    public void setHasKitchenette(boolean hasKitchenette) {
+        this.hasKitchenette = hasKitchenette;
+    }
+
+    public void setHasJacuzzi(boolean hasJacuzzi) {
+        this.hasJacuzzi = hasJacuzzi;
+    }
+
+    public void setHasSafe(boolean hasSafe) {
+        this.hasSafe = hasSafe;
+    }
+
+    public void setAmenities(String amenities) {
+        this.amenities = amenities;
+    }
+
+    public void setViewType(String viewType) {
+        this.viewType = viewType;
     }
 }
