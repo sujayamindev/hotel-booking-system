@@ -19,4 +19,10 @@ public class RoomController {
     public List<Room> getAllRooms() {
         return roomService.getAllRooms();
     }
+
+    // Get room ids based on status
+    @GetMapping(path = "/rooms/status", params = "status")
+    public List<Room> getRoomIdsByStatus(String status) {
+        return roomService.getRoomIdsByStatus(status);
+    }
 }

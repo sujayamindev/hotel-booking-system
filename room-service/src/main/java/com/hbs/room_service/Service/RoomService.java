@@ -18,4 +18,8 @@ public class RoomService {
         return roomRepository.findAll();
     }
 
+    // Get room ids based on status
+    public List<Room> getRoomIdsByStatus(String status) {
+        return roomRepository.findByStatus(status);
+    }
 }
