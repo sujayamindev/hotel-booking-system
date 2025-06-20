@@ -12,11 +12,13 @@ import ApartmentIcon from '@mui/icons-material/Apartment';
 import logoSvg from '../../assets/images/lotus.svg';
 import { getHotelById } from '../../services/roomService';
 import { getHotelImage } from '../../utils/hotelImages';
+import { useTheme } from '@mui/material/styles';
 
 const HotelHeader = ({ hotelId }) => {
   const [hotel, setHotel] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const theme = useTheme();
 
   useEffect(() => {
     const fetchHotelDetails = async () => {
@@ -53,7 +55,7 @@ const HotelHeader = ({ hotelId }) => {
     <Box>
       {/* Hotel Details */}
       <Box sx={{ 
-        bgcolor: ' #00464b', 
+        bgcolor: 'secondary.main', 
         color: 'white',
         py: 4,
         borderBottom: '1px solid rgba(255,255,255,0.1)',

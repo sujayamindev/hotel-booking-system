@@ -19,8 +19,11 @@ import KitchenIcon from '@mui/icons-material/Kitchen';
 import HotTubIcon from '@mui/icons-material/HotTub';
 import LockIcon from '@mui/icons-material/Lock';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
+import { useTheme } from '@mui/material/styles';
 
 const RoomCard = ({ room }) => {
+  const theme = useTheme();
+
   // Common styles for amenities
   const amenityStyles = {
     icon: {
@@ -201,7 +204,7 @@ const RoomCard = ({ room }) => {
           <Button
             variant="contained"
             sx={{
-              bgcolor: 'rgb(0, 0, 0)',
+              bgcolor: 'primary.main',
               color: 'white',
               mt: 0,
               py: 0.8,
