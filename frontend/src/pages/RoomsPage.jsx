@@ -162,7 +162,7 @@ const RoomsPage = () => {
               }}>
                 
               <Button
-                variant="outlined" startIcon={<ArrowBackIosIcon />}
+                variant="outlined"
                 sx={{
                   bgcolor: 'rgba(0, 0, 0, 0)',
                   border: '2px solid rgba(0, 0, 0, 0.8)',
