@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { 
   Box, 
   Container, 
   Grid,
   Typography,
+  CircularProgress,
 } from '@mui/material';
 import HotelHeader from '../components/rooms/HotelHeader';
 import RoomCard from '../components/rooms/RoomCard';
+import { getRoomTypesByIdAndCapacity } from '../services/roomService';
 
 const formatDate = (dateString) => {
   const date = new Date(dateString);
@@ -26,34 +28,56 @@ const RoomsPage = () => {
   const checkOut = searchParams.get('checkOut') || '';
   const guests = searchParams.get('guests') || '1';
 
-  const [rooms] = useState([{
-    id: 1,
-    name: 'Deluxe King Room',
-    description: 'Spacious room with king-size bed and city view',
-    price: 175,
-    originalPrice: 210,
-    bedType: 'King',
-    maxOccupancy: '2 Adults',
-    image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&h=500',
-  }, {
-    id: 2,
-    name: 'Premium Ocean View',
-    description: 'Luxurious room with stunning ocean views',
-    price: 178,
-    originalPrice: 210,
-    bedType: 'Queen',
-    maxOccupancy: '2 Adults',
-    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&h=500',
-  }, {
-    id: 3,
-    name: 'Executive Suite',
-    description: 'Elegant suite with separate living area',
-    price: 399,
-    originalPrice: 450,
-    bedType: 'King',
-    maxOccupancy: '3 Adults',
-    image: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=800&h=500',
-  }]);
+  const [rooms, setRooms] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchRoomTypes = async () => {
+      try {
+        setLoading(true);
+        const data = await getRoomTypesByIdAndCapacity(hotelId, parseInt(guests));
+        setRooms(data);
+        setError(null);
+      } catch (err) {
+        setError('Failed to load room types. Please try again later.');
+        console.error('Error loading room types:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (hotelId) {
+      fetchRoomTypes();
+    }
+  }, [hotelId, guests]);
+
+  if (loading) {
+    return (
+      <Box sx={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        minHeight: '100vh' 
+      }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box sx={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        minHeight: '100vh',
+        color: 'error.main'
+      }}>
+        <Typography variant="h6">{error}</Typography>
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ bgcolor: '#f5f5f5', minHeight: '100vh' }}>
@@ -129,31 +153,15 @@ const RoomsPage = () => {
           <Grid container spacing={3} 
           sx={{ 
             maxWidth: 'lg', 
-            mx: 'auto', 
             backgroundColor: 'white', 
             borderRadius: 2,
             border: '1px solid #ddd',
-            p: 4,
+            py: 10,
             px: 10, 
+            mx: 10
             }}>
 
-            <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-              <Typography 
-                sx={{ 
-                  bgcolor: '#f5f5f5',
-                  px: 1.5,
-                  py: 0.5,
-                  borderRadius: 1,
-                  color: '#666',
-                  fontWeight: 600,
-                  fontSize: 16,
-                  mb: -2
-                }}
-              >
-                {rooms.length} Room {rooms.length === 1 ? 'Type' : 'Types'} Available 
-              </Typography>
-            </Box>
-
+            
             {rooms.map((room) => (
               <Grid item xs={12} key={room.id}>
                 <RoomCard room={room} />
