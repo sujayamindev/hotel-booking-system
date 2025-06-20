@@ -9,7 +9,7 @@ import {
 import { useState, useEffect } from 'react';
 import PlaceIcon from '@mui/icons-material/Place';
 import ApartmentIcon from '@mui/icons-material/Apartment';
-import logoSvg from '../../assets/images/mandala.svg';
+import logoSvg from '../../assets/images/lotus.svg';
 import { getHotelById } from '../../services/roomService';
 import { getHotelImage } from '../../utils/hotelImages';
 
@@ -53,7 +53,7 @@ const HotelHeader = ({ hotelId }) => {
     <Box>
       {/* Hotel Details */}
       <Box sx={{ 
-        bgcolor: '#00464b', 
+        bgcolor: ' #00464b', 
         color: 'white',
         py: 4,
         borderBottom: '1px solid rgba(255,255,255,0.1)',
@@ -67,7 +67,7 @@ const HotelHeader = ({ hotelId }) => {
               alt="Hotel Logo"
               sx={{
                 pl: 6,
-                height: 70,
+                height: 75,
                 objectFit: 'contain',
                 filter: 'brightness(0) invert(1)'
               }}

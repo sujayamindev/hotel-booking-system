@@ -6,7 +6,9 @@ import {
   Grid,
   Typography,
   CircularProgress,
+  Button
 } from '@mui/material';
+import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import HotelHeader from '../components/rooms/HotelHeader';
 import RoomCard from '../components/rooms/RoomCard';
 import { getRoomTypesByIdAndCapacity } from '../services/roomService';
@@ -80,7 +82,7 @@ const RoomsPage = () => {
   }
 
   return (
-    <Box sx={{ bgcolor: '#f5f5f5', minHeight: '100vh' }}>
+    <Box sx={{ bgcolor: '#f4f4f4', minHeight: '100vh' }}>
       <HotelHeader hotelId={hotelId} />
 
       {/* Main Content */}
@@ -90,10 +92,12 @@ const RoomsPage = () => {
             mb: 3, 
             display: 'flex',
             backgroundColor: 'white',
-            border: '1px solid #ddd',
-            borderRadius: 1,
+            //border: '1px solid #ddd',
+            borderRadius: 5,
             p: 2,
-            px: 10,
+            px: 5,
+            mx: 10,
+            boxShadow: '0 0px 2px rgba(0, 0, 0, 0.1)',
           }}>
             <Box sx={{ 
               display: 'flex',
@@ -101,11 +105,31 @@ const RoomsPage = () => {
               gap: 5
             }}>
               <Box>
+                <Typography variant="caption" 
+                sx={{ 
+                  color: '#666',
+                  display: 'block',
+                  mb: 0.5,
+                  fontWeight: 500,
+                  width: 150
+                }}>
+                  CITY
+                </Typography>
+                <Typography variant="body1">
+                  {destination}
+                </Typography>
+              </Box>
+
+              <Box sx={{ 
+                borderLeft: '1px solid #ddd', 
+                pl: 3,
+              }}>
                 <Typography variant="caption" sx={{ 
                   color: '#666',
                   display: 'block',
                   mb: 0.5,
-                  fontWeight: 500
+                  fontWeight: 500,
+                  width: 250,
                 }}>
                   STAY DATES
                 </Typography>
@@ -122,24 +146,8 @@ const RoomsPage = () => {
                   color: '#666',
                   display: 'block',
                   mb: 0.5,
-                  fontWeight: 500
-                }}>
-                  ROOMS
-                </Typography>
-                <Typography variant="body1">
-                  N/A
-                </Typography>
-              </Box>
-
-              <Box sx={{ 
-                borderLeft: '1px solid #ddd', 
-                pl: 3,
-              }}>
-                <Typography variant="caption" sx={{ 
-                  color: '#666',
-                  display: 'block',
-                  mb: 0.5,
-                  fontWeight: 500
+                  fontWeight: 500,
+                  width: 150,
                 }}>
                   GUESTS
                 </Typography>
@@ -147,21 +155,45 @@ const RoomsPage = () => {
                   {guests} {parseInt(guests) === 1 ? 'Guest' : 'Guests'}
                 </Typography>
               </Box>
+
+              <Box sx={{ 
+                borderLeft: '1px solidrgba(221, 221, 221, 0)', 
+                pl: 3,
+              }}>
+                
+              <Button
+                variant="outlined" startIcon={<ArrowBackIosIcon />}
+                sx={{
+                  bgcolor: 'rgba(0, 0, 0, 0)',
+                  border: '2px solid rgba(0, 0, 0, 0.8)',
+                  color: 'rgba(0, 0, 0, 0.8)',
+                  mt: 0,
+                  py: 0.5,
+                  ml: 7.5,
+                  fontSize: '1rem',
+                  '&:hover': {
+                    bgcolor: 'rgb(229, 229, 229)',
+                    boxShadow: 'none',
+                  },
+                  textTransform: 'none',
+                  fontWeight: 600,
+                  borderRadius: 10,
+                  boxShadow: 'none',
+                  minWidth: 120,
+                }}
+              >
+                Go Back
+              </Button>
+              </Box>              
             </Box>
           </Box>
 
           <Grid container spacing={3} 
           sx={{ 
-            maxWidth: 'lg', 
-            backgroundColor: 'white', 
             borderRadius: 2,
-            border: '1px solid #ddd',
-            py: 10,
-            px: 10, 
-            mx: 10
+            backgroundColor: 'transparent',
+            mx: 10, 
             }}>
-
-            
             {rooms.map((room) => (
               <Grid item xs={12} key={room.id}>
                 <RoomCard room={room} />

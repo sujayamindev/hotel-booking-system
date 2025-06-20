@@ -45,13 +45,13 @@ const RoomCard = ({ room }) => {
         display: 'flex',
         flexDirection: 'row',
         bgcolor: 'white',
-        border: '1px solid #e0e0e0',
-        borderRadius: 7,
+        //border: '1px solid #e0e0e0',
+        borderRadius: 5,
         overflow: 'visible',
         position: 'relative',
-        width: '100%',
-        maxWidth: '1000px',
+        width: '990px',
         margin: '0 auto',
+        boxShadow: '0 0px 2px rgba(0, 0, 0, 0.1)',
       }}
     >
       <Box sx={{ position: 'relative'}}>
@@ -92,9 +92,10 @@ const RoomCard = ({ room }) => {
               fontWeight: 500,
               borderRadius: 5,
               mx: 0.5,
+              px: 1.5,
             }}
           >
-            View Room Details
+            View Details
           </Button>
         </Box>
 
@@ -191,7 +192,7 @@ const RoomCard = ({ room }) => {
               ${room.price}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              USD
+            USD
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
               *Taxes and all fees included
@@ -206,7 +207,8 @@ const RoomCard = ({ room }) => {
               py: 0.8,
               fontSize: '1rem',
               '&:hover': {
-                bgcolor: 'rgb(92, 92, 92)',
+                bgcolor: 'rgb(255, 255, 255)',
+                color: 'black',
                 boxShadow: 'none',
               },
               textTransform: 'none',
