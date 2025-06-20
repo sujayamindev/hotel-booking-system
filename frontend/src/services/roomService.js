@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8082/room-service';
+const API_URL = 'http://localhost:8082/api/room-service';
 
 export const getHotels = async () => {
   try {
@@ -18,6 +18,21 @@ export const getHotelById = async (id) => {
     return response.data;
   } catch (error) {
     console.error('Error fetching hotel:', error);
+    throw error;
+  }
+};
+
+export const getRoomTypesByIdAndCapacity = async (hotelId, capacity) => {
+  try {
+    const response = await axios.get(`${API_URL}/room-types/search`, {
+      params: {
+        hotelId,
+        capacity
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching room types:', error);
     throw error;
   }
 };

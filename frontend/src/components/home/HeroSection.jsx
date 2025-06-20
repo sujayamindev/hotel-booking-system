@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Box, Typography, Container, Paper, TextField, Button, IconButton, Autocomplete } from '@mui/material';
 import { Search, Add, Remove, ArrowForward } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import { getHotels } from '../../services/hotelService';
+import { getHotels } from '../../services/roomService';
 import hero1 from '../../assets/images/hero_01.webp';
 import hero2 from '../../assets/images/hero_02.webp';
 import hero3 from '../../assets/images/hero_03.webp';
