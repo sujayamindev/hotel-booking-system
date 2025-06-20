@@ -10,7 +10,7 @@ import { useState, useEffect } from 'react';
 import PlaceIcon from '@mui/icons-material/Place';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import logoSvg from '../../assets/images/mandala.svg';
-import { getHotelById } from '../../services/hotelService';
+import { getHotelById } from '../../services/roomService';
 import { getHotelImage } from '../../utils/hotelImages';
 
 const HotelHeader = ({ hotelId }) => {
