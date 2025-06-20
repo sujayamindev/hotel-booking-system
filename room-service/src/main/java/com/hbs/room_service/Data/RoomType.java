@@ -65,10 +65,13 @@ public class RoomType {
     @Column(name = "view_type")
     private String viewType;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     public RoomType() {
     }
 
-    public RoomType(int roomTypeId, int hotelId, String type, int capacity, double price, int totalRooms, String description, String bedType, int roomSizeSqft, boolean hasAc, boolean hasWifi, boolean hasTv, boolean hasMinibar, boolean hasBalcony, boolean hasKitchenette, boolean hasJacuzzi, boolean hasSafe, String amenities, String viewType) {
+    public RoomType(int roomTypeId, int hotelId, String type, int capacity, double price, int totalRooms, String description, String bedType, int roomSizeSqft, boolean hasAc, boolean hasWifi, boolean hasTv, boolean hasMinibar, boolean hasBalcony, boolean hasKitchenette, boolean hasJacuzzi, boolean hasSafe, String amenities, String viewType, String imageUrl) {
         this.roomTypeId = roomTypeId;
         this.hotelId = hotelId;
         this.type = type;
@@ -88,6 +91,7 @@ public class RoomType {
         this.hasSafe = hasSafe;
         this.amenities = amenities;
         this.viewType = viewType;
+        this.imageUrl = imageUrl;
     }
 
     public int getRoomTypeId() {
@@ -166,6 +170,10 @@ public class RoomType {
         return viewType;
     }
 
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
     public void setRoomTypeId(int roomTypeId) {
         this.roomTypeId = roomTypeId;
     }
@@ -240,5 +248,9 @@ public class RoomType {
 
     public void setViewType(String viewType) {
         this.viewType = viewType;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }
