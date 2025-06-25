@@ -36,3 +36,13 @@ export const getRoomTypesByIdAndCapacity = async (hotelId, capacity) => {
     throw error;
   }
 };
+
+export const getTotalRoomCountByRoomTypeId = async (id) => {
+  try {
+    const response = await axios.get(`${API_URL}/room-types/${id}/total-rooms`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching data:', error);
+    throw error;
+  }
+};
