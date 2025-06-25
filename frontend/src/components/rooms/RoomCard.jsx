@@ -21,7 +21,7 @@ import LockIcon from '@mui/icons-material/Lock';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import { useTheme } from '@mui/material/styles';
 
-const RoomCard = ({ room }) => {
+const RoomCard = ({ room, availableRooms }) => {
   const theme = useTheme();
 
   // Common styles for amenities
@@ -204,14 +204,14 @@ const RoomCard = ({ room }) => {
           <Button
             variant="contained"
             sx={{
-              bgcolor: 'primary.main',
-              color: 'white',
+              bgcolor: availableRooms < 1 ? 'grey.400' : 'primary.main',
+              color: availableRooms < 1 ? 'grey.700' : 'white',
               mt: 0,
               py: 0.8,
               fontSize: '1rem',
               '&:hover': {
-                bgcolor: 'rgb(255, 255, 255)',
-                color: 'black',
+                bgcolor: availableRooms < 1 ? 'grey.400' : 'rgb(255, 255, 255)',
+                color: availableRooms < 1 ? 'grey.700' : 'black',
                 boxShadow: 'none',
               },
               textTransform: 'none',
@@ -220,8 +220,9 @@ const RoomCard = ({ room }) => {
               boxShadow: 'none',
               minWidth: 120
             }}
+            disabled={availableRooms < 1}
           >
-            Select
+            {availableRooms < 1 ? 'Sold Out' : 'Select'}
           </Button>
         </Box>
       </CardContent>

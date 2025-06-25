@@ -11,7 +11,8 @@ import {
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import HotelHeader from '../components/rooms/HotelHeader';
 import RoomCard from '../components/rooms/RoomCard';
-import { getRoomTypesByIdAndCapacity } from '../services/roomService';
+import { getRoomTypesByIdAndCapacity, getTotalRoomCountByRoomTypeId } from '../services/roomService';
+import { getBookingCount } from '../services/bookingService';
 
 const formatDate = (dateString) => {
   const date = new Date(dateString);
@@ -39,7 +40,30 @@ const RoomsPage = () => {
       try {
         setLoading(true);
         const data = await getRoomTypesByIdAndCapacity(hotelId, parseInt(guests));
-        setRooms(data);
+        // For each room type, fetch total and booked count
+        const roomsWithAvailability = await Promise.all(
+          data.map(async (room) => {
+            let totalRooms = 0;
+            let bookedRooms = 0;
+            try {
+              totalRooms = await getTotalRoomCountByRoomTypeId(room.id || room.roomTypeId);
+            } catch (e) {
+              totalRooms = 0;
+            }
+            try {
+              bookedRooms = await getBookingCount(room.id || room.roomTypeId, checkIn, checkOut);
+            } catch (e) {
+              bookedRooms = 0;
+            }
+            return {
+              ...room,
+              availableRooms: totalRooms - bookedRooms,
+              totalRooms,
+              bookedRooms
+            };
+          })
+        );
+        setRooms(roomsWithAvailability);
         setError(null);
       } catch (err) {
         setError('Failed to load room types. Please try again later.');
@@ -195,8 +219,8 @@ const RoomsPage = () => {
             mx: 10, 
             }}>
             {rooms.map((room) => (
-              <Grid item xs={12} key={room.id}>
-                <RoomCard room={room} />
+              <Grid item xs={12} key={room.id || room.roomTypeId}>
+                <RoomCard room={room} availableRooms={room.availableRooms} />
               </Grid>
             ))}
           </Grid>
