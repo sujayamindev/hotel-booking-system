@@ -13,7 +13,7 @@ const Footer = () => {
       <Container maxWidth="lg">
         <Grid container spacing={4}>
           {/* Company Info */}
-          <Grid item xs={12} md={3}>
+          <Grid sx={{ gridColumn: { xs: 'span 12', md: 'span 3' } }}>
             <Typography
               variant="h6"
               sx={{
@@ -36,7 +36,7 @@ const Footer = () => {
           </Grid>
 
           {/* Company Links */}
-          <Grid item xs={6} md={3}>
+          <Grid sx={{ gridColumn: { xs: 'span 6', md: 'span 3' } }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#1b3a36' }}>
               Company
             </Typography>
@@ -59,7 +59,7 @@ const Footer = () => {
           </Grid>
 
           {/* Guest Links */}
-          <Grid item xs={6} md={3}>
+          <Grid sx={{ gridColumn: { xs: 'span 6', md: 'span 3' } }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#1b3a36' }}>
               Guest
             </Typography>
@@ -82,7 +82,7 @@ const Footer = () => {
           </Grid>
 
           {/* Legal Links */}
-          <Grid item xs={6} md={3}>
+          <Grid sx={{ gridColumn: { xs: 'span 6', md: 'span 3' } }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#1b3a36' }}>
               Legal
             </Typography>

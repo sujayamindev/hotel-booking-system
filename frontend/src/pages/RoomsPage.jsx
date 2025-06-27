@@ -11,8 +11,7 @@ import {
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import HotelHeader from '../components/rooms/HotelHeader';
 import RoomCard from '../components/rooms/RoomCard';
-import { getRoomTypesByIdAndCapacity, getTotalRoomCountByRoomTypeId } from '../services/roomService';
-import { getBookingCount } from '../services/bookingService';
+import { getRoomAvailability } from '../services/roomService';
 
 const formatDate = (dateString) => {
   const date = new Date(dateString);
@@ -39,30 +38,7 @@ const RoomsPage = () => {
     const fetchRoomTypes = async () => {
       try {
         setLoading(true);
-        const data = await getRoomTypesByIdAndCapacity(hotelId, parseInt(guests));
-        // For each room type, fetch total and booked count
-        const roomsWithAvailability = await Promise.all(
-          data.map(async (room) => {
-            let totalRooms = 0;
-            let bookedRooms = 0;
-            try {
-              totalRooms = await getTotalRoomCountByRoomTypeId(room.id || room.roomTypeId);
-            } catch (e) {
-              totalRooms = 0;
-            }
-            try {
-              bookedRooms = await getBookingCount(room.id || room.roomTypeId, checkIn, checkOut);
-            } catch (e) {
-              bookedRooms = 0;
-            }
-            return {
-              ...room,
-              availableRooms: totalRooms - bookedRooms,
-              totalRooms,
-              bookedRooms
-            };
-          })
-        );
+        const roomsWithAvailability = await getRoomAvailability(hotelId, guests, checkIn, checkOut);
         setRooms(roomsWithAvailability);
         setError(null);
       } catch (err) {
@@ -76,7 +52,7 @@ const RoomsPage = () => {
     if (hotelId) {
       fetchRoomTypes();
     }
-  }, [hotelId, guests]);
+  }, [hotelId, guests, checkIn, checkOut]);
 
   if (loading) {
     return (

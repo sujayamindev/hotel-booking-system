@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8083/api/booking-service';
+const API_URL = 'http://localhost:8080/api/booking-service';
 
 export const getBookingCount = async (roomTypeId, checkIn, checkOut) => {
   try {
