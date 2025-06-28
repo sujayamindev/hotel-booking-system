@@ -5,6 +5,8 @@ import theme from './theme/theme'
 import MainLayout from './layouts/MainLayout'
 import Home from './pages/Home'
 import RoomsPage from './pages/RoomsPage'
+import LoginPage from './pages/LoginPage'
+import SignupPage from './pages/SignupPage'
 import './App.css'
 
 function App() {
@@ -12,12 +14,12 @@ function App() {
     <ThemeProvider theme={theme}>
       <BrowserRouter>
         <CssBaseline />
-        <MainLayout>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/rooms" element={<RoomsPage />} />
-          </Routes>
-        </MainLayout>
+        <Routes>
+          <Route path="/" element={<MainLayout><Home /></MainLayout>} />
+          <Route path="/rooms" element={<MainLayout><RoomsPage /></MainLayout>} />
+          <Route path="/login" element={<MainLayout><LoginPage /></MainLayout>} />
+          <Route path="/signup" element={<MainLayout><SignupPage /></MainLayout>} />
+        </Routes>
       </BrowserRouter>
     </ThemeProvider>
   )
