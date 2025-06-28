@@ -8,7 +8,6 @@ import {
   CircularProgress,
   Button
 } from '@mui/material';
-import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import HotelHeader from '../components/rooms/HotelHeader';
 import RoomCard from '../components/rooms/RoomCard';
 import { getRoomAvailability } from '../services/roomService';
