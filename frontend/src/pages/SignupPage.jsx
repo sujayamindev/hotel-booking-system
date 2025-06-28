@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Box, Paper, Typography, TextField, Button, Grid, Link } from '@mui/material';
+import { Box, Paper, Typography, TextField, Button, Grid, Link, Divider, Checkbox, FormControlLabel } from '@mui/material';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import GoogleIcon from '@mui/icons-material/Google';
 
 const initialState = {
   firstName: '',
   lastName: '',
   email: '',
-  phone: '',
+  phone1: '',
+  phone2: '',
   street1: '',
   street2: '',
   city: '',
@@ -20,6 +22,7 @@ const initialState = {
 const SignupPage = () => {
   const [form, setForm] = useState(initialState);
   const [error, setError] = useState('');
+  const [agree, setAgree] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -28,13 +31,16 @@ const SignupPage = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Basic validation
     if (Object.values(form).some(v => !v)) {
       setError('Please fill in all fields.');
       return;
     }
     if (form.password !== form.confirmPassword) {
       setError('Passwords do not match.');
+      return;
+    }
+    if (!agree) {
+      setError('You must agree to the terms and conditions.');
       return;
     }
     setError('');
@@ -45,130 +51,130 @@ const SignupPage = () => {
 
   return (
     <Box sx={{
-      height: '100vh',
+      position: 'relative',
+      width: '100%',
+      minHeight: '100vh',
+      overflow: 'hidden',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       bgcolor: 'background.default',
     }}>
-      <Paper elevation={3} 
-      sx={{ 
-        p: 4, 
-        borderRadius: 4, 
-        width: 500,
-        mt: 8,
-        display: 'flex', 
-        flexDirection: 'column', 
-        alignItems: 'center', 
-        position: 'relative', 
-        zIndex: 1, 
-        background: 'rgb(255, 255, 255)', 
-        boxShadow: 0 
-        }}>
-        <Typography variant="h4" 
-        sx={{ 
-          mb: 0, 
-          ml: 1.5, 
-          fontWeight: 700, 
-          color: 'primary.main', 
-          textAlign: 'left', 
-          alignSelf: 'flex-start' 
+      {/* Left panel with image and message + signup card */}
+      <Box
+        sx={{
+          display: { xs: 'none', md: 'flex' },
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'flex-start',
+          width: 950,
+          background: 'linear-gradient(rgba(0, 0, 0, 0.1),rgba(0, 0, 0, 0.6)), url(https://images.unsplash.com/photo-1506059612708-99d6c258160e)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          borderRadius: '20px 40px 40px 20px',
+          mr: 0,
+          mt: 7,
+          boxShadow: '0px 4px 20px rgba(0, 0, 0, 0)',
+          position: 'relative',
+        }}
+      >
+        {/* Optional: left message overlay */}
+        <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', pl: 6 }}>
+          <Typography variant="h3" sx={{ color: ' #ffffff', fontWeight: 700, mb: 2}}>
+            Join Us!
+          </Typography>
+          <Typography variant="h6" sx={{ color: ' #ffffff', fontWeight: 400, mb: 2, textAlign: 'left', px: 0, maxWidth: 320 }}>
+            Create your account and unlock exclusive hotel deals, rewards, and more.
+          </Typography>
+        </Box>
+        {/* Signup card aligned right */}
+        <Paper elevation={6}
+          sx={{
+            p: 4,
+            px: 5,
+            borderRadius: '0 20px 20px 0',
+            width: 500,
+            maxWidth: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            position: 'relative',
+            zIndex: 1,
+            background: 'rgb(255, 255, 255)',
+            border: '1px solid rgba(0, 0, 0, 0.1)',
+            boxShadow: '0px 4px 20px rgba(0, 0, 0, 0)',
+            ml: 'auto',
           }}>
+          <Typography variant="h4" sx={{ mb: 0, fontWeight: 700, color: 'primary.main', textAlign: 'left', alignSelf: 'flex-start' }}>
             Create Account
-        </Typography>
-        <Typography variant="subtitle1" 
-        sx={{ 
-          mb: 1, 
-          ml: 1.5, 
-          color: 'text.secondary', 
-          textAlign: 'left', 
-          alignSelf: 'flex-start' 
-          }}>
-          Sign up to start booking your perfect stay
-        </Typography>
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-          <Typography variant="h6" sx={{ mt: 1, mb: 1, ml: 1.5, textAlign: 'left', alignSelf: 'flex-start' }}>Personal Information</Typography>
-          <Grid container spacing={2} sx={{ mb: 2 }}>
-            <Grid item xs={12} sm={4} width={200}>
-              <TextField size="small" label="First Name" name="firstName" value={form.firstName} onChange={handleChange} fullWidth required />
+          </Typography>
+          <Typography variant="subtitle1" sx={{ mb: 1, color: 'text.secondary', textAlign: 'left', alignSelf: 'flex-start' }}>
+            Sign up to start booking your perfect stay
+          </Typography>
+          <Divider sx={{ width: '100%', my: 2 }}></Divider>
+          <form onSubmit={handleSubmit} style={{ width: '100%' }}>
+            <Typography variant="h6" sx={{ mt: 1, mb: 1, ml: 0, textAlign: 'left', alignSelf: 'flex-start', color: 'primary.main' }}>Personal Information</Typography>
+            <Grid container spacing={2} sx={{ mb: 2 }}>
+              <Grid item xs={12} sm={6}>
+                <TextField size="small" label="First Name" name="firstName" value={form.firstName} onChange={handleChange} fullWidth required />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField size="small" label="Last Name" name="lastName" value={form.lastName} onChange={handleChange} fullWidth required />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField size="small" label="Email Address" name="email" type="email" value={form.email} onChange={handleChange} fullWidth required />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField size="small" label="Phone Number 1" name="phone1" value={form.phone1} onChange={handleChange} fullWidth required />
+              </Grid>
             </Grid>
-            <Grid item xs={12} sm={4} width={200}>
-              <TextField size="small" label="Last Name" name="lastName" value={form.lastName} onChange={handleChange} fullWidth required />
+            <Typography variant="h6" sx={{ mt: 1, mb: 1, ml: 0, textAlign: 'left', alignSelf: 'flex-start', color: 'primary.main' }}>Address Information</Typography>
+            <Grid container spacing={2} sx={{ mb: 2 }}>
+              <Grid item xs={12} sm={6}>
+                <TextField size="small" label="Street Address Line 1" name="street1" value={form.street1} onChange={handleChange} fullWidth required />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField size="small" label="Street Address Line 2" name="street2" value={form.street2} onChange={handleChange} fullWidth />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField size="small" label="City" name="city" value={form.city} onChange={handleChange} fullWidth required />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField size="small" label="State/Province" name="state" value={form.state} onChange={handleChange} fullWidth required />
+              </Grid>
+              <Grid item xs={12} sm={4}>
+                <TextField size="small" label="Postal Code" name="postalCode" value={form.postalCode} onChange={handleChange} fullWidth required />
+              </Grid>
+              <Grid item xs={12} sm={12}>
+                <TextField size="small" label="Country" name="country" value={form.country} onChange={handleChange} fullWidth required />
+              </Grid>
             </Grid>
-          </Grid>
-          <Grid container spacing={2} sx={{ mb: 2 }}>
-            <Grid item xs={12} sm={4} width={415}>
-              <TextField size="small" label="Email Address" name="email" type="email" value={form.email} onChange={handleChange} fullWidth required />
+            <Typography variant="h6" sx={{ mt: 1, mb: 1, ml: 0, textAlign: 'left', alignSelf: 'flex-start', color: 'primary.main' }}>Security Information</Typography>
+            <Grid container spacing={2} sx={{ mb: 2 }}>
+              <Grid item xs={12} sm={6}>
+                <TextField size="small" label="Password" name="password" type="password" value={form.password} onChange={handleChange} fullWidth required />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField size="small" label="Confirm Password" name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} fullWidth required />
+              </Grid>
             </Grid>
-          </Grid>
-          <Grid container spacing={2} sx={{ mb: 2 }}>
-            <Grid item xs={12} sm={4}>
-              <TextField size="small" label="Phone Number 1" name="phone1" value={form.phone1} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField size="small" label="Phone Number 2" name="phone2" value={form.phone2} onChange={handleChange} fullWidth required />
-            </Grid>
-          </Grid>
-
-          <Typography variant="h6" sx={{ mt: 1, mb: 1, ml: 1.5, textAlign: 'left', alignSelf: 'flex-start' }}>Address Information</Typography>
-          <Grid container spacing={2} width={415}>
-            <Grid item xs={12} sm={4}>
-              <TextField size="small" label="Street Address Line 1" name="street1" value={form.street1} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField size="small" label="Street Address Line 2" name="street2" value={form.street2} onChange={handleChange} fullWidth />
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField size="small" label="City" name="city" value={form.city} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField size="small" label="State/Province" name="state" value={form.state} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField size="small" label="Postal Code" name="postalCode" value={form.postalCode} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField size="small" label="Country" name="country" value={form.country} onChange={handleChange} fullWidth required />
-            </Grid>
-          </Grid>
-
-          <Typography variant="h6" sx={{ mt: 3, mb: 1, ml: 1.5, textAlign: 'left', alignSelf: 'flex-start' }}>Security Information</Typography>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <TextField size="small" label="Password" name="password" type="password" value={form.password} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField size="small" label="Confirm Password" name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} fullWidth required />
-            </Grid>
-          </Grid>
-          {error && <Typography color="error" sx={{ mt: 2 }}>{error}</Typography>}
-          <Button type="submit" variant="contained" color="primary" sx={{ mt: 3, borderRadius: 2, width: '95%', py: 1 }}>
-            Sign up
-          </Button>
-        </form>
-        <Typography variant="body2" sx={{ mt: 2, textAlign: 'center' }}>
-          Already have an account?{' '}
-          <Link component={RouterLink} to="/login" sx={{ color: 'primary.main', fontWeight: 500 }}>
-            Log in
-          </Link>
-        </Typography>
-      </Paper>
-      <Box sx={{
-        display: { xs: 'none', md: 'block' },
-        width: 800,
-        height: 761,
-        borderRadius: 4,
-        overflow: 'hidden',
-        boxShadow: 0,
-        ml: 4,
-        mt: 8,
-        background: '#fff',
-      }}>
-        <img
-          src={'https://images.unsplash.com/photo-1506059612708-99d6c258160e'}
-          alt="Signup Cover"
-          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-        />
+            <FormControlLabel
+              control={<Checkbox checked={agree} onChange={e => setAgree(e.target.checked)} color="primary" />}
+              label={<span>I agree to the <Link href="#" sx={{ color: 'primary.main', fontWeight: 500 }}>Terms & Conditions</Link></span>}
+              sx={{ alignSelf: 'flex-start', mb: 1}}
+            />
+            {error && <Typography color="error" sx={{ mt: 1 }}>{error}</Typography>}
+            <Button type="submit" variant="contained" color="primary" sx={{ mt: 2, borderRadius: 2, width: '99%', py: 1, fontWeight: 600, fontSize: '1rem' }}>
+              Sign up
+            </Button>
+          </form>
+          <Typography variant="body2" sx={{ mt: 2, textAlign: 'center' }}>
+            Already have an account?{' '}
+            <Link component={RouterLink} to="/login" sx={{ color: 'primary.main', fontWeight: 500 }}>
+              Log in
+            </Link>
+          </Typography>
+        </Paper>
       </Box>
     </Box>
   );
