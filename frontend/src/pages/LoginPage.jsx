@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Box, Paper, Typography, TextField, Button, Link, Divider } from '@mui/material';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
-import GoogleIcon from '@mui/icons-material/Google';
 import { login } from '../services/userService';
 
 const LoginPage = () => {

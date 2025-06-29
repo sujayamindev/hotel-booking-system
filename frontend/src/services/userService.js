@@ -42,3 +42,15 @@ export const getCurrentUser = () => {
   if (userStr) return JSON.parse(userStr);
   return null;
 };
+
+export const signup = async (user) => {
+  try {
+    const response = await api.post('/signup', user);
+    return response.data;
+  } catch (error) {
+    if (error.response && error.response.data) {
+      throw error.response.data.message || error.response.data;
+    }
+    throw 'Signup failed.';
+  }
+};

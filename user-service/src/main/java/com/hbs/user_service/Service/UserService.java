@@ -24,6 +24,22 @@ public class UserService {
         return userRepository.findAll();
     }
 
+    private String hashPassword(String password) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("Error hashing password", e);
+        }
+    }
+
     // Login user
     public ResponseEntity<?> login(String email, String password) {
         User user = userRepository.findByEmail(email);
@@ -43,19 +59,26 @@ public class UserService {
         return ResponseEntity.ok(response);
     }
 
-    private String hashPassword(String password) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) hexString.append('0');
-                hexString.append(hex);
-            }
-            return hexString.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("Error hashing password", e);
+    // Signup user
+    public ResponseEntity<?> signup(User user) {
+        if (userRepository.existsByEmail(user.getEmail())) {
+            return ResponseEntity.badRequest().body("Email already exists");
         }
+        user.setPassword(hashPassword(user.getPassword()));
+        User savedUser = userRepository.save(user);
+        Map<String, Object> response = new HashMap<>();
+        response.put("firstName", savedUser.getFirstName());
+        response.put("lastName", savedUser.getLastName());
+        response.put("email", savedUser.getEmail());
+        response.put("phone_number", savedUser.getPhoneNumber());
+        response.put("address_line1", savedUser.getAddress1());
+        response.put("address_line2", savedUser.getAddress2());
+        response.put("city", savedUser.getCity());
+        response.put("state", savedUser.getState());
+        response.put("postal_code", savedUser.getPostalCode());
+        response.put("country", savedUser.getCountry());
+        return ResponseEntity.ok(response);
     }
+
+
 }
