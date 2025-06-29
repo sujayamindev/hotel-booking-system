@@ -1,4 +1,4 @@
-package com.hbs.api_gateway.controller;
+package com.hbs.api_gateway.Controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

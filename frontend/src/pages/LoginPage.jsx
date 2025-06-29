@@ -2,23 +2,35 @@ import { useState } from 'react';
 import { Box, Paper, Typography, TextField, Button, Link, Divider } from '@mui/material';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import GoogleIcon from '@mui/icons-material/Google';
+import { login } from '../services/userService';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: Implement login logic
-    if (!email || !password) {
-      setError('Please enter both email and password.');
-      return;
-    }
     setError('');
-    // On success:
-    // navigate('/');
+    setLoading(true);
+
+    try {
+      const userData = await login(email, password);
+      navigate('/'); // Redirect to home page after successful login
+    } catch (err) {
+      // Show a user-friendly error message
+      if (typeof err === 'string') {
+        setError(err);
+      } else if (err && err.message) {
+        setError(err.message);
+      } else {
+        setError('Invalid email or password.');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -85,6 +97,7 @@ const LoginPage = () => {
           </Typography>
           <Divider sx={{ width: '100%', my: 2 }}></Divider>
           <form onSubmit={handleSubmit} style={{ width: '100%' }}>
+            {error && <Typography color="error" sx={{ mt: 1 }}>{error}</Typography>}
             <TextField
               label="Email"
               type="email"
@@ -110,9 +123,8 @@ const LoginPage = () => {
                 Forgot password?
               </Link>
             </Box>
-            {error && <Typography color="error" sx={{ mt: 1 }}>{error}</Typography>}
-            <Button type="submit" variant="contained" color="primary" sx={{ mt: 2, borderRadius: 2, width: '99%', py: 1, fontWeight: 600, fontSize: '1rem' }}>
-              Login
+            <Button type="submit" variant="contained" color="primary" sx={{ mt: 2, borderRadius: 2, width: '99%', py: 1, fontWeight: 600, fontSize: '1rem' }} disabled={loading}>
+              {loading ? 'Signing in...' : 'Login'}
             </Button>
           </form>
           
