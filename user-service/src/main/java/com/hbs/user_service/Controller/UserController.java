@@ -29,4 +29,10 @@ public class UserController {
 
         return userService.login(email, password);
     }
+
+    // Signup endpoint
+    @PostMapping("/signup")
+    public ResponseEntity<?> signup(@RequestBody User user) {
+        return userService.signup(user);
+    }
 }
