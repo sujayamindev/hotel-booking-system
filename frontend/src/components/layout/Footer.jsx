@@ -6,14 +6,14 @@ const Footer = () => {
       component="footer"
       sx={{
         backgroundColor: '#f8f8f8',
-        py: 8,
+        py: 3,
         mt: 'auto',
       }}
     >
       <Container maxWidth="lg">
-        <Grid container spacing={4}>
+        <Grid container spacing={4} sx={{ justifyContent: 'space-between' }}>
           {/* Company Info */}
-          <Grid sx={{ gridColumn: { xs: 'span 12', md: 'span 3' } }}>
+          <Grid item xs={12} md={3} sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
             <Typography
               variant="h6"
               sx={{
@@ -22,100 +22,86 @@ const Footer = () => {
                 mb: 2,
               }}
             >
-              LOGO
+              Sapphire Hotels
             </Typography>
             <Typography
               variant="body2"
               sx={{
                 color: '#666',
                 maxWidth: 300,
+                textAlign: { xs: 'center', md: 'left' }
               }}
             >
               Inspiring, award-winning design meets modern, mobile-first service.
             </Typography>
           </Grid>
 
-          {/* Company Links */}
-          <Grid sx={{ gridColumn: { xs: 'span 6', md: 'span 3' } }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#1b3a36' }}>
-              Company
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              {['About', 'Press', 'Careers', 'Blog', 'Partners'].map((item) => (
-                <Link
-                  key={item}
-                  href="#"
-                  underline="hover"
-                  sx={{
-                    color: '#666',
-                    textDecoration: 'none',
-                    '&:hover': { color: '#1b3a36' },
-                  }}
-                >
-                  {item}
-                </Link>
-              ))}
-            </Box>
-          </Grid>
-
-          {/* Guest Links */}
-          <Grid sx={{ gridColumn: { xs: 'span 6', md: 'span 3' } }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#1b3a36' }}>
-              Guest
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              {['Sign up', 'Book a stay', 'Help', 'FAQs'].map((item) => (
-                <Link
-                  key={item}
-                  href="#"
-                  underline="hover"
-                  sx={{
-                    color: '#666',
-                    textDecoration: 'none',
-                    '&:hover': { color: '#1b3a36' },
-                  }}
-                >
-                  {item}
-                </Link>
-              ))}
-            </Box>
-          </Grid>
-
-          {/* Legal Links */}
-          <Grid sx={{ gridColumn: { xs: 'span 6', md: 'span 3' } }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#1b3a36' }}>
-              Legal
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              {[
-                'Terms & Conditions',
-                'Privacy Policy',
-                'Cookie Policy',
-                'Modern Slavery Statement',
-              ].map((item) => (
-                <Link
-                  key={item}
-                  href="#"
-                  underline="hover"
-                  sx={{
-                    color: '#666',
-                    textDecoration: 'none',
-                    '&:hover': { color: '#1b3a36' },
-                  }}
-                >
-                  {item}
-                </Link>
-              ))}
+          {/* Social Media Icons */}
+          <Grid item xs={12} md={3} sx={{ display: 'flex', justifyContent: { xs: 'center', md: 'flex-end' }, alignItems: 'center', }}>
+            <Box sx={{ display: 'flex', gap: 3 }}>
+              <Link href="#" aria-label="Facebook" sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 40,
+                height: 40,
+                borderRadius: '50%',
+                transition: 'background 0.3s, color 0.3s',
+                '&:hover': {
+                  backgroundColor: '#1b3a36',
+                  color: '#fff',
+                },
+                color: '#666',
+                p: 1
+              }}>
+                <img src="https://cdn-icons-png.flaticon.com/512/87/87399.png" alt="Facebook" width="24" height="24" style={{ display: 'block' }} />
+              </Link>
+              <Link href="#" aria-label="Twitter" sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 40,
+                height: 40,
+                borderRadius: '50%',
+                transition: 'background 0.3s, color 0.3s',
+                '&:hover': {
+                  backgroundColor: '#1b3a36',
+                  color: '#fff',
+                },
+                color: '#666',
+                p: 1
+              }}>
+                <img src="https://cdn-icons-png.flaticon.com/512/87/87406.png" alt="Twitter" width="24" height="24" style={{ display: 'block' }} />
+              </Link>
+              <Link href="#" aria-label="Instagram" sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 40,
+                height: 40,
+                borderRadius: '50%',
+                transition: 'background 0.3s, color 0.3s',
+                '&:hover': {
+                  backgroundColor: '#1b3a36',
+                  color: '#fff',
+                },
+                color: '#666',
+                p: 1
+              }}>
+                <img src="https://cdn-icons-png.flaticon.com/512/87/87390.png" alt="Instagram" width="24" height="24" style={{ display: 'block' }} />
+              </Link>
             </Box>
           </Grid>
         </Grid>
 
         {/* Copyright */}
-        <Box sx={{ mt: 6, pt: 3, borderTop: '1px solid #ddd' }}>
-          <Typography variant="body2" sx={{ color: '#666' }}>
-            © {new Date().getFullYear()} Your Company Name. All rights reserved.
-          </Typography>
-        </Box>
+        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+          <Box sx={{ pt: 3, borderTop: '1px solid #ddd', width: '100%' }}>
+            <Typography variant="body2" sx={{ color: '#666', textAlign: 'center' }}>
+              © {new Date().getFullYear()} Sapphire Hotels. All rights reserved.
+            </Typography>
+          </Box>
+        </Grid>
       </Container>
     </Box>
   );
