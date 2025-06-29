@@ -122,7 +122,16 @@ const LoginPage = () => {
                 Forgot password?
               </Link>
             </Box>
-            <Button type="submit" variant="contained" color="primary" sx={{ mt: 2, borderRadius: 2, width: '99%', py: 1, fontWeight: 600, fontSize: '1rem' }} disabled={loading}>
+            <Button type="submit" variant="contained" color="primary" 
+            sx={{ 
+              mt: 2, 
+              borderRadius: 2, 
+              width: '99%', 
+              py: 1, 
+              fontWeight: 600, 
+              fontSize: '1rem' 
+              }} 
+              disabled={loading}>
               {loading ? 'Signing in...' : 'Login'}
             </Button>
           </form>
