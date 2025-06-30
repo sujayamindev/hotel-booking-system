@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   AppBar,
   Box,
@@ -11,19 +11,21 @@ import {
 import { Link } from 'react-router-dom';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import LogoutIcon from '@mui/icons-material/Logout';
 import { getCurrentUser, logout } from '../../services/userService';
 
 const Header = () => {
-  const [anchorElNav, setAnchorElNav] = useState(null);
-  const handleOpenNavMenu = (event) => {
-    setAnchorElNav(event.currentTarget);
-  };
+  const [user, setUser] = useState(null);
 
-  const handleCloseNavMenu = () => {
-    setAnchorElNav(null);
-  };
+  useEffect(() => {
+    getCurrentUser().then(setUser);
+  }, []);
 
-  const user = getCurrentUser();
+  // Helper for logout and reload
+  const handleLogout = async () => {
+    await logout();
+    window.location.href = '/'; // Redirect to home and reload
+  };
 
   return (
     <AppBar 
@@ -86,6 +88,7 @@ const Header = () => {
          
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, height: '100%' }}>
             {user && user.userType === 'admin' && (
+              <>
               <Button
                 variant="contained"
                 color="primary"
@@ -109,6 +112,31 @@ const Header = () => {
               >
                 Dashboard
               </Button>
+
+              <Button
+                variant="contained"
+                color="transparent"
+                onClick={handleLogout}
+                startIcon={<LogoutIcon />}
+                sx={{
+                  border: '2px solid',
+                  borderColor: 'primary.main',
+                  color: 'primary.main',
+                  textTransform: 'none',
+                  borderRadius: 99,
+                  fontWeight: 600,
+                  padding: '4px 16px',
+                  '&:hover': {
+                    backgroundColor: 'primary.main',
+                    border: '2px solid',
+                    borderColor: 'primary.main',
+                    color: 'white',
+                  },
+                }}
+              >
+                Logout
+              </Button>
+              </>
             )}
             {user && user.userType === 'guest' && (
               <IconButton

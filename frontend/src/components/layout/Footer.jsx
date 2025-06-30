@@ -48,7 +48,7 @@ const Footer = () => {
                 borderRadius: '50%',
                 transition: 'background 0.3s, color 0.3s',
                 '&:hover': {
-                  backgroundColor: '#1b3a36',
+                  backgroundColor: 'rgb(255, 255, 255)',
                   color: '#fff',
                 },
                 color: '#666',
@@ -56,7 +56,8 @@ const Footer = () => {
               }}>
                 <img src="https://cdn-icons-png.flaticon.com/512/87/87399.png" alt="Facebook" width="24" height="24" style={{ display: 'block' }} />
               </Link>
-              <Link href="#" aria-label="Twitter" sx={{
+              <Link href="#" aria-label="Twitter" 
+              sx={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -65,10 +66,10 @@ const Footer = () => {
                 borderRadius: '50%',
                 transition: 'background 0.3s, color 0.3s',
                 '&:hover': {
-                  backgroundColor: '#1b3a36',
+                  backgroundColor: 'rgb(255, 255, 255)',
                   color: '#fff',
                 },
-                color: '#666',
+                color: ' #666666',
                 p: 1
               }}>
                 <img src="https://cdn-icons-png.flaticon.com/512/87/87406.png" alt="Twitter" width="24" height="24" style={{ display: 'block' }} />
@@ -82,7 +83,7 @@ const Footer = () => {
                 borderRadius: '50%',
                 transition: 'background 0.3s, color 0.3s',
                 '&:hover': {
-                  backgroundColor: '#1b3a36',
+                  backgroundColor: 'rgb(255, 255, 255)',
                   color: '#fff',
                 },
                 color: '#666',
