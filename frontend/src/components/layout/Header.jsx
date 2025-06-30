@@ -23,7 +23,12 @@ const Header = () => {
 
   // Helper for logout and reload
   const handleLogout = async () => {
-    await logout();
+    try {
+      await logout();
+    } catch (e) {
+      // Ignore errors, just clear user state
+    }
+    setUser(null); // Clear user state immediately
     window.location.href = '/'; // Redirect to home and reload
   };
 

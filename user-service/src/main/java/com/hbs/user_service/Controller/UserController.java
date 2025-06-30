@@ -89,10 +89,14 @@ public class UserController {
     // Logout endpoint
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
-        HttpSession session = request.getSession(false);
-        if (session != null) {
-            session.invalidate();
-        }
+        // Remove userData cookie
+        Cookie cookie = new Cookie("userData", null);
+        cookie.setPath("/");
+        cookie.setMaxAge(0); // Delete cookie
+        cookie.setHttpOnly(false); // Match login settings
+        cookie.setSecure(false); // Match login settings
+        cookie.setDomain("localhost"); // Match login settings
+        response.addCookie(cookie);
         return ResponseEntity.ok("Logged out");
     }
 
