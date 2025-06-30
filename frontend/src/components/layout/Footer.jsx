@@ -13,7 +13,7 @@ const Footer = () => {
       <Container maxWidth="lg">
         <Grid container spacing={4} sx={{ justifyContent: 'space-between' }}>
           {/* Company Info */}
-          <Grid item xs={12} md={3} sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', md: 'flex-start' } }}>
+          <Grid xs={12} sm={3} sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'center', sm: 'flex-start' } }}>
             <Typography
               variant="h6"
               sx={{
@@ -29,7 +29,7 @@ const Footer = () => {
               sx={{
                 color: '#666',
                 maxWidth: 300,
-                textAlign: { xs: 'center', md: 'left' }
+                textAlign: { xs: 'center', sm: 'left' }
               }}
             >
               Inspiring, award-winning design meets modern, mobile-first service.
@@ -37,7 +37,7 @@ const Footer = () => {
           </Grid>
 
           {/* Social Media Icons */}
-          <Grid item xs={12} md={3} sx={{ display: 'flex', justifyContent: { xs: 'center', md: 'flex-end' }, alignItems: 'center', }}>
+          <Grid xs={12} sm={3} sx={{ display: 'flex', justifyContent: { xs: 'center', sm: 'flex-end' }, alignItems: 'center', }}>
             <Box sx={{ display: 'flex', gap: 3 }}>
               <Link href="#" aria-label="Facebook" sx={{
                 display: 'flex',
@@ -95,7 +95,7 @@ const Footer = () => {
         </Grid>
 
         {/* Copyright */}
-        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+        <Grid container sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
           <Box sx={{ pt: 3, borderTop: '1px solid #ddd', width: '100%' }}>
             <Typography variant="body2" sx={{ color: '#666', textAlign: 'center' }}>
               © {new Date().getFullYear()} Sapphire Hotels. All rights reserved.
