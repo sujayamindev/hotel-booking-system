@@ -56,6 +56,7 @@ public class UserService {
         response.put("firstName", user.getFirstName());
         response.put("lastName", user.getLastName());
         response.put("email", user.getEmail());
+        response.put("userType", user.getUserType());
         return ResponseEntity.ok(response);
     }
 
@@ -77,6 +78,7 @@ public class UserService {
         response.put("state", savedUser.getState());
         response.put("postal_code", savedUser.getPostalCode());
         response.put("country", savedUser.getCountry());
+        response.put("userType", "guest");
         return ResponseEntity.ok(response);
     }
 

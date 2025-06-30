@@ -44,10 +44,13 @@ public class User {
     @Column(name = "password_hash")
     private String password;
 
+    @Column(name = "user_type")
+    private String userType;
+
     public User() {
     }
 
-    public User(int userId, String firstName, String lastName, String email, String phoneNumber, String address1, String address2, String city, String state, String postalCode, String country, String password) {
+    public User(int userId, String firstName, String lastName, String email, String phoneNumber, String address1, String address2, String city, String state, String postalCode, String country, String password, String userType) {
         this.userId = userId;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -60,6 +63,7 @@ public class User {
         this.postalCode = postalCode;
         this.country = country;
         this.password = password;
+        this.userType = userType;
     }
 
     public int getUserId() {
@@ -110,6 +114,10 @@ public class User {
         return password;
     }
 
+    public String getUserType() {
+        return userType;
+    }
+
     public void setUserId(int userId) {
         this.userId = userId;
     }
@@ -156,5 +164,9 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public void setUserType(String userType) {
+        this.userType = userType;
     }
 }
