@@ -5,15 +5,13 @@ import {
   Toolbar,
   IconButton,
   Typography,
-  Menu,
   Container,
   Button,
-  MenuItem,
-  Select,
-  FormControl,
 } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
 import { Link } from 'react-router-dom';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import DashboardIcon from '@mui/icons-material/Dashboard';
+import { getCurrentUser, logout } from '../../services/userService';
 
 const Header = () => {
   const [anchorElNav, setAnchorElNav] = useState(null);
@@ -24,6 +22,8 @@ const Header = () => {
   const handleCloseNavMenu = () => {
     setAnchorElNav(null);
   };
+
+  const user = getCurrentUser();
 
   return (
     <AppBar 
@@ -84,49 +84,86 @@ const Header = () => {
           {/* Desktop Menu */}
           <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' }, justifyContent: 'flex-end' }}></Box>
          
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, height: '100%' }}>            
-           <Button type="submit" variant="contained" color="transparent" 
-              component={Link}
-              to="/login"
-              sx={{
-                color: 'secondary.main',
-                border: '2px solid',
-                borderColor: 'secondary.main',
-                textTransform: 'none',
-                borderRadius: 99,
-                fontWeight: 600,
-                padding: '4px 16px',
-                '&:hover': {
-                  backgroundColor: 'secondary.main',
-                  border: '2px solid',
-                  borderColor: 'transparent',
-                  color: 'white'
-                },
-              }}
-            >
-              Log in
-            </Button>
-
-            <Button type="submit" variant="contained" color="primary" 
-              component={Link}
-              to="/login"
-              sx={{
-                color: 'rgb(255, 255, 255)',
-                border: '2px solid transparent',
-                textTransform: 'none',
-                borderRadius: 99,
-                fontWeight: 600,
-                padding: '4px 16px',
-                '&:hover': {
-                  backgroundColor: 'transparent',
-                  border: '2px solid',
-                  borderColor: 'primary.main',
-                  color: 'primary.main'
-                },
-              }}
-            >
-              Sign up
-            </Button>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, height: '100%' }}>
+            {user && user.userType === 'admin' && (
+              <Button
+                variant="contained"
+                color="primary"
+                component={Link}
+                to="/dashboard"
+                startIcon={<DashboardIcon />}
+                sx={{
+                  color: 'white',
+                  border: '2px solid transparent',
+                  textTransform: 'none',
+                  borderRadius: 99,
+                  fontWeight: 600,
+                  padding: '4px 16px',
+                  '&:hover': {
+                    backgroundColor: 'transparent',
+                    border: '2px solid',
+                    borderColor: 'primary.main',
+                    color: 'primary.main',
+                  },
+                }}
+              >
+                Dashboard
+              </Button>
+            )}
+            {user && user.userType === 'guest' && (
+              <IconButton
+                component={Link}
+                to="/profile"
+                sx={{ color: 'primary.main' }}
+              >
+                <AccountCircleIcon fontSize="large" />
+              </IconButton>
+            )}
+            {!user && (
+              <>
+                <Button type="submit" variant="contained" color="transparent"
+                  component={Link}
+                  to="/login"
+                  sx={{
+                    color: 'secondary.main',
+                    border: '2px solid',
+                    borderColor: 'secondary.main',
+                    textTransform: 'none',
+                    borderRadius: 99,
+                    fontWeight: 600,
+                    padding: '4px 16px',
+                    '&:hover': {
+                      backgroundColor: 'secondary.main',
+                      border: '2px solid',
+                      borderColor: 'transparent',
+                      color: 'white'
+                    },
+                  }}
+                >
+                  Log in
+                </Button>
+                <Button type="submit" variant="contained" color="primary"
+                  component={Link}
+                  to="/login"
+                  sx={{
+                    color: 'rgb(255, 255, 255)',
+                    border: '2px solid transparent',
+                    textTransform: 'none',
+                    borderRadius: 99,
+                    fontWeight: 600,
+                    padding: '4px 16px',
+                    '&:hover': {
+                      backgroundColor: 'transparent',
+                      border: '2px solid',
+                      borderColor: 'primary.main',
+                      color: 'primary.main'
+                    },
+                  }}
+                >
+                  Sign up
+                </Button>
+              </>
+            )}
           </Box>
         </Toolbar>
       </Container>
