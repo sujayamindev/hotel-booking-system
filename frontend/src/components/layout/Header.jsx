@@ -220,7 +220,7 @@ const Header = () => {
                 </Button>
                 <Button type="submit" variant="contained" color="primary"
                   component={Link}
-                  to="/login"
+                  to="/signup"
                   sx={{
                     color: 'rgb(255, 255, 255)',
                     border: '2px solid transparent',

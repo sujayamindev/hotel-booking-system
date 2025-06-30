@@ -72,6 +72,9 @@ public class UserService {
             return ResponseEntity.badRequest().body("Email already exists");
         }
         user.setPassword(hashPassword(user.getPassword()));
+        if (user.getUserType() == null || user.getUserType().isEmpty()) {
+            user.setUserType("guest");
+        }
         User savedUser = userRepository.save(user);
         Map<String, Object> response = new HashMap<>();
         response.put("firstName", savedUser.getFirstName());
@@ -84,7 +87,7 @@ public class UserService {
         response.put("state", savedUser.getState());
         response.put("postal_code", savedUser.getPostalCode());
         response.put("country", savedUser.getCountry());
-        response.put("userType", "guest");
+        response.put("userType", savedUser.getUserType());
         return ResponseEntity.ok(response);
     }
 
