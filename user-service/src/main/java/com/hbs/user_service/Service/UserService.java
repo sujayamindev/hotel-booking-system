@@ -24,6 +24,12 @@ public class UserService {
         return userRepository.findAll();
     }
 
+    // Get user by ID
+    public User getUserById(int userId) {
+        return userRepository.findById(userId).orElse(null);
+    }
+
+    // Hash password using SHA-256
     private String hashPassword(String password) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

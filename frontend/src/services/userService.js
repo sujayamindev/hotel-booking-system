@@ -5,7 +5,7 @@ const API_URL = 'http://localhost:8080/api/user-service';
 // Create an axios instance with default config
 const api = axios.create({
   baseURL: API_URL,
-  withCredentials: true, // Important for CORS
+  withCredentials: true, // Important for CORS and cookies
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json'
@@ -18,12 +18,7 @@ export const login = async (email, password) => {
       email,
       password
     });
-    
-    // Store user data in localStorage
-    if (response.data) {
-      localStorage.setItem('user', JSON.stringify(response.data));
-    }
-    
+    // The backend should set an httpOnly cookie here
     return response.data;
   } catch (error) {
     if (error.response) {
@@ -33,14 +28,19 @@ export const login = async (email, password) => {
   }
 };
 
-export const logout = () => {
-  localStorage.removeItem('user');
+export const logout = async () => {
+  // Optionally call a logout endpoint to clear the cookie on the server
+  await api.post('/logout');
 };
 
-export const getCurrentUser = () => {
-  const userStr = localStorage.getItem('user');
-  if (userStr) return JSON.parse(userStr);
-  return null;
+export const getCurrentUser = async () => {
+  // Fetch user info from the backend using the httpOnly cookie
+  try {
+    const response = await api.get('/me'); // or '/profile' depending on your backend
+    return response.data;
+  } catch (error) {
+    return null;
+  }
 };
 
 export const signup = async (user) => {

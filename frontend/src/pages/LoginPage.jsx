@@ -17,7 +17,8 @@ const LoginPage = () => {
 
     try {
       const userData = await login(email, password);
-      navigate('/'); // Redirect to home page after successful login
+      navigate('/');
+      window.location.reload();
     } catch (err) {
       // Show a user-friendly error message
       if (typeof err === 'string') {
