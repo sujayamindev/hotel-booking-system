@@ -78,7 +78,7 @@ const HotelHeader = ({ hotelId }) => {
               <Typography variant="h5" component="h1" 
               sx={{ 
                 fontWeight: 600,
-                letterSpacing: '-0.5px',
+                letterSpacing: '-0.2px',
                 fontFamily: "Old Standard TT",
               }}>
                 {hotel?.name}
