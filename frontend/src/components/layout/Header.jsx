@@ -16,6 +16,7 @@ import { getCurrentUser, logout } from '../../services/userService';
 
 const Header = () => {
   const [user, setUser] = useState(null);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   useEffect(() => {
     getCurrentUser().then(setUser);
@@ -144,13 +145,55 @@ const Header = () => {
               </>
             )}
             {user && user.userType === 'guest' && (
-              <IconButton
-                component={Link}
-                to="/profile"
-                sx={{ color: 'primary.main' }}
-              >
-                <AccountCircleIcon fontSize="large" />
-              </IconButton>
+              <Box sx={{ position: 'relative' }}>
+                <IconButton
+                  onClick={() => setProfileMenuOpen((open) => !open)}
+                  sx={{ color: 'primary.main' }}
+                >
+                  <AccountCircleIcon fontSize="large" />
+                </IconButton>
+                {profileMenuOpen && (
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      top: '48px',
+                      right: 0,
+                      bgcolor: 'background.paper',
+                      boxShadow: 3,
+                      borderRadius: 2,
+                      minWidth: 120,
+                      zIndex: 10,
+                      p: 1,
+                    }}
+                  >
+                    <Button
+                      component={Link}
+                      to="/profile"
+                      sx={{
+                        color: 'primary.main',
+                        justifyContent: 'flex-start',
+                        width: '100%',
+                        textTransform: 'none',
+                        mb: 1,
+                      }}
+                    >
+                      Profile
+                    </Button>
+                    <Button
+                      onClick={handleLogout}
+                      startIcon={<LogoutIcon />}
+                      sx={{
+                        color: 'error.main',
+                        justifyContent: 'flex-start',
+                        width: '100%',
+                        textTransform: 'none',
+                      }}
+                    >
+                      Logout
+                    </Button>
+                  </Box>
+                )}
+              </Box>
             )}
             {!user && (
               <>
