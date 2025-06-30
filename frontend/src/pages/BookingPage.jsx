@@ -1,0 +1,257 @@
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  Box, Paper, Typography, Divider, Grid, TextField, Button, CircularProgress, Container, Checkbox, FormControlLabel, Radio, RadioGroup
+} from '@mui/material';
+import { getHotelById } from '../services/roomService';
+import { getCurrentUser } from '../services/userService';
+
+const BookingPage = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const {
+    hotelId,
+    room,
+    checkIn,
+    checkOut,
+    guests
+  } = location.state || {};
+
+  const [hotel, setHotel] = useState(null);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [guest, setGuest] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    memberNumber: '',
+    sms: false
+  });
+  const [payment, setPayment] = useState({ cardNumber: '', expiry: '', cvc: '', name: '' });
+  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [hotelData, userData] = await Promise.all([
+          getHotelById(hotelId),
+          getCurrentUser()
+        ]);
+        setHotel(hotelData);
+        setUser(userData);
+        setGuest(g => ({
+          ...g,
+          firstName: userData?.firstName || '',
+          lastName: userData?.lastName || '',
+          email: userData?.email || ''
+        }));
+      } catch (err) {
+        setError('Failed to load booking details.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (hotelId && room) fetchData();
+    else setLoading(false);
+  }, [hotelId, room]);
+
+  const handleGuestChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setGuest({ ...guest, [name]: type === 'checkbox' ? checked : value });
+  };
+
+  const handlePaymentChange = (e) => {
+    setPayment({ ...payment, [e.target.name]: e.target.value });
+  };
+
+  const handlePaymentMethodChange = (e) => {
+    setPaymentMethod(e.target.value);
+  };
+
+  const handlePaymentSubmit = (e) => {
+    e.preventDefault();
+    // TODO: Integrate payment and booking logic
+    alert('Payment submitted! (Not implemented)');
+    navigate('/');
+  };
+
+  if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}><CircularProgress /></Box>;
+  if (error) return <Typography color="error" sx={{ mt: 10, textAlign: 'center' }}>{error}</Typography>;
+  if (!room || !hotel) return <Typography sx={{ mt: 10, textAlign: 'center' }}>Missing booking data.</Typography>;
+
+  return (
+    <Box sx={{ minHeight: '100vh', bgcolor: '#f4f4f4', py: 6, mt: 6 }}>
+      <Container maxWidth="lg">
+        <Grid container spacing={4} alignItems="flex-start">
+          {/* Left side: Guest Info + Payment */}
+          <Grid item xs={12} md={7}>
+            <Box>
+              {/* Guest Info Card */}
+              <Paper sx={{ p: 4, borderRadius: 4, mb: 4, boxShadow: 2 }}>
+                <Typography variant="h5" fontWeight={600} mb={1}>
+                  Guest Information
+                </Typography>
+                <Typography variant="body2" color="text.secondary" mb={2}>
+                  All fields are required unless otherwise stated.
+                </Typography>
+                <Grid container spacing={2}>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="First Name"
+                      name="firstName"
+                      value={guest.firstName}
+                      onChange={handleGuestChange}
+                      fullWidth
+                      required
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="Last Name"
+                      name="lastName"
+                      value={guest.lastName}
+                      onChange={handleGuestChange}
+                      fullWidth
+                      required
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="Email Address"
+                      name="email"
+                      value={guest.email}
+                      onChange={handleGuestChange}
+                      fullWidth
+                      required
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="Member Number"
+                      name="memberNumber"
+                      value={guest.memberNumber}
+                      onChange={handleGuestChange}
+                      fullWidth
+                      placeholder="Optional"
+                    />
+                  </Grid>
+                </Grid>
+                <Typography variant="caption" color="text.secondary" mt={2} display="block">
+                  Note: To be credited for this stay, the name on your account must match the guest name.
+                </Typography>
+                <FormControlLabel
+                  control={<Checkbox name="sms" checked={guest.sms} onChange={handleGuestChange} />}
+                  label="Send my reservation confirmation by SMS"
+                  sx={{ mt: 1 }}
+                />
+              </Paper>
+              {/* Payment Info Card */}
+              <Paper sx={{ p: 4, borderRadius: 4, boxShadow: 2 }}>
+                <Typography variant="h5" fontWeight={600} mb={1}>
+                  Payment Information
+                </Typography>
+                <Typography variant="body2" color="text.secondary" mb={2}>
+                  A valid form of payment must be presented at check-in.
+                </Typography>
+                <RadioGroup value={paymentMethod} onChange={handlePaymentMethodChange} sx={{ mb: 2 }}>
+                  <FormControlLabel value="card" control={<Radio />} label="Pay Using Credit/Debit Card" />
+                </RadioGroup>
+                <form onSubmit={handlePaymentSubmit}>
+                  <Grid container spacing={2}>
+                    <Grid item xs={12}>
+                      <TextField
+                        label="Cardholder Name"
+                        name="name"
+                        value={payment.name}
+                        onChange={handlePaymentChange}
+                        fullWidth
+                        margin="normal"
+                        required
+                      />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <TextField
+                        label="Card Number"
+                        name="cardNumber"
+                        value={payment.cardNumber}
+                        onChange={handlePaymentChange}
+                        fullWidth
+                        margin="normal"
+                        required
+                      />
+                    </Grid>
+                    <Grid item xs={6}>
+                      <TextField
+                        label="Expiry Date (MM/YY)"
+                        name="expiry"
+                        value={payment.expiry}
+                        onChange={handlePaymentChange}
+                        fullWidth
+                        margin="normal"
+                        required
+                      />
+                    </Grid>
+                    <Grid item xs={6}>
+                      <TextField
+                        label="CVC"
+                        name="cvc"
+                        value={payment.cvc}
+                        onChange={handlePaymentChange}
+                        fullWidth
+                        margin="normal"
+                        required
+                      />
+                    </Grid>
+                  </Grid>
+                  <Button type="submit" variant="contained" color="primary" sx={{ mt: 3, width: '100%' }}>
+                    Pay & Book
+                  </Button>
+                </form>
+              </Paper>
+            </Box>
+          </Grid>
+          {/* Right side: hotel and room info */}
+          <Grid item xs={12} md={5}>
+            <Paper sx={{ p: 3, borderRadius: 4, boxShadow: 2, position: 'sticky', top: 32 }}>
+              {room.imageUrl && (
+                <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden' }}>
+                  <img src={room.imageUrl} alt={room.type} style={{ width: '100%', borderRadius: 12, objectFit: 'cover', maxHeight: 180 }} />
+                </Box>
+              )}
+              <Typography variant="h6" fontWeight={600} mb={0.5}>{room.type}</Typography>
+              <Typography variant="body2" color="text.secondary" mb={1}>{hotel.name}</Typography>
+              <Typography variant="body2" color="text.secondary" mb={1}>
+                {checkIn && checkOut && `${new Date(checkIn).toLocaleDateString()} - ${new Date(checkOut).toLocaleDateString()}`}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mb={1}>
+                {guests} Guest{guests > 1 ? 's' : ''}
+              </Typography>
+              <Divider sx={{ my: 2 }} />
+              <Typography variant="body2" color="text.secondary" mb={1}>
+                Bed: {room.bedType}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mb={1}>
+                Capacity: {room.capacity}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" mb={1}>
+                Price: ${room.price}
+              </Typography>
+              <Divider sx={{ my: 2 }} />
+              <Typography variant="subtitle2" color="text.secondary" mb={1}>
+                Summary of Charges
+              </Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                <Typography variant="h6" fontWeight={700}>${room.price}</Typography>
+                <Typography variant="body2" color="text.secondary">USD Subtotal</Typography>
+              </Box>
+            </Paper>
+          </Grid>
+        </Grid>
+      </Container>
+    </Box>
+  );
+};
+
+export default BookingPage;

@@ -53,6 +53,13 @@ const RoomsPage = () => {
     }
   }, [hotelId, guests, checkIn, checkOut]);
 
+  useEffect(() => {
+    // Store search params in sessionStorage for booking page
+    window.sessionStorage.setItem('checkIn', checkIn);
+    window.sessionStorage.setItem('checkOut', checkOut);
+    window.sessionStorage.setItem('guests', guests);
+  }, [checkIn, checkOut, guests]);
+
   if (loading) {
     return (
       <Box sx={{ 

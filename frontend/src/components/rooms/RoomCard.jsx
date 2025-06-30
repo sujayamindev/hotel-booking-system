@@ -20,9 +20,11 @@ import HotTubIcon from '@mui/icons-material/HotTub';
 import LockIcon from '@mui/icons-material/Lock';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import { useTheme } from '@mui/material/styles';
+import { useNavigate } from 'react-router-dom';
 
 const RoomCard = ({ room, availableRooms }) => {
   const theme = useTheme();
+  const navigate = useNavigate();
 
   // Common styles for amenities
   const amenityStyles = {
@@ -221,6 +223,17 @@ const RoomCard = ({ room, availableRooms }) => {
               minWidth: 120
             }}
             disabled={availableRooms < 1}
+            onClick={() => {
+              navigate('/booking', {
+                state: {
+                  hotelId: room.hotelId,
+                  room,
+                  checkIn: window.sessionStorage.getItem('checkIn'),
+                  checkOut: window.sessionStorage.getItem('checkOut'),
+                  guests: window.sessionStorage.getItem('guests'),
+                }
+              });
+            }}
           >
             {availableRooms < 1 ? 'Sold Out' : 'Select'}
           </Button>

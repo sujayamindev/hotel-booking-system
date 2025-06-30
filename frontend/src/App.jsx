@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import RoomsPage from './pages/RoomsPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
+import BookingPage from './pages/BookingPage'
 import './App.css'
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           <Route path="/rooms" element={<MainLayout><RoomsPage /></MainLayout>} />
           <Route path="/login" element={<MainLayout><LoginPage /></MainLayout>} />
           <Route path="/signup" element={<MainLayout><SignupPage /></MainLayout>} />
+          <Route path="/booking" element={<MainLayout><BookingPage /></MainLayout>} />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>
