@@ -4,7 +4,7 @@ import { createTheme } from '@mui/material/styles';
 const colors = {
   primary: {
     main: '#0a0a0a',  // Main brand color used in header, buttons, etc.
-    dark: '#152b28',  // Darker version for hover states
+    dark: '#00464b',  // Darker version for hover states
     light: '#f8f8f8', // Light version used for backgrounds
   },
   secondary: {
