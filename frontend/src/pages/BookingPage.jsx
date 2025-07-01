@@ -265,7 +265,7 @@ const BookingPage = () => {
                     </Grid>
                     <Grid item xs={6}>
                       <TextField
-                        label="CVC"
+                        label="CVC/CVV"
                         name="cvc"
                         value={payment.cvc}
                         onChange={handlePaymentChange}
