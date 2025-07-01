@@ -42,6 +42,40 @@ const BookingPage = () => {
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [error, setError] = useState('');
 
+  // Check login status on mount
+  useEffect(() => {
+    const checkLogin = async () => {
+      const user = await getCurrentUser();
+      if (!user) {
+        // Store booking data in sessionStorage
+        sessionStorage.setItem('pendingBooking', JSON.stringify({
+          hotelId,
+          room,
+          checkIn,
+          checkOut,
+          guests
+        }));
+        navigate('/login');
+        return;
+      }
+      setUser(user);
+    };
+    if (!room || !hotelId) return; // Don't check if no booking data
+    checkLogin();
+  }, [hotelId, room, checkIn, checkOut, guests, navigate]);
+
+  // On mount, if redirected from login, restore booking data
+  useEffect(() => {
+    if (!room || !hotelId) {
+      const pending = sessionStorage.getItem('pendingBooking');
+      if (pending) {
+        const data = JSON.parse(pending);
+        sessionStorage.removeItem('pendingBooking');
+        navigate('/booking', { state: data, replace: true });
+      }
+    }
+  }, [room, hotelId, navigate]);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
