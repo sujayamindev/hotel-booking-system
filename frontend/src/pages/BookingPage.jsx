@@ -41,12 +41,14 @@ const BookingPage = () => {
   const [payment, setPayment] = useState({ cardNumber: '', expiry: '', cvc: '', name: '' });
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [error, setError] = useState('');
+  const [showLoginRedirectMessage, setShowLoginRedirectMessage] = useState(false);
 
   // Check login status on mount
   useEffect(() => {
     const checkLogin = async () => {
       const user = await getCurrentUser();
       if (!user) {
+        setShowLoginRedirectMessage(true);
         // Store booking data in sessionStorage
         sessionStorage.setItem('pendingBooking', JSON.stringify({
           hotelId,
@@ -55,7 +57,9 @@ const BookingPage = () => {
           checkOut,
           guests
         }));
-        navigate('/login');
+        setTimeout(() => {
+          navigate('/login');
+        }, 5000); // Show redirect message for 5 seconds
         return;
       }
       setUser(user);
@@ -125,6 +129,18 @@ const BookingPage = () => {
   if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}><CircularProgress /></Box>;
   if (error) return <Typography color="error" sx={{ mt: 10, textAlign: 'center' }}>{error}</Typography>;
   if (!room || !hotel) return <Typography sx={{ mt: 10, textAlign: 'center' }}>Missing booking data.</Typography>;
+  if (showLoginRedirectMessage) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mt: 10 }}>
+        <Typography variant="h6" color="primary" sx={{ mb: 2 }}>
+          Please log in to continue with your booking.
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          You will be redirected to the login page shortly.
+        </Typography>
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: '#f4f4f4', py: 6, mt: 6 }}>
