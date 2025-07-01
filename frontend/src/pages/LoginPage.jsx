@@ -17,6 +17,15 @@ const LoginPage = () => {
 
     try {
       const userData = await login(email, password);
+      // After login, check for pending booking
+      const pending = sessionStorage.getItem('pendingBooking');
+      if (pending) {
+        const data = JSON.parse(pending);
+        sessionStorage.removeItem('pendingBooking');
+        navigate('/booking', { state: data });
+        window.location.reload();
+        return;
+      }
       navigate('/');
       window.location.reload();
     } catch (err) {
