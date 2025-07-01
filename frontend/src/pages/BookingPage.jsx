@@ -86,11 +86,11 @@ const BookingPage = () => {
       <Container maxWidth="lg">
         <Grid container spacing={4} alignItems="flex-start">
           {/* Left side: Guest Info + Payment */}
-          <Grid item xs={12} md={7}>
+          <Grid item xs={12} md={3} lg={2} xl={2} sx={{ width: 600 }}> {/* Fixed min/max width for left */}
             <Box>
               {/* Guest Info Card */}
               <Paper sx={{ p: 4, borderRadius: 4, mb: 4, boxShadow: 2 }}>
-                <Typography variant="h5" fontWeight={600} mb={1}>
+                <Typography variant="h5" fontWeight={600} mb={2}>
                   Guest Information
                 </Typography>
                 <Grid container spacing={2}>
@@ -102,6 +102,7 @@ const BookingPage = () => {
                         onChange={handleGuestChange}
                         fullWidth
                         required
+                        sx={{width: 260}}
                         />
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -112,6 +113,7 @@ const BookingPage = () => {
                         onChange={handleGuestChange}
                         fullWidth
                         required
+                        sx={{width: 260}}
                         />
                     </Grid>
                   </Grid>
@@ -124,6 +126,7 @@ const BookingPage = () => {
                         onChange={handleGuestChange}
                         fullWidth
                         required
+                        sx={{width: 260}}
                         />
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -134,6 +137,7 @@ const BookingPage = () => {
                         onChange={handleGuestChange}
                         fullWidth
                         required
+                        sx={{width: 260}}
                         />
                     </Grid>
                 </Grid>
@@ -142,7 +146,7 @@ const BookingPage = () => {
                 </Typography>
                 <FormControlLabel
                   control={<Checkbox name="sms" checked={guest.sms} onChange={handleGuestChange} />}
-                  label="Send my reservation confirmation by SMS"
+                  label="Send my reservation confirmation by Email"
                   sx={{ mt: 1 }}
                 />
               </Paper>
@@ -168,6 +172,7 @@ const BookingPage = () => {
                         fullWidth
                         margin="normal"
                         required
+                        sx={{width: 260}}
                       />
                     </Grid>
                     <Grid item xs={12}>
@@ -179,8 +184,11 @@ const BookingPage = () => {
                         fullWidth
                         margin="normal"
                         required
+                        sx={{width: 260}}
                       />
                     </Grid>
+                    </Grid>
+                    <Grid container spacing={2} sx={{ mt: -1 }}>
                     <Grid item xs={6}>
                       <TextField
                         label="Expiry Date (MM/YY)"
@@ -190,6 +198,7 @@ const BookingPage = () => {
                         fullWidth
                         margin="normal"
                         required
+                        sx={{width: 260}}
                       />
                     </Grid>
                     <Grid item xs={6}>
@@ -201,6 +210,7 @@ const BookingPage = () => {
                         fullWidth
                         margin="normal"
                         required
+                        sx={{width: 260}}
                       />
                     </Grid>
                   </Grid>
@@ -212,14 +222,14 @@ const BookingPage = () => {
             </Box>
           </Grid>
           {/* Right side: hotel and room info */}
-          <Grid item xs={12} md={5}>
+          <Grid item xs={12} md={9} lg={10} xl={10} sx={{ flexGrow: 1 }}> {/* Let right side take all remaining space */}
             <Paper sx={{ p: 3, borderRadius: 4, boxShadow: 2, position: 'sticky', top: 32 }}>
               {room.imageUrl && (
                 <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden' }}>
                   <img src={room.imageUrl} alt={room.type} style={{ width: '100%', borderRadius: 12, objectFit: 'cover', maxHeight: 180 }} />
                 </Box>
               )}
-              <Typography variant="h6" fontWeight={600} mb={0.5}>{room.type}</Typography>
+              <Typography variant="h5" fontWeight={600} mb={0.5}>{room.type}</Typography>
               <Typography variant="body2" color="text.secondary" mb={1}>{hotel.name}</Typography>
               <Typography variant="body2" color="text.secondary" mb={1}>
                 {checkIn && checkOut && `${new Date(checkIn).toLocaleDateString()} - ${new Date(checkOut).toLocaleDateString()}`}
