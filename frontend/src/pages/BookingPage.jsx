@@ -35,7 +35,7 @@ const BookingPage = () => {
     firstName: '',
     lastName: '',
     email: '',
-    memberNumber: '',
+    phone_number: '',
     sms: false
   });
   const [payment, setPayment] = useState({ cardNumber: '', expiry: '', cvc: '', name: '' });
@@ -94,7 +94,8 @@ const BookingPage = () => {
           ...g,
           firstName: userData?.firstName || '',
           lastName: userData?.lastName || '',
-          email: userData?.email || ''
+          email: userData?.email || '',
+          phone_number: userData?.phone_number || userData?.phoneNumber || '',
         }));
       } catch (err) {
         setError('Failed to load booking details.');
@@ -162,8 +163,8 @@ const BookingPage = () => {
                         value={guest.firstName}
                         onChange={handleGuestChange}
                         fullWidth
-                        required
                         sx={{width: 260}}
+                        slotProps={{ input: { readOnly: true } }}
                         />
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -173,8 +174,8 @@ const BookingPage = () => {
                         value={guest.lastName}
                         onChange={handleGuestChange}
                         fullWidth
-                        required
                         sx={{width: 260}}
+                        slotProps={{ input: { readOnly: true } }}
                         />
                     </Grid>
                   </Grid>
@@ -186,19 +187,19 @@ const BookingPage = () => {
                         value={guest.email}
                         onChange={handleGuestChange}
                         fullWidth
-                        required
                         sx={{width: 260}}
+                        slotProps={{ input: { readOnly: true } }}
                         />
                     </Grid>
                     <Grid item xs={12} sm={6}>
                         <TextField
                         label="Phone Number"
-                        name="phone1"
-                        value={guest.phone1}
+                        name="phone_number"
+                        value={guest.phone_number}
                         onChange={handleGuestChange}
                         fullWidth
-                        required
                         sx={{width: 260}}
+                        slotProps={{ input: { readOnly: true } }}
                         />
                     </Grid>
                 </Grid>
@@ -206,7 +207,7 @@ const BookingPage = () => {
                   Please review your information carefully before proceeding with your booking. Your details have been retrieved from your account.
                 </Typography>
                 <FormControlLabel
-                  control={<Checkbox name="sms" checked={guest.sms} onChange={handleGuestChange} />}
+                  control={<Checkbox name="sms" checked={guest.sms} onChange={handleGuestChange} slotProps={{ input: { readOnly: true, tabIndex: -1 } }} disabled />}
                   label="Send my reservation confirmation by Email"
                   sx={{ mt: 1 }}
                 />
