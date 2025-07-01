@@ -5,6 +5,17 @@ import {
 } from '@mui/material';
 import { getHotelById } from '../services/roomService';
 import { getCurrentUser } from '../services/userService';
+import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
+import BedIcon from '@mui/icons-material/Bed';
+import SquareFootIcon from '@mui/icons-material/SquareFoot';
+import AcUnitIcon from '@mui/icons-material/AcUnit';
+import WifiIcon from '@mui/icons-material/Wifi';
+import TvIcon from '@mui/icons-material/Tv';
+import LocalBarIcon from '@mui/icons-material/LocalBar';
+import BalconyIcon from '@mui/icons-material/Balcony';
+import KitchenIcon from '@mui/icons-material/Kitchen';
+import HotTubIcon from '@mui/icons-material/HotTub';
+import LockIcon from '@mui/icons-material/Lock';
 
 const BookingPage = () => {
   const location = useLocation();
@@ -86,7 +97,7 @@ const BookingPage = () => {
       <Container maxWidth="lg">
         <Grid container spacing={4} alignItems="flex-start">
           {/* Left side: Guest Info + Payment */}
-          <Grid item xs={12} md={3} lg={2} xl={2} sx={{ width: 600 }}> {/* Fixed min/max width for left */}
+          <Grid item xs={12} md={3} lg={2} xl={2} sx={{ width: 600 }}> {/* Fixed width for left */}
             <Box>
               {/* Guest Info Card */}
               <Paper sx={{ p: 4, borderRadius: 4, mb: 4, boxShadow: 2 }}>
@@ -214,7 +225,8 @@ const BookingPage = () => {
                       />
                     </Grid>
                   </Grid>
-                  <Button type="submit" variant="contained" color="primary" sx={{ mt: 3, width: '100%' }}>
+                  <Button type="submit" variant="contained" color="primary" 
+                  sx={{ mt: 3, width: '100%', height: 40, fontSize: 16, fontWeight: 600 }}>
                     Pay & Book
                   </Button>
                 </form>
@@ -222,37 +234,113 @@ const BookingPage = () => {
             </Box>
           </Grid>
           {/* Right side: hotel and room info */}
-          <Grid item xs={12} md={9} lg={10} xl={10} sx={{ flexGrow: 1 }}> {/* Let right side take all remaining space */}
-            <Paper sx={{ p: 3, borderRadius: 4, boxShadow: 2, position: 'sticky', top: 32 }}>
+          <Grid item xs={12} md={9} lg={10} xl={10} sx={{ flexGrow: 1,  }}> 
+            {/* Center right side */}
+            <Paper sx={{ p: 3, borderRadius: 4, boxShadow: 2, position: 'sticky', top: 32, maxWidth: 520, width: '100%' }}>
+              {/* Hotel image */}
               {room.imageUrl && (
                 <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden' }}>
                   <img src={room.imageUrl} alt={room.type} style={{ width: '100%', borderRadius: 12, objectFit: 'cover', maxHeight: 180 }} />
                 </Box>
               )}
-              <Typography variant="h5" fontWeight={600} mb={0.5}>{room.type}</Typography>
-              <Typography variant="body2" color="text.secondary" mb={1}>{hotel.name}</Typography>
+              {/* Hotel name and city */}
+              <Typography variant="h5" fontWeight={600} mb={0.5}>
+                {hotel.name}{hotel.city ? `, ${hotel.city}` : ''}
+              </Typography>
+              {/* Room type */}
+              <Typography variant="subtitle1" fontWeight={500} mb={1}>
+                {room.type}
+              </Typography>
+              {/* Dates and guests */}
               <Typography variant="body2" color="text.secondary" mb={1}>
-                {checkIn && checkOut && `${new Date(checkIn).toLocaleDateString()} - ${new Date(checkOut).toLocaleDateString()}`}
+                {checkIn && checkOut && `From ${new Date(checkIn).toLocaleDateString()} - To ${new Date(checkOut).toLocaleDateString()}`}
               </Typography>
               <Typography variant="body2" color="text.secondary" mb={1}>
                 {guests} Guest{guests > 1 ? 's' : ''}
               </Typography>
               <Divider sx={{ my: 2 }} />
-              <Typography variant="body2" color="text.secondary" mb={1}>
-                Bed: {room.bedType}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" mb={1}>
-                Capacity: {room.capacity}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" mb={1}>
-                Price: ${room.price}
-              </Typography>
+              {/* Room details (amenities, bed, capacity, etc.) */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 1 }}>
+                {/* Guests */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <PeopleAltIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                  <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{room.capacity} Guests</Typography>
+                </Box>
+                {/* Bed Type */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <BedIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                  <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{room.bedType}</Typography>
+                </Box>
+                {/* Room Size */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <SquareFootIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                  <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{room.roomSizeSqft} sqft</Typography>
+                </Box>
+                {/* AC */}
+                {room.hasAc && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <AcUnitIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>AC</Typography>
+                  </Box>
+                )}
+                {/* Wifi */}
+                {room.hasWifi && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <WifiIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>WiFi</Typography>
+                  </Box>
+                )}
+                {/* TV */}
+                {room.hasTv && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <TvIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>TV</Typography>
+                  </Box>
+                )}
+                {/* Minibar */}
+                {room.hasMinibar && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <LocalBarIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Minibar</Typography>
+                  </Box>
+                )}
+                {/* Balcony */}
+                {room.hasBalcony && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <BalconyIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Balcony</Typography>
+                  </Box>
+                )}
+                {/* Kitchenette */}
+                {room.hasKitchenette && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <KitchenIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Kitchenette</Typography>
+                  </Box>
+                )}
+                {/* Jacuzzi */}
+                {room.hasJacuzzi && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <HotTubIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Jacuzzi</Typography>
+                  </Box>
+                )}
+                {/* Safe */}
+                {room.hasSafe && (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <LockIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Safe</Typography>
+                  </Box>
+                )}
+              </Box>
               <Divider sx={{ my: 2 }} />
+              {/* Room price and summary */}
+              
               <Typography variant="subtitle2" color="text.secondary" mb={1}>
                 Summary of Charges
               </Typography>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                <Typography variant="h6" fontWeight={700}>${room.price}</Typography>
+              <Box sx={{ display: 'flex', alignItems: 'baseline', mb: 1, gap: 1 }}>
+                <Typography variant="h4" fontWeight={700}>${room.price}</Typography>
                 <Typography variant="body2" color="text.secondary">USD Subtotal</Typography>
               </Box>
             </Paper>
