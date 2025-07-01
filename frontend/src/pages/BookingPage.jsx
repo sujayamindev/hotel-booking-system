@@ -93,53 +93,52 @@ const BookingPage = () => {
                 <Typography variant="h5" fontWeight={600} mb={1}>
                   Guest Information
                 </Typography>
-                <Typography variant="body2" color="text.secondary" mb={2}>
-                  All fields are required unless otherwise stated.
-                </Typography>
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
-                    <TextField
-                      label="First Name"
-                      name="firstName"
-                      value={guest.firstName}
-                      onChange={handleGuestChange}
-                      fullWidth
-                      required
-                    />
+                    <Grid item xs={12} sm={6}>
+                        <TextField
+                        label="First Name"
+                        name="firstName"
+                        value={guest.firstName}
+                        onChange={handleGuestChange}
+                        fullWidth
+                        required
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                        <TextField
+                        label="Last Name"
+                        name="lastName"
+                        value={guest.lastName}
+                        onChange={handleGuestChange}
+                        fullWidth
+                        required
+                        />
+                    </Grid>
                   </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <TextField
-                      label="Last Name"
-                      name="lastName"
-                      value={guest.lastName}
-                      onChange={handleGuestChange}
-                      fullWidth
-                      required
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <TextField
-                      label="Email Address"
-                      name="email"
-                      value={guest.email}
-                      onChange={handleGuestChange}
-                      fullWidth
-                      required
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <TextField
-                      label="Member Number"
-                      name="memberNumber"
-                      value={guest.memberNumber}
-                      onChange={handleGuestChange}
-                      fullWidth
-                      placeholder="Optional"
-                    />
-                  </Grid>
+                  <Grid container spacing={2} sx={{ mt: 2 }}>
+                    <Grid item xs={12} sm={6}>
+                        <TextField
+                        label="Email Address"
+                        name="email"
+                        value={guest.email}
+                        onChange={handleGuestChange}
+                        fullWidth
+                        required
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                        <TextField
+                        label="Phone Number"
+                        name="phone1"
+                        value={guest.phone1}
+                        onChange={handleGuestChange}
+                        fullWidth
+                        required
+                        />
+                    </Grid>
                 </Grid>
                 <Typography variant="caption" color="text.secondary" mt={2} display="block">
-                  Note: To be credited for this stay, the name on your account must match the guest name.
+                  Please review your information carefully before proceeding with your booking. Your details have been retrieved from your account.
                 </Typography>
                 <FormControlLabel
                   control={<Checkbox name="sms" checked={guest.sms} onChange={handleGuestChange} />}
