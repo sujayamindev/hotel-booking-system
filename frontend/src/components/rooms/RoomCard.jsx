@@ -82,26 +82,6 @@ const RoomCard = ({ room, availableRooms }) => {
           }}>
             {room.type}
           </Typography>
-          <Button
-            variant="outlined"
-            size="small"
-            sx={{
-              textTransform: 'none',
-              borderColor: ' #dddddd',
-              color: 'rgb(50, 50, 50)',
-              '&:hover': {
-                borderColor: '#999',
-                bgcolor: 'transparent'
-              },
-              fontSize: '0.85rem',
-              fontWeight: 500,
-              borderRadius: 5,
-              mx: 0.5,
-              px: 1.5,
-            }}
-          >
-            View Details
-          </Button>
         </Box>
 
         <Typography
