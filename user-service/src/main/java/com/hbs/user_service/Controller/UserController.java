@@ -38,7 +38,6 @@ public class UserController {
             String userEmail = null;
             if (userObj instanceof Map) {
                 Map<?,?> userData = (Map<?,?>) userObj;
-                // Fix: use "userId" key, not "id"
                 userId = String.valueOf(userData.get("userId"));
                 userEmail = String.valueOf(userData.get("email"));
             } else if (userObj instanceof User) {
