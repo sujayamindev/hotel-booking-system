@@ -291,16 +291,16 @@ const BookingPage = () => {
               {/* Hotel image */}
               {room.imageUrl && (
                 <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden' }}>
-                  <img src={room.imageUrl} alt={room.type} style={{ width: '100%', borderRadius: 12, objectFit: 'cover', maxHeight: 180 }} />
+                  <img src={room.imageUrl} alt={room.type} style={{ width: '100%', borderRadius: 12, objectFit: 'cover', maxHeight: 300 }} />
                 </Box>
               )}
               {/* Hotel name and city */}
               <Typography variant="h5" fontWeight={600} mb={0.5}>
-                {hotel.name}{hotel.city ? `, ${hotel.city}` : ''}
+                {room.type}
               </Typography>
               {/* Room type */}
               <Typography variant="subtitle1" fontWeight={500} mb={1}>
-                {room.type}
+                {hotel.name}{hotel.city ? `, ${hotel.city}` : ''}
               </Typography>
               {/* Dates and guests */}
               <Typography variant="body2" color="text.secondary" mb={1}>
