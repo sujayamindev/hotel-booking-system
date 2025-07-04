@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -84,10 +85,53 @@ public class CreateBookingController {
         }
         Map payment = paymentResponse.getBody();
 
+        // Get rooms by hotel id, room type id, and status
+        String roomServiceUrl = "http://localhost:8082/rooms/search";
+        roomServiceUrl += "?hotelId=" + bookingData.get("hotelId") +
+                          "&roomTypeId=" + bookingData.get("roomTypeId") +
+                          "&status=available";
+        ResponseEntity<List> roomsResponse = restTemplate.getForEntity(roomServiceUrl, List.class);
+
+        // Assign room to booking
+        List<Map<String, Object>> rooms = roomsResponse.getBody();
+        Map<String, Object> room = rooms.get(0); // Get the first available room
+        // Safely parse roomId and roomNumber
+        int roomId = 0;
+        int roomNumber = 0;
+        Object roomIdObj = room.get("roomId");
+        if (roomIdObj instanceof Integer) {
+            roomId = (Integer) roomIdObj;
+        } else if (roomIdObj instanceof String) {
+            try {
+                roomId = Integer.parseInt((String) roomIdObj);
+            } catch (NumberFormatException e) {
+                return ResponseEntity.status(500).body("Invalid roomId returned from room service");
+            }
+        }
+        Object roomNumberObj = room.get("roomNumber");
+        if (roomNumberObj instanceof Integer) {
+            roomNumber = (Integer) roomNumberObj;
+        } else if (roomNumberObj instanceof String) {
+            try {
+                roomNumber = Integer.parseInt((String) roomNumberObj);
+            } catch (NumberFormatException e) {
+                return ResponseEntity.status(500).body("Invalid roomNumber returned from room service");
+            }
+        }
+
+        // Update room availability
+        String updateRoomUrl = "http://localhost:8082/rooms/updateStatus?roomId=" + roomId + "&status=booked";
+        ResponseEntity<Map> updateRoomResponse = restTemplate.postForEntity(updateRoomUrl, null, Map.class);
+        if (!updateRoomResponse.getStatusCode().is2xxSuccessful()) {
+            return ResponseEntity.status(500).body("Failed to update room status");
+        }
+        Map updatedRoom = updateRoomResponse.getBody();
+
         // Return combined response
         Map<String, Object> result = new HashMap<>();
         result.put("booking", booking);
         result.put("payment", payment);
+        result.put("room", updatedRoom);
         return ResponseEntity.ok(result);
     }
 
