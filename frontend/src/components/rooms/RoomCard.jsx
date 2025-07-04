@@ -207,6 +207,7 @@ const RoomCard = ({ room, availableRooms }) => {
               navigate('/booking', {
                 state: {
                   hotelId: room.hotelId,
+                  destination: JSON.parse(window.sessionStorage.getItem('destination')),
                   room,
                   checkIn: window.sessionStorage.getItem('checkIn'),
                   checkOut: window.sessionStorage.getItem('checkOut'),
