@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import { getHotelById } from '../services/roomService';
 import { getCurrentUser } from '../services/userService';
+import { createBooking } from '../services/bookingService';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import BedIcon from '@mui/icons-material/Bed';
 import SquareFootIcon from '@mui/icons-material/SquareFoot';
@@ -123,11 +124,43 @@ const BookingPage = () => {
     setPaymentMethod(e.target.value);
   };
 
-  const handlePaymentSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: Integrate payment and booking logic
-    alert('Payment submitted! (Not implemented)');
-    navigate('/');
+    setError("");
+    if (!user) {
+      setError("You must be logged in to book a room.");
+      return;
+    }
+    if (!payment.name || !payment.cardNumber || !payment.expiry || !payment.cvc) {
+      setError("Please fill in all payment details.");
+      return;
+    }
+    try {
+      setLoading(true);
+      await createBooking(
+        user.userId,
+        hotelId,
+        room.roomTypeId,
+        checkIn,
+        checkOut,
+        guests,
+        payment.name,
+        room.price // Pass the actual room price
+      );
+      navigate("/booking-success", {
+        state: {
+          hotel,
+          room,
+          checkIn,
+          checkOut,
+          guests
+        }
+      });
+    } catch (err) {
+      setError(err?.message || err || "Failed to complete booking.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}><CircularProgress /></Box>;
@@ -243,7 +276,7 @@ const BookingPage = () => {
                 <RadioGroup value={paymentMethod} onChange={handlePaymentMethodChange} sx={{ mb: 2 }}>
                   <FormControlLabel value="card" control={<Radio />} label="Pay Using Credit/Debit Card" />
                 </RadioGroup>
-                <form onSubmit={handlePaymentSubmit}>
+                <form onSubmit={handleSubmit}>
                   <Grid container spacing={2}>
                     <Grid item xs={12}>
                       <TextField

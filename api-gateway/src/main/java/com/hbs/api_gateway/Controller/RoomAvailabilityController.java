@@ -21,7 +21,7 @@ public class RoomAvailabilityController {
         @RequestParam String checkIn,
         @RequestParam String checkOut) {
 
-        // Correct endpoint for room-service: /room-types/search?hotelId=...&capacity=...
+        // 1. Get all room types for the hotel with specified capacity
         String roomTypesUrl = String.format("http://localhost:8082/room-types/search?hotelId=%s&capacity=%d", hotelId, guests);
         List<Map<String, Object>> roomTypes = restTemplate.getForObject(roomTypesUrl, List.class);
         List<Map<String, Object>> result = new ArrayList<>();
