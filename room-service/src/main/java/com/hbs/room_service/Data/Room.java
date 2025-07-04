@@ -3,13 +3,16 @@ package com.hbs.room_service.Data;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "room")
+@Table(name = "rooms")
 public class Room {
 
     @Id
     @Column(name = "room_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int roomId;
+
+    @Column(name = "hotel_id")
+    private int hotelId;
 
     @Column(name = "room_type_id")
     private int roomTypeId;
@@ -23,8 +26,9 @@ public class Room {
     public Room() {
     }
 
-    public Room(int roomId, int roomTypeId, String roomNumber, String status) {
+    public Room(int roomId, int hotel_id, int roomTypeId, String roomNumber, String status) {
         this.roomId = roomId;
+        this.hotelId = hotel_id;
         this.roomTypeId = roomTypeId;
         this.roomNumber = roomNumber;
         this.status = status;
@@ -32,6 +36,10 @@ public class Room {
 
     public int getRoomId() {
         return roomId;
+    }
+
+    public int getHotelId() {
+        return hotelId;
     }
 
     public int getRoomTypeId() {
@@ -48,6 +56,10 @@ public class Room {
 
     public void setRoomId(int roomId) {
         this.roomId = roomId;
+    }
+
+    public void setHotelId(int hotelId) {
+        this.hotelId = hotelId;
     }
 
     public void setRoomTypeId(int roomTypeId) {
