@@ -17,3 +17,5 @@ export const getBookingCount = async (roomTypeId, checkIn, checkOut) => {
     throw error;
   }
 };
+
+export const saveBooking = async ()

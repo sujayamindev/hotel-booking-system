@@ -3,7 +3,7 @@ package com.hbs.room_service.Data;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "room_type")
+@Table(name = "room_types")
 public class RoomType {
 
     @Id
@@ -59,9 +59,6 @@ public class RoomType {
     @Column(name = "has_safe")
     private boolean hasSafe;
 
-    @Column(name = "amenities")
-    private String amenities;
-
     @Column(name = "view_type")
     private String viewType;
 
@@ -71,7 +68,7 @@ public class RoomType {
     public RoomType() {
     }
 
-    public RoomType(int roomTypeId, int hotelId, String type, int capacity, double price, int totalRooms, String description, String bedType, int roomSizeSqft, boolean hasAc, boolean hasWifi, boolean hasTv, boolean hasMinibar, boolean hasBalcony, boolean hasKitchenette, boolean hasJacuzzi, boolean hasSafe, String amenities, String viewType, String imageUrl) {
+    public RoomType(int roomTypeId, int hotelId, String type, int capacity, double price, int totalRooms, String description, String bedType, int roomSizeSqft, boolean hasAc, boolean hasWifi, boolean hasTv, boolean hasMinibar, boolean hasBalcony, boolean hasKitchenette, boolean hasJacuzzi, boolean hasSafe, String viewType, String imageUrl) {
         this.roomTypeId = roomTypeId;
         this.hotelId = hotelId;
         this.type = type;
@@ -89,7 +86,6 @@ public class RoomType {
         this.hasKitchenette = hasKitchenette;
         this.hasJacuzzi = hasJacuzzi;
         this.hasSafe = hasSafe;
-        this.amenities = amenities;
         this.viewType = viewType;
         this.imageUrl = imageUrl;
     }
@@ -160,10 +156,6 @@ public class RoomType {
 
     public boolean isHasSafe() {
         return hasSafe;
-    }
-
-    public String getAmenities() {
-        return amenities;
     }
 
     public String getViewType() {
@@ -240,10 +232,6 @@ public class RoomType {
 
     public void setHasSafe(boolean hasSafe) {
         this.hasSafe = hasSafe;
-    }
-
-    public void setAmenities(String amenities) {
-        this.amenities = amenities;
     }
 
     public void setViewType(String viewType) {

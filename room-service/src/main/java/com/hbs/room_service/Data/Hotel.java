@@ -3,7 +3,7 @@ package com.hbs.room_service.Data;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "hotel")
+@Table(name = "hotels")
 public class Hotel {
 
     @Id
