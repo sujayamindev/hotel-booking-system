@@ -22,4 +22,9 @@ public class BookingService {
     public int getBookingsForRoomTypeInDateRange(int roomTypeId, String checkIn, String checkOut) {
         return bookingRepository.countByRoomTypeIdAndCheckInLessThanEqualAndCheckOutGreaterThanEqual(roomTypeId, checkOut, checkIn);
     }
+
+    // Save a new booking
+    public Booking saveBooking(Booking booking) {
+        return bookingRepository.save(booking);
+    }
 }

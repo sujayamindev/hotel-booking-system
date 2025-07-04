@@ -8,6 +8,7 @@ import RoomsPage from './pages/RoomsPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import BookingPage from './pages/BookingPage'
+import BookingSuccessPage from './pages/BookingSuccessPage'
 import NotFoundPage from './pages/NotFoundPage'
 import './App.css'
 
@@ -22,6 +23,7 @@ function App() {
           <Route path="/login" element={<MainLayout><LoginPage /></MainLayout>} />
           <Route path="/signup" element={<MainLayout><SignupPage /></MainLayout>} />
           <Route path="/booking" element={<MainLayout><BookingPage /></MainLayout>} />
+          <Route path="/booking-success" element={<BookingSuccessPage />} />
           <Route path="*" element={<MainLayout><NotFoundPage /></MainLayout>} />
         </Routes>
       </BrowserRouter>

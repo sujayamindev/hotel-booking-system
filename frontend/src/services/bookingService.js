@@ -18,4 +18,23 @@ export const getBookingCount = async (roomTypeId, checkIn, checkOut) => {
   }
 };
 
-export const saveBooking = async ()
+export const createBooking = async (userId, hotelId, roomTypeId, checkIn, checkOut, guests, cardHolderName, price) => {
+  try {
+    const response = await axios.put('http://localhost:8080/api/create-booking', {
+      userId,
+      hotelId,
+      roomTypeId,
+      checkIn,
+      checkOut,
+      guests,
+      cardHolderName,
+      price // Pass price to backend
+    });
+    return response.data;
+  } catch (error) {
+    if (error.response) {
+      throw error.response.data;
+    }
+    throw 'An error occurred during saving the booking'
+  } 
+}
