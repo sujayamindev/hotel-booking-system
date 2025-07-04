@@ -20,7 +20,7 @@ export const getBookingCount = async (roomTypeId, checkIn, checkOut) => {
 
 export const createBooking = async (userId, hotelId, roomTypeId, checkIn, checkOut, guests, cardHolderName, price) => {
   try {
-    const response = await axios.put('http://localhost:8080/api/create-booking', {
+    const response = await axios.post('http://localhost:8080/api/create-booking', {
       userId,
       hotelId,
       roomTypeId,

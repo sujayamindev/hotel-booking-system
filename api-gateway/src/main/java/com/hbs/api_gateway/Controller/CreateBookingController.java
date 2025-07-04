@@ -1,7 +1,7 @@
 package com.hbs.api_gateway.Controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,7 +20,7 @@ public class CreateBookingController {
     @Autowired
     private RestTemplate restTemplate;
 
-    @PutMapping(path = "/api/create-booking")
+    @PostMapping(path = "/api/create-booking")
     public ResponseEntity<?> createBooking(@RequestBody Map<String, Object> bookingRequest) {
         // Extract booking data from request
         Map<String, Object> bookingData = new HashMap<>();
