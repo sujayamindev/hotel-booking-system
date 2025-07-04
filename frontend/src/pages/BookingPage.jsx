@@ -16,11 +16,13 @@ import BalconyIcon from '@mui/icons-material/Balcony';
 import KitchenIcon from '@mui/icons-material/Kitchen';
 import HotTubIcon from '@mui/icons-material/HotTub';
 import LockIcon from '@mui/icons-material/Lock';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 const BookingPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const {
+    destination,
     hotelId,
     room,
     checkIn,
@@ -51,6 +53,7 @@ const BookingPage = () => {
         setShowLoginRedirectMessage(true);
         // Store booking data in sessionStorage
         sessionStorage.setItem('pendingBooking', JSON.stringify({
+          destination,
           hotelId,
           room,
           checkIn,
@@ -146,6 +149,23 @@ const BookingPage = () => {
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: '#f4f4f4', py: 6, mt: 6 }}>
       <Container maxWidth="lg">
+        {/* Back to Room Listing Button */}
+        <Button
+          variant="outlined"
+          startIcon={<ArrowBackIcon />}
+          sx={{ mb: 3 }}
+          onClick={() => {
+            const params = new URLSearchParams();
+            if (destination) params.append('destination', destination);
+            if (hotelId) params.append('hotelId', hotelId);
+            if (checkIn) params.append('checkIn', checkIn);
+            if (checkOut) params.append('checkOut', checkOut);
+            if (guests) params.append('guests', guests);
+            navigate(`/rooms?${params.toString()}`);
+          }}
+        >
+          Back to Room Listing
+        </Button>
         <Grid container spacing={4} alignItems="flex-start">
           {/* Left side: Guest Info + Payment */}
           <Grid item xs={12} md={3} lg={2} xl={2} sx={{ width: 600 }}> {/* Fixed width for left */}
@@ -291,7 +311,7 @@ const BookingPage = () => {
               {/* Hotel image */}
               {room.imageUrl && (
                 <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden' }}>
-                  <img src={room.imageUrl} alt={room.type} style={{ width: '100%', borderRadius: 12, objectFit: 'cover', maxHeight: 300 }} />
+                  <img src={`${room.imageUrl}?q=60`} alt={room.type} style={{ width: '100%', borderRadius: 12, objectFit: 'cover', maxHeight: 300 }} />
                 </Box>
               )}
               {/* Hotel name and city */}

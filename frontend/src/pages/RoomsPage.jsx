@@ -55,10 +55,12 @@ const RoomsPage = () => {
 
   useEffect(() => {
     // Store search params in sessionStorage for booking page
+    window.sessionStorage.setItem('destination', JSON.stringify(destination));
+    window.sessionStorage.setItem('hotelId', hotelId);
     window.sessionStorage.setItem('checkIn', checkIn);
     window.sessionStorage.setItem('checkOut', checkOut);
     window.sessionStorage.setItem('guests', guests);
-  }, [checkIn, checkOut, guests]);
+  }, [destination, hotelId, checkIn, checkOut, guests]);
 
   if (loading) {
     return (
