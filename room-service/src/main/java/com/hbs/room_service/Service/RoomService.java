@@ -22,4 +22,16 @@ public class RoomService {
     public List<Room> getRoomIdsByStatus(String status) {
         return roomRepository.findByStatus(status);
     }
+
+    // Get rooms by hotel id, room type id, and status
+    public List<Room> getRoomsByHotelIdAndRoomTypeIdAndStatus(String hotelId, String roomTypeId, String status) {
+        return roomRepository.findByHotelIdAndRoomTypeIdAndStatus(hotelId, roomTypeId, status);
+    }
+
+    // Update room status
+    public Room updateRoomStatus(int roomId, String status) {
+        Room room = roomRepository.findById(roomId).orElseThrow(() -> new RuntimeException("Room not found"));
+        room.setStatus(status);
+        return roomRepository.save(room);
+    }
 }

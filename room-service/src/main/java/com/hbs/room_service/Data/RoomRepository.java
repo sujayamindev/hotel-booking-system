@@ -13,4 +13,8 @@ public interface RoomRepository extends JpaRepository<Room, Integer> {
     @Query(value = "SELECT r FROM Room r WHERE r.status = ?1")
     List<Room> findByStatus(String status);
 
+    // Get rooms by hotel id, room type id, and status
+    @Query(value = "SELECT r FROM Room r WHERE r.hotelId = ?1 AND r.roomTypeId = ?2 AND r.status = ?3")
+    List<Room> findByHotelIdAndRoomTypeIdAndStatus(String hotelId, String roomTypeId, String status);
+
 }

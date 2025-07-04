@@ -4,6 +4,7 @@ import com.hbs.room_service.Data.Room;
 import com.hbs.room_service.Service.RoomService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -24,5 +25,17 @@ public class RoomController {
     @GetMapping(path = "/rooms/status", params = "status")
     public List<Room> getRoomIdsByStatus(String status) {
         return roomService.getRoomIdsByStatus(status);
+    }
+
+    // Get rooms by hotel id, room type id, and status
+    @GetMapping(path = "/rooms/search", params = {"hotelId", "roomTypeId", "status"})
+    public List<Room> getRoomsByHotelIdAndRoomTypeIdAndStatus(String hotelId, String roomTypeId, String status) {
+        return roomService.getRoomsByHotelIdAndRoomTypeIdAndStatus(hotelId, roomTypeId, status);
+    }
+
+    // Update room status
+    @PostMapping(path = "/rooms/updateStatus", params = {"roomId", "status"})
+    public Room updateRoomStatus(int roomId, String status) {
+        return roomService.updateRoomStatus(roomId, status);
     }
 }
