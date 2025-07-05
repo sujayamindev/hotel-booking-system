@@ -11,6 +11,8 @@ import { getAllUsers } from '../services/userService';
 import { getHotels, getRooms } from '../services/roomService';
 import { getAllBookings } from '../services/bookingService';
 import { getAllPayments } from '../services/paymentService';
+import { PieChart, Pie, Cell, Legend, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 
 const drawerWidth = 240;
 
@@ -63,6 +65,11 @@ const AdminDashboard = () => {
   const [userStats, setUserStats] = useState({ total: 0, admins: 0, guests: 0 });
   const [paymentTotal, setPaymentTotal] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [roomChartData, setRoomChartData] = useState([
+    { name: 'Booked', value: 0 },
+    { name: 'Available', value: 0 },
+  ]);
+  const [monthlyBookingsData, setMonthlyBookingsData] = useState([]);
 
   useEffect(() => {
     // Fetch stats for overview
@@ -95,6 +102,31 @@ const AdminDashboard = () => {
           if (typeof p.amount === 'number') total += p.amount;
         });
         setPaymentTotal(total);
+        // Calculate booked and available rooms for chart
+        const bookedRoomIds = new Set(bookings.map(b => b.roomId));
+        const booked = bookedRoomIds.size;
+        const available = rooms.length - booked;
+        setRoomChartData([
+          { name: 'Booked', value: booked },
+          { name: 'Available', value: available < 0 ? 0 : available },
+        ]);
+        // Calculate monthly bookings for current year
+        const now = new Date();
+        const year = now.getFullYear();
+        const months = [
+          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        ];
+        const monthlyCounts = Array(12).fill(0);
+        bookings.forEach(b => {
+          if (b.date) {
+            const d = new Date(b.date);
+            if (d.getFullYear() === year) {
+              monthlyCounts[d.getMonth()]++;
+            }
+          }
+        });
+        setMonthlyBookingsData(months.map((m, i) => ({ month: m, bookings: monthlyCounts[i] })));
       } catch {
         // ignore errors for overview
       }
@@ -192,7 +224,7 @@ const AdminDashboard = () => {
 
   // Sidebar content
   const drawer = (
-    <Box sx={{ height: '100%', bgcolor: 'background.paper', display: 'flex', flexDirection: 'column', borderRight: 1, borderColor: 'border.main' }}>
+    <Box sx={{ height: '100%', bgcolor: 'background.paper', display: 'flex', flexDirection: 'column', borderRight: 1, borderColor: 'border.main', overflow: 'clip' }}>
       <Box sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
         <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40 }}>
           <DashboardIcon />
@@ -254,7 +286,7 @@ const AdminDashboard = () => {
                 Welcome, Admin
               </Typography>
               <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 2 }}>
-                Here is a quick overview of your hotel booking system's key metrics. Click on any card to manage details.
+                Here is a quick overview of your hotel booking system's key metrics.
               </Typography>
               <Divider sx={{ mb: 3 }} />
             </Box>
@@ -308,6 +340,52 @@ const AdminDashboard = () => {
                   </Paper>
                 </Grid>
               ))}
+            </Grid>
+            {/* Room Booked vs Available Chart */}
+            <Grid container spacing={3} justifyContent="left" alignItems="stretch" sx={{ mt: 5 }}>
+              <Grid item xs={12} md={6}>
+                <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 4, boxShadow: 2, width: 320, mx: 'auto' }}>
+                  <Typography variant="h6" fontWeight={700} color="primary.main" sx={{ mb: 2, textAlign: 'center' }}>
+                    Room Status Overview
+                  </Typography>
+                  <ResponsiveContainer width="100%" height={260}>
+                    <PieChart>
+                      <Pie
+                        data={roomChartData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={80}
+                        fill="#8884d8"
+                        label
+                      >
+                        <Cell key="Booked" fill="#1976d2" />
+                        <Cell key="Available" fill="#43a047" />
+                      </Pie>
+                      <Tooltip />
+                      <Legend verticalAlign="bottom" height={36} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </Box>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 4, boxShadow: 2, width: 800, mx: 'auto' }}>
+                  <Typography variant="h6" fontWeight={700} color="primary.main" sx={{ mb: 2, textAlign: 'center' }}>
+                    Monthly Bookings ({new Date().getFullYear()})
+                  </Typography>
+                  <ResponsiveContainer width="100%" height={260}>
+                    <BarChart data={monthlyBookingsData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip />
+                      <Legend />
+                      <Bar dataKey="bookings" fill="#1976d2" radius={[8, 8, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </Box>
+              </Grid>
             </Grid>
           </>
         ) : (
