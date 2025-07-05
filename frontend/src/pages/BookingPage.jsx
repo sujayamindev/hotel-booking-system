@@ -137,7 +137,7 @@ const BookingPage = () => {
     }
     try {
       setLoading(true);
-      await createBooking(
+      const bookingResponse = await createBooking(
         user.userId,
         hotelId,
         room.roomTypeId,
@@ -153,7 +153,8 @@ const BookingPage = () => {
           room,
           checkIn,
           checkOut,
-          guests
+          guests,
+          bookingResponse // Pass the full backend response
         }
       });
     } catch (err) {

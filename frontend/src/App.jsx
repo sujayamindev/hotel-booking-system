@@ -23,7 +23,7 @@ function App() {
           <Route path="/login" element={<MainLayout><LoginPage /></MainLayout>} />
           <Route path="/signup" element={<MainLayout><SignupPage /></MainLayout>} />
           <Route path="/booking" element={<MainLayout><BookingPage /></MainLayout>} />
-          <Route path="/booking-success" element={<BookingSuccessPage />} />
+          <Route path="/booking-success" element={<MainLayout><BookingSuccessPage /></MainLayout>} />
           <Route path="*" element={<MainLayout><NotFoundPage /></MainLayout>} />
         </Routes>
       </BrowserRouter>
