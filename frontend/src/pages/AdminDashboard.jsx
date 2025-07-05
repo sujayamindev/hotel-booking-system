@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, CssBaseline, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Grid, Card, CardContent, Divider, Avatar, List, ListItem, ListItemIcon, ListItemText, Drawer, IconButton } from '@mui/material';
+import { Box, Typography, CssBaseline, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Grid, Card, CardContent, Divider, Avatar, List, ListItem, ListItemIcon, ListItemText, Drawer, IconButton, TextField, MenuItem } from '@mui/material';
 import PeopleIcon from '@mui/icons-material/People';
 import HotelIcon from '@mui/icons-material/Hotel';
 import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
@@ -26,33 +26,135 @@ const sections = [
 ];
 
 function EntityTable({ section, data, onEdit, onDelete }) {
+  const [filter, setFilter] = useState('');
+  const [filterCol, setFilterCol] = useState('ALL');
+  const [sortCol, setSortCol] = useState('');
+  const [sortDir, setSortDir] = useState('asc');
+
   if (!data.length) return <Typography>No data available.</Typography>;
+
+  // Define essential columns for Users
+  const userColumns = ['userId', 'firstName', 'lastName', 'email', 'userType'];
+  const columns = section === 'Users'
+    ? userColumns.filter((col) => col in data[0])
+    : Object.keys(data[0]);
+
+  // Filtering
+  const filteredData = filter
+    ? data.filter(row => {
+        if (filterCol === 'ALL') {
+          return columns.some(col =>
+            String(row[col] ?? '')
+              .toLowerCase()
+              .includes(filter.toLowerCase())
+          );
+        } else {
+          return String(row[filterCol] ?? '')
+            .toLowerCase()
+            .includes(filter.toLowerCase());
+        }
+      })
+    : data;
+
+  // Sorting
+  const sortedData = sortCol
+    ? [...filteredData].sort((a, b) => {
+        const aVal = a[sortCol] ?? '';
+        const bVal = b[sortCol] ?? '';
+        if (aVal < bVal) return sortDir === 'asc' ? -1 : 1;
+        if (aVal > bVal) return sortDir === 'asc' ? 1 : -1;
+        return 0;
+      })
+    : filteredData;
+
+  const handleSort = (col) => {
+    if (sortCol === col) {
+      if (sortDir === 'asc') {
+        setSortDir('desc');
+      } else if (sortDir === 'desc') {
+        setSortCol('');
+        setSortDir('asc');
+      }
+    } else {
+      setSortCol(col);
+      setSortDir('asc');
+    }
+  };
+
   return (
-    <TableContainer component={Paper} sx={{ mt: 2 }}>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            {Object.keys(data[0]).map((key) => (
-              <TableCell key={key} sx={{ fontWeight: 700 }}>{key.toUpperCase()}</TableCell>
-            ))}
-            <TableCell>ACTIONS</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {data.map((row) => (
-            <TableRow key={row.id}>
-              {Object.values(row).map((val, idx) => (
-                <TableCell key={idx}>{val}</TableCell>
-              ))}
-              <TableCell>
-                <Button size="small" color="primary" onClick={() => onEdit(row)}>Edit</Button>
-                <Button size="small" color="error" onClick={() => onDelete(row.id)}>Delete</Button>
-              </TableCell>
-            </TableRow>
+    <Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 1, gap: 1 }}>
+        <TextField
+          select
+          size="small"
+          variant="outlined"
+          value={filterCol}
+          onChange={e => setFilterCol(e.target.value)}
+          sx={{ width: 150 }}
+        >
+          <MenuItem value="ALL">All Columns</MenuItem>
+          {columns.map(col => (
+            <MenuItem key={col} value={col}>{col.charAt(0).toUpperCase() + col.slice(1)}</MenuItem>
           ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+        </TextField>
+        <TextField
+          size="small"
+          variant="outlined"
+          placeholder={filterCol === 'ALL' ? 'Filter...' : `Filter by ${filterCol}`}
+          value={filter}
+          onChange={e => setFilter(e.target.value)}
+          InputProps={{
+            startAdornment: (
+              <Box sx={{ color: 'action.active', mr: 1, display: 'flex', alignItems: 'center' }}>
+                <span role="img" aria-label="search">🔍</span>
+              </Box>
+            ),
+            endAdornment: filter && (
+              <Button size="small" onClick={() => setFilter('')}>Clear</Button>
+            )
+          }}
+          sx={{ width: 240 }}
+        />
+        {sortCol && (
+          <Typography variant="caption" sx={{ ml: 1 }}>
+            Sorted by <b>{sortCol}</b> ({sortDir})
+          </Typography>
+        )}
+      </Box>
+      <TableContainer component={Paper} sx={{ mt: 2 }}>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              {columns.map((key) => (
+                <TableCell
+                  key={key}
+                  sx={{ fontWeight: 700, cursor: 'pointer', bgcolor: sortCol === key ? 'primary.lighter' : 'inherit', transition: 'background 0.2s' }}
+                  onClick={() => handleSort(key)}
+                  title={`Sort by ${key}`}
+                >
+                  {key.toUpperCase()}
+                  {sortCol === key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
+                </TableCell>
+              ))}
+              <TableCell>ACTIONS</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {sortedData.map((row) => (
+              <TableRow key={row.id}>
+                {columns.map((col, idx) => (
+                  <TableCell key={idx}>{row[col]}</TableCell>
+                ))}
+                <TableCell>
+                  <Button size="small" color="primary" onClick={() => onEdit(row)}>Edit</Button>
+                  <Button size="small" color="error" onClick={() => onDelete(row.id)}>Delete</Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </Box>
   );
 }
 
@@ -278,7 +380,7 @@ const AdminDashboard = () => {
         </Drawer>
       </Box>
       {/* Main content */}
-      <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, ml: { sm: 5 }, minHeight: '100vh', transition: 'margin 0.3s' }}>
+      <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, mx: { sm: 5 }, minHeight: '100vh', transition: 'margin 0.3s' }}>
         {tab === 0 ? (
           <>
             <Box sx={{ mb: 3, mt: 1 }}>
@@ -303,7 +405,7 @@ const AdminDashboard = () => {
                       position: 'relative',
                       overflow: 'hidden',
                       height: 200,
-                      width: 210,
+                      width: 206,
                       bgcolor: `linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)`,
                       color: (theme) => theme.palette[card.color.split('.')[0]][card.color.split('.')[1]],
                       transition: 'transform 0.2s, box-shadow 0.2s',
@@ -370,7 +472,7 @@ const AdminDashboard = () => {
                 </Box>
               </Grid>
               <Grid item xs={12} md={6}>
-                <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 4, boxShadow: 2, width: 800, mx: 'auto' }}>
+                <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 4, boxShadow: 2, width: 780, mx: 'auto' }}>
                   <Typography variant="h6" fontWeight={700} color="primary.main" sx={{ mb: 2, textAlign: 'center' }}>
                     Monthly Bookings ({new Date().getFullYear()})
                   </Typography>
