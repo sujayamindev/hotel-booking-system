@@ -41,7 +41,12 @@ const BookingPage = () => {
     phone_number: '',
     sms: false
   });
-  const [payment, setPayment] = useState({ cardNumber: '', expiry: '', cvc: '', name: '' });
+  const [payment, setPayment] = useState({
+    cardNumber: '4016 5996 3810 2793',
+    expiry: '12/34',
+    cvc: '123',
+    name: 'John Doe'
+  });
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [error, setError] = useState('');
   const [showLoginRedirectMessage, setShowLoginRedirectMessage] = useState(false);
@@ -289,6 +294,7 @@ const BookingPage = () => {
                         margin="normal"
                         required
                         sx={{width: 260}}
+                        slotProps={{ input: { readOnly: true } }}
                       />
                     </Grid>
                     <Grid item xs={12}>
@@ -301,6 +307,7 @@ const BookingPage = () => {
                         margin="normal"
                         required
                         sx={{width: 260}}
+                        slotProps={{ input: { readOnly: true } }}
                       />
                     </Grid>
                     </Grid>
@@ -315,6 +322,7 @@ const BookingPage = () => {
                         margin="normal"
                         required
                         sx={{width: 260}}
+                        slotProps={{ input: { readOnly: true } }}
                       />
                     </Grid>
                     <Grid item xs={6}>
@@ -327,6 +335,7 @@ const BookingPage = () => {
                         margin="normal"
                         required
                         sx={{width: 260}}
+                        slotProps={{ input: { readOnly: true } }}
                       />
                     </Grid>
                   </Grid>
