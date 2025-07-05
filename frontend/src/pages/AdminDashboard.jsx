@@ -1,0 +1,305 @@
+import React, { useState, useEffect } from 'react';
+import { Box, Typography, CssBaseline, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Grid, Card, CardContent, Divider, Avatar, List, ListItem, ListItemIcon, ListItemText, Drawer, IconButton } from '@mui/material';
+import PeopleIcon from '@mui/icons-material/People';
+import HotelIcon from '@mui/icons-material/Hotel';
+import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
+import BookOnlineIcon from '@mui/icons-material/BookOnline';
+import PaymentIcon from '@mui/icons-material/Payment';
+import DashboardIcon from '@mui/icons-material/Dashboard';
+import MenuIcon from '@mui/icons-material/Menu';
+import { getAllUsers } from '../services/userService';
+import { getHotels, getRooms } from '../services/roomService';
+import { getAllBookings } from '../services/bookingService';
+import { getAllPayments } from '../services/paymentService';
+
+const drawerWidth = 240;
+
+const sections = [
+  { label: 'Overview', icon: <DashboardIcon /> },
+  { label: 'Users', icon: <PeopleIcon /> },
+  { label: 'Hotels', icon: <HotelIcon /> },
+  { label: 'Rooms', icon: <MeetingRoomIcon /> },
+  { label: 'Bookings', icon: <BookOnlineIcon /> },
+  { label: 'Payments', icon: <PaymentIcon /> },
+];
+
+function EntityTable({ section, data, onEdit, onDelete }) {
+  if (!data.length) return <Typography>No data available.</Typography>;
+  return (
+    <TableContainer component={Paper} sx={{ mt: 2 }}>
+      <Table size="small">
+        <TableHead>
+          <TableRow>
+            {Object.keys(data[0]).map((key) => (
+              <TableCell key={key} sx={{ fontWeight: 700 }}>{key.toUpperCase()}</TableCell>
+            ))}
+            <TableCell>ACTIONS</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {data.map((row) => (
+            <TableRow key={row.id}>
+              {Object.values(row).map((val, idx) => (
+                <TableCell key={idx}>{val}</TableCell>
+              ))}
+              <TableCell>
+                <Button size="small" color="primary" onClick={() => onEdit(row)}>Edit</Button>
+                <Button size="small" color="error" onClick={() => onDelete(row.id)}>Delete</Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
+}
+
+const AdminDashboard = () => {
+  const [tab, setTab] = useState(0); // 0 = Overview
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [stats, setStats] = useState({ users: 0, hotels: 0, rooms: 0, bookings: 0, payments: 0 });
+  const [userStats, setUserStats] = useState({ total: 0, admins: 0, guests: 0 });
+  const [paymentTotal, setPaymentTotal] = useState(0);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    // Fetch stats for overview
+    const fetchStats = async () => {
+      try {
+        const [users, hotels, rooms, bookings, payments] = await Promise.all([
+          getAllUsers(),
+          getHotels(),
+          getRooms(),
+          getAllBookings(),
+          getAllPayments(),
+        ]);
+        setStats({
+          users: users.length,
+          hotels: hotels.length,
+          rooms: rooms.length,
+          bookings: bookings.length,
+          payments: payments.length,
+        });
+        // Calculate user roles
+        let admins = 0, guests = 0;
+        users.forEach(u => {
+          if (u.userType === 'admin') admins++;
+          else guests++;
+        });
+        setUserStats({ total: users.length, admins, guests });
+        // Calculate total payment amount
+        let total = 0;
+        payments.forEach(p => {
+          if (typeof p.amount === 'number') total += p.amount;
+        });
+        setPaymentTotal(total);
+      } catch {
+        // ignore errors for overview
+      }
+    };
+    fetchStats();
+  }, []);
+
+  useEffect(() => {
+    if (tab === 0) return; // Overview, no table
+    const fetchData = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        let result;
+        switch (sections[tab].label) {
+          case 'Users':
+            result = await getAllUsers();
+            break;
+          case 'Hotels':
+            result = await getHotels();
+            break;
+          case 'Rooms':
+            result = await getRooms();
+            break;
+          case 'Bookings':
+            result = await getAllBookings();
+            break;
+          case 'Payments':
+            result = await getAllPayments();
+            break;
+          default:
+            result = [];
+        }
+        setData(result);
+      } catch (err) {
+        setError('Failed to fetch data.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [tab]);
+
+  const handleEdit = (row) => {
+    // Implement edit functionality
+  };
+
+  const handleDelete = async (id) => {
+    // Implement delete functionality
+  };
+
+  // Card data for overview
+  const overviewCards = [
+    {
+      label: 'Users',
+      value: userStats.total,
+      icon: <PeopleIcon sx={{ fontSize: 40 }} />, 
+      color: 'primary.main',
+      bg: 'primary.light',
+      border: 'primary.dark',
+    },
+    {
+      label: 'Hotels',
+      value: stats.hotels,
+      icon: <HotelIcon sx={{ fontSize: 40 }} />, 
+      color: 'primary.main',
+      bg: 'primary.light',
+      border: 'primary.dark',
+    },
+    {
+      label: 'Rooms',
+      value: stats.rooms,
+      icon: <MeetingRoomIcon sx={{ fontSize: 40 }} />, 
+      color: 'primary.main',
+      bg: 'background.light',
+      border: 'primary.dark',
+    },
+    {
+      label: 'Bookings',
+      value: stats.bookings,
+      icon: <BookOnlineIcon sx={{ fontSize: 40 }} />, 
+      color: 'primary.main',
+      bg: 'primary.light',
+      border: 'primary.dark',
+    },
+    {
+      label: 'Total',
+      value: paymentTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+      icon: <PaymentIcon sx={{ fontSize: 40 }} />, 
+      color: 'primary.main',
+      bg: 'background.light',
+      border: 'primary.dark',
+    },
+  ];
+
+  // Sidebar content
+  const drawer = (
+    <Box sx={{ height: '100%', bgcolor: 'background.paper', display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40 }}>
+          <DashboardIcon />
+        </Avatar>
+        <Typography variant="h6" fontWeight={700} color="primary.main">Admin</Typography>
+      </Box>
+      <List>
+        {sections.map((item, idx) => (
+          <ListItem button key={item.label} selected={tab === idx} onClick={() => { setTab(idx); setMobileOpen(false); }} sx={{ borderRadius: 2, mb: 1, mx: 1, bgcolor: tab === idx ? 'primary.light' : 'inherit', '&:hover': { bgcolor: 'primary.lighter' } }}>
+            <ListItemIcon sx={{ color: tab === idx ? 'primary.main' : 'text.secondary' }}>{item.icon}</ListItemIcon>
+            <ListItemText primary={item.label} primaryTypographyProps={{ fontWeight: tab === idx ? 700 : 500 }} />
+          </ListItem>
+        ))}
+      </List>
+      <Box sx={{ flexGrow: 1 }} />
+      <Box sx={{ p: 2, textAlign: 'center', fontSize: 13, color: 'text.secondary' }}>
+        © {new Date().getFullYear()} Hotel Booking System
+      </Box>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', display: 'flex', background: 'linear-gradient(120deg, #f8fafc 0%, #e0eafc 100%)' }}>
+      <CssBaseline />
+      {/* Sidebar */}
+      <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
+        {/* Mobile menu button */}
+        <IconButton color="primary" aria-label="open drawer" edge="start" onClick={() => setMobileOpen(true)} sx={{ display: { sm: 'none' }, m: 2 }}>
+          <MenuIcon />
+        </IconButton>
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          ModalProps={{ keepMounted: true }}
+          sx={{ display: { xs: 'block', sm: 'none' }, '& .MuiDrawer-paper': { boxSizing: 'border-box', width: drawerWidth } }}
+        >
+          {drawer}
+        </Drawer>
+        <Drawer
+          variant="permanent"
+          sx={{ display: { xs: 'none', sm: 'block' }, '& .MuiDrawer-paper': { boxSizing: 'border-box', width: drawerWidth, borderRight: 0, bgcolor: 'background.paper' } }}
+          open
+        >
+          {drawer}
+        </Drawer>
+      </Box>
+      {/* Main content */}
+      <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, ml: { sm: 5 }, minHeight: '100vh', transition: 'margin 0.3s' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
+          <Typography variant="h4" fontWeight={800} color="primary.main" sx={{ letterSpacing: 1 }}>
+            {tab === 0 ? 'Dashboard Overview' : `${sections[tab].label} Management`}
+          </Typography>
+        </Box>
+        
+        {tab === 0 ? (
+          <Grid container spacing={3} justifyContent="flex-start" alignItems="stretch">
+            {overviewCards.map((card, idx) => (
+              <Grid item xs={12} sm={6} md={4} lg={2.4} key={card.label}>
+                <Paper elevation={6} sx={{
+                  p: 3,
+                  borderRadius: 4,
+                  boxShadow: 3,
+                  textAlign: 'center',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  height: 180,
+                  width: 200,
+                  bgcolor: (theme) => theme.palette[card.bg.split('.')[0]][card.bg.split('.')[1]],
+                  color: (theme) => theme.palette[card.color.split('.')[0]][card.color.split('.')[1]],
+                  border: 2,
+                  borderColor: (theme) => theme.palette[card.border.split('.')[0]][card.border.split('.')[1]],
+                  transition: 'transform 0.2s, box-shadow 0.2s',
+                  '&:hover': {
+                    transform: 'translateY(-6px) scale(1.04)',
+                    boxShadow: 8,
+                  },
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                  <Box sx={{ mb: 1 }}>{card.icon}</Box>
+                  <Typography variant="h4" fontWeight={900} mb={0}>
+                    {card.value}
+                  </Typography>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ opacity: 0.9 }}>
+                    {card.label}
+                  </Typography>
+                </Paper>
+              </Grid>
+            ))}
+          </Grid>
+        ) : (
+          <Box>
+            {loading ? (
+              <Typography>Loading...</Typography>
+            ) : error ? (
+              <Typography color="error">{error}</Typography>
+            ) : (
+              <EntityTable section={sections[tab].label} data={data} onEdit={handleEdit} onDelete={handleDelete} />
+            )}
+          </Box>
+        )}
+      </Box>
+    </Box>
+  );
+};
+
+export default AdminDashboard;

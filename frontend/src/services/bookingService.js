@@ -38,3 +38,30 @@ export const createBooking = async (userId, hotelId, roomTypeId, checkIn, checkO
     throw 'An error occurred during saving the booking'
   } 
 }
+
+export const deleteBooking = async (id) => {
+  try {
+    const response = await axios.delete(`${API_URL}/bookings/${id}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || 'Failed to delete booking.';
+  }
+};
+
+export const getAllBookings = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/bookings`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || 'Failed to fetch bookings.';
+  }
+};
+
+export const updateBooking = async (id, booking) => {
+  try {
+    const response = await axios.put(`${API_URL}/bookings/${id}`, booking);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || 'Failed to update booking.';
+  }
+};

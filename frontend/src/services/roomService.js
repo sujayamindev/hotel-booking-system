@@ -58,3 +58,75 @@ export const getRoomAvailability = async (hotelId, guests, checkIn, checkOut) =>
     throw error;
   }
 };
+
+// --- Hotel CRUD ---
+export const createHotel = async (hotelData) => {
+  try {
+    const response = await axios.post(`${API_URL}/hotels`, hotelData);
+    return response.data;
+  } catch (error) {
+    console.error('Error creating hotel:', error);
+    throw error;
+  }
+};
+
+export const updateHotel = async (id, hotelData) => {
+  try {
+    const response = await axios.put(`${API_URL}/hotels/${id}`, hotelData);
+    return response.data;
+  } catch (error) {
+    console.error('Error updating hotel:', error);
+    throw error;
+  }
+};
+
+export const deleteHotel = async (id) => {
+  try {
+    const response = await axios.delete(`${API_URL}/hotels/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error deleting hotel:', error);
+    throw error;
+  }
+};
+
+// --- Room CRUD ---
+export const getRooms = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/rooms`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching rooms:', error);
+    throw error;
+  }
+};
+
+export const createRoom = async (roomData) => {
+  try {
+    const response = await axios.post(`${API_URL}/rooms`, roomData);
+    return response.data;
+  } catch (error) {
+    console.error('Error creating room:', error);
+    throw error;
+  }
+};
+
+export const updateRoom = async (id, roomData) => {
+  try {
+    const response = await axios.put(`${API_URL}/rooms/${id}`, roomData);
+    return response.data;
+  } catch (error) {
+    console.error('Error updating room:', error);
+    throw error;
+  }
+};
+
+export const deleteRoom = async (id) => {
+  try {
+    const response = await axios.delete(`${API_URL}/rooms/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error deleting room:', error);
+    throw error;
+  }
+};
