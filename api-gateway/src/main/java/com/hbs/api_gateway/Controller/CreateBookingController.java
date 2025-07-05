@@ -22,9 +22,8 @@ public class CreateBookingController {
 
     @PostMapping(path = "/api/create-booking")
     public ResponseEntity<?> createBooking(@RequestBody Map<String, Object> bookingRequest) {
-        // Extract booking data from request
-        Map<String, Object> bookingData = new HashMap<>();
-        // Convert userId to int if present and not null
+
+        // Parse userId
         Object userIdObj = bookingRequest.get("userId");
         Integer userId = null;
         if (userIdObj instanceof Integer) {
@@ -39,19 +38,68 @@ public class CreateBookingController {
         if (userId == null || userId == 0) {
             return ResponseEntity.badRequest().body("Missing or invalid userId");
         }
-        bookingData.put("userId", userId);
-        bookingData.put("hotelId", bookingRequest.get("hotelId"));
-        bookingData.put("roomTypeId", bookingRequest.get("roomTypeId"));
-        bookingData.put("checkIn", bookingRequest.get("checkIn"));
-        bookingData.put("checkOut", bookingRequest.get("checkOut"));
-        bookingData.put("guests", bookingRequest.get("guests"));
-        // Optionally add createdAt if needed
-        // Add price if present
-        if (bookingRequest.get("price") != null) {
-            bookingData.put("price", bookingRequest.get("price"));
+
+        // Parse hotelId
+        Object hotelId = bookingRequest.get("hotelId");
+        if (hotelId == null) {
+            return ResponseEntity.badRequest().body("Missing hotelId");
         }
 
-        // Call booking-service to create booking
+        // Parse roomTypeId
+        Object roomTypeId = bookingRequest.get("roomTypeId");
+        if (roomTypeId == null) {
+            return ResponseEntity.badRequest().body("Missing roomTypeId");
+        }
+
+        // Parse checkIn
+        Object checkIn = bookingRequest.get("checkIn");
+        if (checkIn == null) {
+            return ResponseEntity.badRequest().body("Missing checkIn");
+        }
+
+        // Parse checkOut
+        Object checkOut = bookingRequest.get("checkOut");
+        if (checkOut == null) {
+            return ResponseEntity.badRequest().body("Missing checkOut");
+        }
+
+        // Parse guests
+        Object guests = bookingRequest.get("guests");
+        if (guests == null) {
+            return ResponseEntity.badRequest().body("Missing guests");
+        }
+
+        // Parse price (optional)
+        Object priceObj = bookingRequest.get("price");
+        Double price = null;
+        if (priceObj != null) {
+            if (priceObj instanceof Number) {
+                price = ((Number) priceObj).doubleValue();
+            } else if (priceObj instanceof String) {
+                try {
+                    price = Double.parseDouble((String) priceObj);
+                } catch (NumberFormatException e) {
+                    return ResponseEntity.badRequest().body("Invalid price");
+                }
+            }
+        }
+
+        // Parse cardHolderName (optional for payment)
+        Object cardHolderName = bookingRequest.get("cardHolderName");
+
+        // --- Prepare booking data map ---
+        Map<String, Object> bookingData = new HashMap<>();
+        bookingData.put("userId", userId);
+        bookingData.put("hotelId", hotelId);
+        bookingData.put("roomTypeId", roomTypeId);
+        bookingData.put("checkIn", checkIn);
+        bookingData.put("checkOut", checkOut);
+        bookingData.put("guests", guests);
+        if (price != null) {
+            bookingData.put("price", price);
+        }
+
+        // --- Call booking-service to create booking ---
         String bookingServiceUrl = "http://localhost:8083/bookings";
         ResponseEntity<Map> bookingResponse = restTemplate.postForEntity(bookingServiceUrl, bookingData, Map.class);
         if (!bookingResponse.getStatusCode().is2xxSuccessful()) {
@@ -60,24 +108,14 @@ public class CreateBookingController {
         Map booking = bookingResponse.getBody();
         int bookingId = (int) booking.get("bookingId");
 
-        // Prepare payment data
+        // --- Prepare payment data ---
         Map<String, Object> paymentData = new HashMap<>();
         paymentData.put("bookingId", bookingId);
         paymentData.put("userId", userId);
-        paymentData.put("cardHolderName", bookingRequest.get("cardHolderName"));
-        // Use actual price if present
-        Object priceObj = bookingRequest.get("price");
-        double amount = 0.0;
-        if (priceObj instanceof Number) {
-            amount = ((Number) priceObj).doubleValue();
-        } else if (priceObj instanceof String) {
-            try {
-                amount = Double.parseDouble((String) priceObj);
-            } catch (NumberFormatException ignored) {}
-        }
-        paymentData.put("amount", amount);
+        paymentData.put("cardHolderName", cardHolderName);
+        paymentData.put("amount", price != null ? price : 0.0);
 
-        // Call payment-service to process payment
+        // --- Call payment-service to process payment ---
         String paymentServiceUrl = "http://localhost:8084/payments";
         ResponseEntity<Map> paymentResponse = restTemplate.postForEntity(paymentServiceUrl, paymentData, Map.class);
         if (!paymentResponse.getStatusCode().is2xxSuccessful()) {
@@ -85,19 +123,22 @@ public class CreateBookingController {
         }
         Map payment = paymentResponse.getBody();
 
-        // Get rooms by hotel id, room type id, and status
+        // --- Get rooms by hotel id, room type id, and status ---
         String roomServiceUrl = "http://localhost:8082/rooms/search";
-        roomServiceUrl += "?hotelId=" + bookingData.get("hotelId") +
-                          "&roomTypeId=" + bookingData.get("roomTypeId") +
+        roomServiceUrl += "?hotelId=" + hotelId +
+                          "&roomTypeId=" + roomTypeId +
                           "&status=available";
         ResponseEntity<List> roomsResponse = restTemplate.getForEntity(roomServiceUrl, List.class);
 
-        // Assign room to booking
+        // --- Assign room to booking (parse after service call) ---
         List<Map<String, Object>> rooms = roomsResponse.getBody();
+        if (rooms == null || rooms.isEmpty()) {
+            return ResponseEntity.status(404).body("No available rooms found");
+        }
         Map<String, Object> room = rooms.get(0); // Get the first available room
-        // Safely parse roomId and roomNumber
+
+        // Parse roomId
         int roomId = 0;
-        int roomNumber = 0;
         Object roomIdObj = room.get("roomId");
         if (roomIdObj instanceof Integer) {
             roomId = (Integer) roomIdObj;
@@ -108,6 +149,9 @@ public class CreateBookingController {
                 return ResponseEntity.status(500).body("Invalid roomId returned from room service");
             }
         }
+
+        // Parse roomNumber
+        int roomNumber = 0;
         Object roomNumberObj = room.get("roomNumber");
         if (roomNumberObj instanceof Integer) {
             roomNumber = (Integer) roomNumberObj;
@@ -119,7 +163,7 @@ public class CreateBookingController {
             }
         }
 
-        // Update room availability
+        // --- Update room availability ---
         String updateRoomUrl = "http://localhost:8082/rooms/updateStatus?roomId=" + roomId + "&status=booked";
         ResponseEntity<Map> updateRoomResponse = restTemplate.postForEntity(updateRoomUrl, null, Map.class);
         if (!updateRoomResponse.getStatusCode().is2xxSuccessful()) {
@@ -127,7 +171,7 @@ public class CreateBookingController {
         }
         Map updatedRoom = updateRoomResponse.getBody();
 
-        // Return combined response
+        // --- Return combined response ---
         Map<String, Object> result = new HashMap<>();
         result.put("booking", booking);
         result.put("payment", payment);
