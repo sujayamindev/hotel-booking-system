@@ -192,7 +192,7 @@ const AdminDashboard = () => {
 
   // Sidebar content
   const drawer = (
-    <Box sx={{ height: '100%', bgcolor: 'background.paper', display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ height: '100%', bgcolor: 'background.paper', display: 'flex', flexDirection: 'column', borderRight: 1, borderColor: 'border.main' }}>
       <Box sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
         <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40 }}>
           <DashboardIcon />
@@ -201,9 +201,14 @@ const AdminDashboard = () => {
       </Box>
       <List>
         {sections.map((item, idx) => (
-          <ListItem button key={item.label} selected={tab === idx} onClick={() => { setTab(idx); setMobileOpen(false); }} sx={{ borderRadius: 2, mb: 1, mx: 1, bgcolor: tab === idx ? 'primary.light' : 'inherit', '&:hover': { bgcolor: 'primary.lighter' } }}>
+          <ListItem button key={item.label} selected={tab === idx} onClick={() => { setTab(idx); setMobileOpen(false); }} sx={{ borderRadius: 2, mb: 1, mx: 1, bgcolor: tab === idx ? 'primary.light' : 'inherit', '&:hover': { bgcolor: 'primary.lighter' }, borderTop: tab === idx ? 1 : 0, borderBottom: tab === idx ? 1 : 0, borderLeft: tab === idx ? 1 : 0, borderColor: 'border.main' }}>
             <ListItemIcon sx={{ color: tab === idx ? 'primary.main' : 'text.secondary' }}>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} primaryTypographyProps={{ fontWeight: tab === idx ? 700 : 500 }} />
+            <ListItemText
+              primary={item.label}
+              slotProps={{
+                primary: { fontWeight: tab === idx ? 700 : 500 }
+              }}
+            />
           </ListItem>
         ))}
       </List>
@@ -215,7 +220,7 @@ const AdminDashboard = () => {
   );
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', display: 'flex', background: 'linear-gradient(120deg, #f8fafc 0%, #e0eafc 100%)' }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'primary.light', display: 'flex' }}>
       <CssBaseline />
       {/* Sidebar */}
       <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
@@ -242,50 +247,69 @@ const AdminDashboard = () => {
       </Box>
       {/* Main content */}
       <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, ml: { sm: 5 }, minHeight: '100vh', transition: 'margin 0.3s' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
-          <Typography variant="h4" fontWeight={800} color="primary.main" sx={{ letterSpacing: 1 }}>
-            {tab === 0 ? 'Dashboard Overview' : `${sections[tab].label} Management`}
-          </Typography>
-        </Box>
-        
         {tab === 0 ? (
-          <Grid container spacing={3} justifyContent="flex-start" alignItems="stretch">
-            {overviewCards.map((card, idx) => (
-              <Grid item xs={12} sm={6} md={4} lg={2.4} key={card.label}>
-                <Paper elevation={6} sx={{
-                  p: 3,
-                  borderRadius: 4,
-                  boxShadow: 3,
-                  textAlign: 'center',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  height: 180,
-                  width: 200,
-                  bgcolor: (theme) => theme.palette[card.bg.split('.')[0]][card.bg.split('.')[1]],
-                  color: (theme) => theme.palette[card.color.split('.')[0]][card.color.split('.')[1]],
-                  border: 2,
-                  borderColor: (theme) => theme.palette[card.border.split('.')[0]][card.border.split('.')[1]],
-                  transition: 'transform 0.2s, box-shadow 0.2s',
-                  '&:hover': {
-                    transform: 'translateY(-6px) scale(1.04)',
-                    boxShadow: 8,
-                  },
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
-                  <Box sx={{ mb: 1 }}>{card.icon}</Box>
-                  <Typography variant="h4" fontWeight={900} mb={0}>
-                    {card.value}
-                  </Typography>
-                  <Typography variant="subtitle1" fontWeight={700} sx={{ opacity: 0.9 }}>
-                    {card.label}
-                  </Typography>
-                </Paper>
-              </Grid>
-            ))}
-          </Grid>
+          <>
+            <Box sx={{ mb: 3, mt: 1 }}>
+              <Typography variant="h4" fontWeight={800} color="primary.main" sx={{ letterSpacing: 1, mb: 1 }}>
+                Welcome, Admin
+              </Typography>
+              <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 2 }}>
+                Here is a quick overview of your hotel booking system's key metrics. Click on any card to manage details.
+              </Typography>
+              <Divider sx={{ mb: 3 }} />
+            </Box>
+            <Grid container spacing={3} justifyContent="flex-start" alignItems="stretch">
+              {overviewCards.map((card, idx) => (
+                <Grid item xs={12} sm={6} md={4} lg={2.4} key={card.label}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      p: 3,
+                      borderRadius: 4,
+                      boxShadow: '0 4px 24px 0 rgba(0,0,0,0.08)',
+                      textAlign: 'center',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      height: 200,
+                      width: 210,
+                      bgcolor: `linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)`,
+                      color: (theme) => theme.palette[card.color.split('.')[0]][card.color.split('.')[1]],
+                      transition: 'transform 0.2s, box-shadow 0.2s',
+                      cursor: 'pointer',
+                      '&:hover': {
+                        transform: 'translateY(-8px) scale(1.045)',
+                        boxShadow: '0 8px 32px 0 rgba(0,0,0,0.16)',
+                        bgcolor: `linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%)`,
+                      },
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Box sx={{
+                      mb: 2,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 60,
+                      height: 60,
+                      borderRadius: '50%',
+                      background: 'linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%)',
+                    }}>
+                      {card.icon}
+                    </Box>
+                    <Typography variant="h3" fontWeight={900} mb={0} sx={{ fontSize: 36 }}>
+                      {card.value}
+                    </Typography>
+                    <Typography variant="subtitle1" fontWeight={700} sx={{ opacity: 0.9, letterSpacing: 0.5 }}>
+                      {card.label}
+                    </Typography>
+                  </Paper>
+                </Grid>
+              ))}
+            </Grid>
+          </>
         ) : (
           <Box>
             {loading ? (
