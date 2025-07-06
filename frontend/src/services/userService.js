@@ -66,10 +66,13 @@ export const getAllUsers = async () => {
 
 export const createUser = async (user) => {
   try {
-    const response = await api.post('/users', user);
+    const response = await api.post('/signup', user);
     return response.data;
   } catch (error) {
-    throw error.response?.data || 'Failed to create user.';
+    if (error.response && error.response.data) {
+      throw error.response.data.message || error.response.data;
+    }
+    throw 'User creation failed.';
   }
 };
 
