@@ -87,6 +87,24 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading 
     }
   };
 
+  // Always show actions column and buttons
+  const handleEditClick = (row) => {
+    if (typeof onEdit === 'function') {
+      onEdit(row);
+    } else {
+      // Optionally, show a message or do nothing
+      // alert('Edit not implemented for this entity.');
+    }
+  };
+  const handleDeleteClick = (row) => {
+    if (typeof onDelete === 'function') {
+      onDelete(row.userId || row.id || row._id);
+    } else {
+      // Optionally, show a message or do nothing
+      // alert('Delete not implemented for this entity.');
+    }
+  };
+
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 1, gap: 1, position: 'relative' }}>
@@ -154,7 +172,6 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading 
           </TableHead>
           <TableBody>
             {sortedData.map((row) => {
-              // Use userId for Users, otherwise id or fallback to index
               const rowKey = row.userId || row.id || row._id || JSON.stringify(row);
               return (
                 <TableRow key={rowKey}>
@@ -162,11 +179,11 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading 
                     <TableCell key={`${rowKey}-${col}`}>{row[col]}</TableCell>
                   ))}
                   <TableCell>
-                    <Button size="small" color="primary" onClick={() => onEdit(row)}>Edit</Button>
+                    <Button size="small" color="primary" onClick={() => handleEditClick(row)}>Edit</Button>
                     <Button
                       size="small"
                       color="error"
-                      onClick={() => onDelete(row.userId || row.id || row._id)}
+                      onClick={() => handleDeleteClick(row)}
                     >
                       Delete
                     </Button>
@@ -181,22 +198,17 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading 
   );
 }
 
-function UserDialog({ open, user, onClose, onSave, mode }) {
-  const [form, setForm] = useState(user || {});
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const isAdd = mode === 'add';
+// Generic dialog for editing any entity, with user-specific logic
+function EntityDialog({ open, columns, entity, onClose, onSave, title, loading, isUser }) {
+  const [form, setForm] = React.useState(entity || {});
+  const [error, setError] = React.useState('');
+  const [confirmPassword, setConfirmPassword] = React.useState('');
 
-  useEffect(() => {
-    setForm(user || {});
-    setConfirmPassword('');
+  React.useEffect(() => {
+    setForm(entity || {});
     setError('');
-    // Ensure password is not pre-filled when editing
-    if (mode === 'edit') {
-      setForm(f => ({ ...f, password: '' }));
-    }
-  }, [user, open]);
+    setConfirmPassword('');
+  }, [entity, open]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -212,101 +224,80 @@ function UserDialog({ open, user, onClose, onSave, mode }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const requiredFields = [
-      'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'city', 'state', 'postalCode', 'country'
-    ];
-    if (requiredFields.some(field => !form[field])) {
-      setError('Please fill in all required fields.');
-      return;
-    }
-    if ((isAdd || form.password) && form.password !== confirmPassword) {
-      setError('Passwords do not match.');
-      return;
+    if (isUser) {
+      const requiredFields = [
+        'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'city', 'state', 'postalCode', 'country'
+      ];
+      if (requiredFields.some(field => !form[field])) {
+        setError('Please fill in all required fields.');
+        return;
+      }
+      if ((form.password || confirmPassword) && form.password !== confirmPassword) {
+        setError('Passwords do not match.');
+        return;
+      }
+    } else {
+      if (columns.some(col => !form[col])) {
+        setError('Please fill in all fields.');
+        return;
+      }
     }
     setError('');
-    setLoading(true);
-    try {
-      // Only include password if set (for edit)
-      const submitData = { ...form };
-      if (mode === 'edit' && !form.password) {
-        delete submitData.password;
-      }
-      await onSave(submitData);
-    } catch (err) {
-      setError(typeof err === 'string' ? err : (err && err.message) || (mode === 'add' ? 'Add failed.' : 'Update failed.'));
-    } finally {
-      setLoading(false);
-    }
+    await onSave(isUser ? { ...form, ...(form.password ? {} : { password: undefined }) } : form);
   };
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{isAdd ? 'Add User' : 'Edit User'}</DialogTitle>
+      <DialogTitle>{title || (isUser ? (form.userId ? 'Edit User' : 'Add User') : 'Edit')}</DialogTitle>
       <DialogContent>
-        <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1, display: 'flex', justifyContent: 'center' }}>
-          <Grid container spacing={2} justifyContent="center" alignItems="center" sx={{ maxWidth: 500, mx: 'auto' }}>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="First Name" name="firstName" value={form.firstName || ''} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="Last Name" name="lastName" value={form.lastName || ''} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="Email Address" name="email" type="email" value={form.email || ''} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="Phone Number" name="phoneNumber" type="tel" value={form.phoneNumber || ''} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="Street Address Line 1" name="address1" value={form.address1 || ''} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="Street Address Line 2" name="address2" value={form.address2 || ''} onChange={handleChange} fullWidth />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="City" name="city" value={form.city || ''} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="State/Province" name="state" value={form.state || ''} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="Postal Code" name="postalCode" value={form.postalCode || ''} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="Country" name="country" value={form.country || ''} onChange={handleChange} fullWidth required />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label={isAdd ? 'Password' : 'New Password'} name="password" type="password" value={form.password || ''} onChange={handleChange} fullWidth required={isAdd} />
-            </Grid>
-            <Grid item xs={12} width="45%">
-              <TextField size="small" label="Confirm Password" name="confirmPassword" type="password" value={confirmPassword} onChange={handleConfirmPasswordChange} fullWidth required={isAdd || !!form.password} />
-            </Grid>
-            <Grid item xs={12} display="flex" alignItems="center" justifyContent="center">
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={form.userType === 'admin'}
-                    onChange={handleRoleChange}
-                    color="primary"
-                    name="userType"
+        <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
+          <Grid container spacing={2} justifyContent="flex-start" alignItems="flex-start">
+            {isUser ? (
+              <>
+                <Grid item xs={12} sm={6}><TextField size="small" label="First Name" name="firstName" value={form.firstName || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="Last Name" name="lastName" value={form.lastName || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="Email Address" name="email" type="email" value={form.email || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="Phone Number" name="phoneNumber" type="tel" value={form.phoneNumber || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="Street Address Line 1" name="address1" value={form.address1 || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="Street Address Line 2" name="address2" value={form.address2 || ''} onChange={handleChange} fullWidth sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="City" name="city" value={form.city || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="State/Province" name="state" value={form.state || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="Postal Code" name="postalCode" value={form.postalCode || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="Country" name="country" value={form.country || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label={form.userId ? 'New Password' : 'Password'} name="password" type="password" value={form.password || ''} onChange={handleChange} fullWidth required={!form.userId} sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField size="small" label="Confirm Password" name="confirmPassword" type="password" value={confirmPassword} onChange={handleConfirmPasswordChange} fullWidth required={!form.userId || !!form.password} sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
+                <Grid item xs={12} display="flex" alignItems="center" justifyContent="flex-start">
+                  <FormControlLabel
+                    control={<Switch checked={form.userType === 'admin'} onChange={handleRoleChange} color="primary" name="userType" />}
+                    label="Is Admin?"
+                    sx={{ mt: 1 }}
                   />
-                }
-                label="Is Admin?"
-                sx={{ mt: 1 }}
-              />
-            </Grid>
+                </Grid>
+              </>
+            ) : (
+              columns.map(col => (
+                <Grid item xs={12} sm={6} key={col} sx={{ display: 'flex', justifyContent: 'flex-start' }}>
+                  <TextField
+                    size="small"
+                    label={col.charAt(0).toUpperCase() + col.slice(1)}
+                    name={col}
+                    value={form[col] || ''}
+                    onChange={handleChange}
+                    fullWidth
+                    required
+                    sx={{ minWidth: 265, textAlign: 'left' }}
+                  />
+                </Grid>
+              ))
+            )}
           </Grid>
         </Box>
       </DialogContent>
       <DialogActions>
-        {error && (
-          <Typography color="error" sx={{ flexGrow: 1, textAlign: 'center', alignSelf: 'center', ml: 1 }}>
-            {error}
-          </Typography>
-        )}
+        {error && <Typography color="error" sx={{ flexGrow: 1, textAlign: 'center' }}>{error}</Typography>}
         <Button onClick={onClose} color="secondary">Cancel</Button>
         <Button onClick={handleSubmit} variant="contained" color="primary" disabled={loading}>
-          {loading ? (isAdd ? 'Adding...' : 'Saving...') : (isAdd ? 'Add' : 'Save')}
+          {loading ? (isUser ? (form.userId ? 'Saving...' : 'Adding...') : 'Saving...') : (isUser ? (form.userId ? 'Save' : 'Add') : 'Save')}
         </Button>
       </DialogActions>
     </Dialog>
@@ -327,9 +318,11 @@ const AdminDashboard = () => {
     { name: 'Available', value: 0 },
   ]);
   const [monthlyBookingsData, setMonthlyBookingsData] = useState([]);
-  const [editUser, setEditUser] = useState(null);
-  const [editOpen, setEditOpen] = useState(false);
-  const [addOpen, setAddOpen] = useState(false);
+  const [editEntity, setEditEntity] = useState(null);
+  const [editEntityOpen, setEditEntityOpen] = useState(false);
+  const [editEntityColumns, setEditEntityColumns] = useState([]);
+  const [editEntityTitle, setEditEntityTitle] = useState('');
+  const [editEntityLoading, setEditEntityLoading] = useState(false);
 
   useEffect(() => {
     // Fetch stats for overview
@@ -431,13 +424,26 @@ const AdminDashboard = () => {
   }, [tab]);
 
   const handleEdit = (row) => {
-    setEditUser(row);
-    setEditOpen(true);
+    // Do not show current password in edit window
+    const userEdit = { ...row, password: '' };
+    setEditEntity(userEdit);
+    setEditEntityColumns([
+      'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'address2', 'city', 'state', 'postalCode', 'country', 'userType', 'password'
+    ]);
+    setEditEntityTitle('Edit User');
+    setEditEntityOpen(true);
   };
-
+  const handleAdd = () => {
+    setEditEntity({});
+    setEditEntityColumns([ // user columns
+      'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'address2', 'city', 'state', 'postalCode', 'country', 'userType', 'password'
+    ]);
+    setEditEntityTitle('Add User');
+    setEditEntityOpen(true);
+  };
   const handleEditSave = async (updatedUser) => {
     await updateUser(updatedUser.userId, updatedUser);
-    setEditOpen(false);
+    setEditEntityOpen(false);
     // Refresh user list if Users tab is active
     if (sections[tab].label === 'Users') {
       setLoading(true);
@@ -452,13 +458,9 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleAdd = () => {
-    setAddOpen(true);
-  };
-
   const handleAddSave = async (newUser) => {
     await createUser(newUser);
-    setAddOpen(false);
+    setEditEntityOpen(false);
     // Refresh user list if Users tab is active
     if (sections[tab].label === 'Users') {
       setLoading(true);
@@ -563,6 +565,50 @@ const AdminDashboard = () => {
       </Box>
     </Box>
   );
+
+  const handleEntityEdit = (row) => {
+    // Get columns for the current tab
+    let columns = Object.keys(row);
+    // Optionally filter out system fields (like __v, createdAt, etc.)
+    columns = columns.filter(col => !['__v', 'createdAt', 'updatedAt'].includes(col));
+    setEditEntity(row);
+    setEditEntityColumns(columns);
+    setEditEntityTitle(`Edit ${sections[tab].label.slice(0, -1)}`); // e.g., Edit Hotel
+    setEditEntityOpen(true);
+  };
+
+  const handleEntitySave = async (updatedEntity) => {
+    setEditEntityLoading(true);
+    // TODO: Implement save logic for each entity type (API call)
+    setEditEntityOpen(false);
+    setEditEntityLoading(false);
+    // Optionally refresh data
+    setLoading(true);
+    try {
+      let result;
+      switch (sections[tab].label) {
+        case 'Hotels':
+          result = await getHotels();
+          break;
+        case 'Rooms':
+          result = await getRooms();
+          break;
+        case 'Bookings':
+          result = await getAllBookings();
+          break;
+        case 'Payments':
+          result = await getAllPayments();
+          break;
+        default:
+          result = [];
+      }
+      setData(result);
+    } catch {
+      setError('Failed to refresh data.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'primary.light', display: 'flex' }}>
@@ -711,17 +757,27 @@ const AdminDashboard = () => {
               <EntityTable
                 section={sections[tab].label}
                 data={data}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                onAdd={handleAdd}
+                onEdit={sections[tab].label === 'Users' ? handleEdit : handleEntityEdit}
+                onDelete={sections[tab].label === 'Users' ? handleDelete : undefined}
+                onAdd={sections[tab].label === 'Users' ? handleAdd : undefined}
                 showAdd={tab === 1}
                 loading={loading}
               />
             )}
           </Box>
         )}
-        <UserDialog open={addOpen} user={{}} onClose={() => setAddOpen(false)} onSave={handleAddSave} mode="add" />
-        <UserDialog open={editOpen} user={editUser} onClose={() => setEditOpen(false)} onSave={handleEditSave} mode="edit" />
+        {(tab === 1 || editEntityOpen) && (
+          <EntityDialog
+            open={editEntityOpen}
+            columns={editEntityColumns}
+            entity={editEntity}
+            onClose={() => setEditEntityOpen(false)}
+            onSave={sections[tab].label === 'Users' ? handleEditSave : handleEntitySave}
+            title={editEntityTitle}
+            loading={editEntityLoading}
+            isUser={sections[tab].label === 'Users'}
+          />
+        )}
       </Box>
     </Box>
   );
