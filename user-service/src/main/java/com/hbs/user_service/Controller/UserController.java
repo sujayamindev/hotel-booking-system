@@ -104,4 +104,16 @@ public class UserController {
     public ResponseEntity<?> signup(@RequestBody User user) {
         return userService.signup(user);
     }
+
+    // Update user info
+    @PutMapping("/users/{userId}")
+    public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody User user) {
+        return userService.updateUser(userId, user);
+    }
+
+    // Delete user
+    @DeleteMapping("/users/{userId}")
+    public ResponseEntity<?> deleteUser(@PathVariable int userId) {
+        return userService.deleteUser(userId);
+    }
 }

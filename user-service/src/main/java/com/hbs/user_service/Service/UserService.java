@@ -92,5 +92,43 @@ public class UserService {
         return ResponseEntity.ok(response);
     }
 
+    // Update user
+    public ResponseEntity<?> updateUser(int userId, User updatedUser) {
+        User existingUser = userRepository.findById(userId).orElse(null);
+        if (existingUser == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (updatedUser.getPassword() != null && !updatedUser.getPassword().isEmpty()) {
+            updatedUser.setPassword(hashPassword(updatedUser.getPassword()));
+        } else {
+            updatedUser.setPassword(existingUser.getPassword());
+        }
+        updatedUser.setUserId(userId);
+        User savedUser = userRepository.save(updatedUser);
+        Map<String, Object> response = new HashMap<>();
+        response.put("userId", savedUser.getUserId());
+        response.put("firstName", savedUser.getFirstName());
+        response.put("lastName", savedUser.getLastName());
+        response.put("email", savedUser.getEmail());
+        response.put("phone_number", savedUser.getPhoneNumber());
+        response.put("address_line1", savedUser.getAddress1());
+        response.put("address_line2", savedUser.getAddress2());
+        response.put("city", savedUser.getCity());
+        response.put("state", savedUser.getState());
+        response.put("postal_code", savedUser.getPostalCode());
+        response.put("country", savedUser.getCountry());
+        response.put("userType", savedUser.getUserType());
+        return ResponseEntity.ok(response);
+    }
+
+    // Delete user
+    public ResponseEntity<?> deleteUser(int userId) {
+        User existingUser = userRepository.findById(userId).orElse(null);
+        if (existingUser == null) {
+            return ResponseEntity.notFound().build();
+        }
+        userRepository.delete(existingUser);
+        return ResponseEntity.ok("User deleted successfully");
+    }
 
 }
