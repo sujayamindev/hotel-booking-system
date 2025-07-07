@@ -329,6 +329,96 @@ function EntityDialog({ open, columns, entity, onClose, onSave, title, loading, 
   );
 }
 
+// RoomType Add/Edit Dialog
+function RoomTypeDialog({ open, roomType, onClose, onSave, loading, hotels, onDelete }) {
+  const [form, setForm] = React.useState(roomType || {});
+  const [error, setError] = React.useState('');
+  React.useEffect(() => { setForm(roomType || {}); setError('');}, [roomType, open]);
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm(f => ({ ...f, [name]: type === 'checkbox' ? checked : value }));
+  };
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // Required fields for Room Types
+    const requiredFields = [
+      'hotelId', 'type', 'capacity', 'price', 'totalRooms', 'description', 'bedType', 'roomSizeSqft', 'viewType', 'imageUrl'
+    ];
+    for (let field of requiredFields) {
+      if (!form[field] && form[field] !== 0) {
+        setError('Please fill in all required fields.');
+        return;
+      }
+    }
+    setError('');
+    onSave(form);
+  };
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>{form.roomTypeId ? 'Edit Room Type' : 'Add Room Type'}</DialogTitle>
+      <DialogContent>
+        <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <TextField select label="Hotel" name="hotelId" size='small' value={form.hotelId} onChange={handleChange} fullWidth required sx={{minWidth: 265}}>
+                {hotels.map(h => <MenuItem key={h.hotelId} value={h.hotelId}>{h.name}</MenuItem>)}
+              </TextField>
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Type" name="type" size='small' value={form.type} onChange={handleChange} fullWidth required sx={{minWidth: 265}}/>
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Capacity" name="capacity" type="number" size='small' value={form.capacity} onChange={handleChange} fullWidth required sx={{width: 125}}/>
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Price (USD)" name="price" type="number" size='small' value={form.price} onChange={handleChange} fullWidth required sx={{width: 125}}/>
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Total Rooms" name="totalRooms" type="number" size='small' value={form.totalRooms} onChange={handleChange} fullWidth required sx={{width: 125}}/>
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Room Size (sqft)" name="roomSizeSqft" type="number" size='small' value={form.roomSizeSqft} onChange={handleChange} fullWidth required sx={{width: 123}}/>
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Bed Type" name="bedType" size='small' value={form.bedType} onChange={handleChange} fullWidth required sx={{minWidth: 265}}/>
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="View Type" name="viewType" size='small' value={form.viewType} onChange={handleChange} fullWidth required sx={{minWidth: 265}}/>
+            </Grid>
+            <Grid item xs={12}>
+              <TextField label="Description" name="description" size='small' value={form.description} onChange={handleChange} fullWidth required multiline minRows={4} sx={{minWidth: 545}}/>
+            </Grid>
+            <Grid item xs={12}>
+              <TextField label="Image URL" name="imageUrl" size='small' value={form.imageUrl} onChange={handleChange} fullWidth required sx={{minWidth: 545}}/>
+            </Grid>
+            {/* Amenities checkboxes */}
+            {['hasAc','hasWifi','hasTv','hasMinibar','hasBalcony','hasKitchenette','hasJacuzzi','hasSafe'].map(field => (
+              <Grid item xs={6} sm={3} key={field}>
+                <FormControlLabel
+                  control={<input type="checkbox" checked={!!form[field]} onChange={e => handleChange({ target: { name: field, type: 'checkbox', checked: e.target.checked } })} name={field} />} sx={{ marginLeft: 1 }}
+                  label={field.replace('has',' ').replace(/([A-Z])/g,' $1').trim()}
+                />
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+      </DialogContent>
+      <DialogActions>
+        {error && <Typography color="error" sx={{ flexGrow: 1, textAlign: 'center' }}>{error}</Typography>}
+        <Button onClick={onClose} color="secondary">Cancel</Button>
+        {form.roomTypeId && (
+          <Button onClick={() => onDelete(form.roomTypeId)} color="error" disabled={loading}>
+            Delete
+          </Button>
+        )}
+        <Button onClick={handleSubmit} variant="contained" color="primary" disabled={loading}>
+          {loading ? (form.roomTypeId ? 'Saving...' : 'Adding...') : (form.roomTypeId ? 'Save' : 'Add')}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 const AdminDashboard = () => {
   const [tab, setTab] = useState(0); // 0 = Overview
   const [data, setData] = useState([]);
@@ -781,7 +871,12 @@ const AdminDashboard = () => {
 
   // RoomType CRUD handlers
   const handleAddRoomType = () => {
-    setEditRoomType({});
+    // Set all fields to default values for add
+    setEditRoomType(roomTypeFields.reduce((acc, field) => {
+      if (field.startsWith('has')) acc[field] = false;
+      else acc[field] = '';
+      return acc;
+    }, {}));
     setRoomTypeDialogOpen(true);
   };
   const handleEditRoomType = (row) => {
@@ -814,6 +909,27 @@ const AdminDashboard = () => {
     totalRooms: 'Total Rooms',
     price: 'Price (USD)',
   };
+
+  const roomTypeFields = [
+    'hotelId',
+    'type',
+    'capacity',
+    'price',
+    'totalRooms',
+    'description',
+    'bedType',
+    'roomSizeSqft',
+    'hasAc',
+    'hasWifi',
+    'hasTv',
+    'hasMinibar',
+    'hasBalcony',
+    'hasKitchenette',
+    'hasJacuzzi',
+    'hasSafe',
+    'viewType',
+    'imageUrl',
+  ];
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'primary.light', display: 'flex' }}>
@@ -964,7 +1080,17 @@ const AdminDashboard = () => {
                   section="Room Types"
                   data={roomTypes}
                   onEdit={handleEditRoomType}
-                  onDelete={row => handleDeleteRoomType(row.roomTypeId)}
+                  onDelete={row => {
+                    // For Room Types, row may be the full object or just the id
+                    if (row && typeof row === 'object' && row.roomTypeId) {
+                      handleDeleteRoomType(row.roomTypeId);
+                    } else if (typeof row === 'string' || typeof row === 'number') {
+                      handleDeleteRoomType(row);
+                    } else {
+                      // fallback: try to find id
+                      handleDeleteRoomType(row?.id || row?._id);
+                    }
+                  }}
                   onAdd={handleAddRoomType}
                   showAdd={true}
                   loading={roomTypeLoading}
@@ -1001,6 +1127,22 @@ const AdminDashboard = () => {
             title={editEntityTitle}
             loading={editEntityLoading}
             isUser={sections[tab].label === 'Users'}
+          />
+        )}
+        {sections[tab].label === 'Room Types' && (
+          <RoomTypeDialog
+            open={roomTypeDialogOpen}
+            roomType={editRoomType}
+            onClose={() => setRoomTypeDialogOpen(false)}
+            onSave={handleSaveRoomType}
+            loading={roomTypeLoading}
+            hotels={hotels}
+            onDelete={async (id) => {
+              setRoomTypeLoading(true);
+              await handleDeleteRoomType(id);
+              setRoomTypeDialogOpen(false);
+              setRoomTypeLoading(false);
+            }}
           />
         )}
       </Box>

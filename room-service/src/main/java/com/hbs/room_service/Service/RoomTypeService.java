@@ -38,4 +38,27 @@ public class RoomTypeService {
         return roomTypeRepository.getTotalRooms(id);
     }
 
+    // Add a new room type
+    public RoomType addRoomType(RoomType roomType) {
+        return roomTypeRepository.save(roomType);
+    }
+
+    // Update an existing room type
+    public RoomType updateRoomType(int id, RoomType roomType) {
+        if (roomTypeRepository.existsById(id)) {
+            return roomTypeRepository.save(roomType);
+        } else {
+            throw new RuntimeException("Room type not found with ID: " + id);
+        }
+    }
+
+    // Delete a room type by ID
+    public void deleteRoomType(int id) {
+        if (roomTypeRepository.existsById(id)) {
+            roomTypeRepository.deleteById(id);
+        } else {
+            throw new RuntimeException("Room type not found with ID: " + id);
+        }
+    }   
+
 }
