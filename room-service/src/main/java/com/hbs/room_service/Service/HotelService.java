@@ -22,4 +22,27 @@ public class HotelService {
     public Hotel getHotelById(int id) {
         return hotelRepository.findById(id).orElse(null);
     }
+
+    // Add a new hotel
+    public Hotel addHotel(Hotel hotel) {
+        return hotelRepository.save(hotel);
+    }
+
+    // Edit an existing hotel
+    public Hotel editHotel(int id, Hotel hotel) {
+        if (hotelRepository.existsById(id)) {
+            return hotelRepository.save(hotel);
+        } else {
+            throw new RuntimeException("Hotel not found with ID: " + id);
+        }
+    }
+
+    // Delete a hotel by ID
+    public void deleteHotel(int id) {
+        if (hotelRepository.existsById(id)) {
+            hotelRepository.deleteById(id);
+        } else {
+            throw new RuntimeException("Hotel not found with ID: " + id);
+        }
+    }
 }

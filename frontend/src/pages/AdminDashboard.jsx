@@ -9,7 +9,7 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import MenuIcon from '@mui/icons-material/Menu';
 import AddIcon from '@mui/icons-material/Add';
 import { getAllUsers } from '../services/userService';
-import { getHotels, getRooms } from '../services/roomService';
+import { getHotels, getRooms, createHotel, updateHotel, deleteHotel, createRoom, updateRoom, deleteRoom } from '../services/roomService';
 import { getAllBookings } from '../services/bookingService';
 import { getAllPayments } from '../services/paymentService';
 import { PieChart, Pie, Cell, Legend, Tooltip, ResponsiveContainer } from 'recharts';
@@ -97,11 +97,28 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading 
     }
   };
   const handleDeleteClick = (row) => {
+    let id;
+    switch (section) {
+      case 'Users':
+        id = row.userId;
+        break;
+      case 'Hotels':
+        id = row.hotelId;
+        break;
+      case 'Rooms':
+        id = row.roomId;
+        break;
+      case 'Bookings':
+        id = row.bookingId;
+        break;
+      case 'Payments':
+        id = row.paymentId;
+        break;
+      default:
+        id = row.id || row._id;
+    }
     if (typeof onDelete === 'function') {
-      onDelete(row.userId || row.id || row._id);
-    } else {
-      // Optionally, show a message or do nothing
-      // alert('Delete not implemented for this entity.');
+      onDelete(id);
     }
   };
 
@@ -147,7 +164,7 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading 
         {showAdd && !loading && (
           <Box sx={{ ml: 'auto' }}>
             <Button variant="contained" color="primary" startIcon={<AddIcon />} onClick={onAdd}>
-              Add User
+              {section === 'Users' ? 'Add User' : `Add ${section.slice(0, -1)}`}
             </Button>
           </Box>
         )}
@@ -423,74 +440,141 @@ const AdminDashboard = () => {
     fetchData();
   }, [tab]);
 
-  const handleEdit = (row) => {
-    // Do not show current password in edit window
-    const userEdit = { ...row, password: '' };
-    setEditEntity(userEdit);
-    setEditEntityColumns([
-      'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'address2', 'city', 'state', 'postalCode', 'country', 'userType', 'password'
-    ]);
-    setEditEntityTitle('Edit User');
-    setEditEntityOpen(true);
-  };
-  const handleAdd = () => {
-    setEditEntity({});
-    setEditEntityColumns([ // user columns
-      'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'address2', 'city', 'state', 'postalCode', 'country', 'userType', 'password'
-    ]);
-    setEditEntityTitle('Add User');
-    setEditEntityOpen(true);
-  };
-  const handleEditSave = async (updatedUser) => {
-    await updateUser(updatedUser.userId, updatedUser);
-    setEditEntityOpen(false);
-    // Refresh user list if Users tab is active
-    if (sections[tab].label === 'Users') {
-      setLoading(true);
-      try {
-        const users = await getAllUsers();
-        setData(users);
-      } catch {
-        setError('Failed to refresh users.');
-      } finally {
-        setLoading(false);
-      }
+  // Generalized handlers for add, edit, save, and delete for all tabs
+  const getEntityService = (section) => {
+    switch (section) {
+      case 'Users':
+        return {
+          getAll: getAllUsers,
+          update: updateUser,
+          create: createUser,
+          delete: deleteUser,
+          idField: 'userId',
+          columns: [
+            'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'address2', 'city', 'state', 'postalCode', 'country', 'userType', 'password'
+          ]
+        };
+      case 'Hotels':
+        return {
+          getAll: getHotels,
+          update: updateHotel,
+          create: createHotel,
+          delete: deleteHotel,
+          idField: 'hotelId',
+          columns: ['name', 'city', 'address']
+        };
+      case 'Rooms':
+        return {
+          getAll: getRooms,
+          update: null, // TODO: implement updateRoom
+          create: null, // TODO: implement createRoom
+          delete: deleteRoom, // <-- enable delete
+          idField: 'roomId',
+          columns: ['roomNumber', 'type', 'price']
+        };
+      case 'Bookings':
+        return {
+          getAll: getAllBookings,
+          update: null, // TODO: implement updateBooking
+          create: null, // TODO: implement createBooking
+          delete: deleteBooking, // <-- enable delete
+          idField: 'bookingId',
+          columns: ['userId', 'roomId', 'date', 'status']
+        };
+      case 'Payments':
+        return {
+          getAll: getAllPayments,
+          update: null, // TODO: implement updatePayment
+          create: null, // TODO: implement createPayment
+          delete: deletePayment, // <-- enable delete
+          idField: 'paymentId',
+          columns: ['amount', 'method', 'status']
+        };
+      default:
+        return {};
     }
   };
 
-  const handleAddSave = async (newUser) => {
-    await createUser(newUser);
-    setEditEntityOpen(false);
-    // Refresh user list if Users tab is active
-    if (sections[tab].label === 'Users') {
-      setLoading(true);
-      try {
-        const users = await getAllUsers();
-        setData(users);
-      } catch {
-        setError('Failed to refresh users.');
-      } finally {
-        setLoading(false);
+  const handleEdit = (row) => {
+    const section = sections[tab].label;
+    const service = getEntityService(section);
+    let entityEdit = { ...row };
+    if (section === 'Users') entityEdit.password = '';
+    setEditEntity(entityEdit);
+    setEditEntityColumns(service.columns);
+    setEditEntityTitle(`Edit ${section.slice(0, -1)}`);
+    setEditEntityOpen(true);
+  };
+  const handleAdd = () => {
+    const section = sections[tab].label;
+    const service = getEntityService(section);
+    const emptyEntity = service.columns.reduce((acc, col) => { acc[col] = ''; return acc; }, {});
+    setEditEntity(emptyEntity);
+    setEditEntityColumns(service.columns);
+    setEditEntityTitle(`Add ${section.slice(0, -1)}`);
+    setEditEntityOpen(true);
+  };
+  const handleEditSave = async (updatedEntity) => {
+    const section = sections[tab].label;
+    const service = getEntityService(section);
+    setEditEntityLoading(true);
+    try {
+      if (service.update) {
+        await service.update(updatedEntity[service.idField], updatedEntity);
       }
+      setEditEntityOpen(false);
+      if (service.getAll) {
+        setLoading(true);
+        const entities = await service.getAll();
+        setData(entities);
+      }
+    } catch (err) {
+      setError('Failed to save changes.');
+    } finally {
+      setEditEntityLoading(false);
+      setLoading(false);
+    }
+  };
+
+  const handleAddSave = async (newEntity) => {
+    const section = sections[tab].label;
+    const service = getEntityService(section);
+    setEditEntityLoading(true);
+    try {
+      if (service.create) {
+        await service.create(newEntity);
+      }
+      setEditEntityOpen(false);
+      if (service.getAll) {
+        setLoading(true);
+        const entities = await service.getAll();
+        setData(entities);
+      }
+    } catch (err) {
+      setError('Failed to add entity.');
+    } finally {
+      setEditEntityLoading(false);
+      setLoading(false);
     }
   };
 
   const handleDelete = async (id) => {
-    // Only handle user deletion for Users tab
-    if (sections[tab].label === 'Users') {
-      setLoading(true);
-      setError('');
-      try {
-        await deleteUser(id);
-        const users = await getAllUsers();
-        setData(users);
-      } catch (err) {
-        setError(typeof err === 'string' ? err : (err && err.message) || 'Failed to delete user.');
-      } finally {
-        setLoading(false);
+    const section = sections[tab].label;
+    const service = getEntityService(section);
+    if (!service.delete) return;
+    setLoading(true);
+    setError('');
+    try {
+      await service.delete(id);
+      if (service.getAll) {
+        const entities = await service.getAll();
+        setData(entities);
       }
+    } catch (err) {
+      setError(typeof err === 'string' ? err : (err && err.message) || 'Failed to delete entity.');
+    } finally {
+      setLoading(false);
     }
-    // You can add similar logic for Hotels, Rooms, Bookings, Payments if needed
   };
 
   // Card data for overview
@@ -544,7 +628,7 @@ const AdminDashboard = () => {
         <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40 }}>
           <DashboardIcon />
         </Avatar>
-        <Typography variant="h6" fontWeight={700} color="primary.main">Admin</Typography>
+        <Typography variant="h6" fontWeight={700} color="primary.main">Dashboard</Typography>
       </Box>
       <List>
         {sections.map((item, idx) => (
@@ -567,24 +651,25 @@ const AdminDashboard = () => {
   );
 
   const handleEntityEdit = (row) => {
-    // Get columns for the current tab
-    let columns = Object.keys(row);
-    // Optionally filter out system fields (like __v, createdAt, etc.)
-    columns = columns.filter(col => !['__v', 'createdAt', 'updatedAt'].includes(col));
+    const section = sections[tab].label;
+    const service = getEntityService(section);
     setEditEntity(row);
-    setEditEntityColumns(columns);
-    setEditEntityTitle(`Edit ${sections[tab].label.slice(0, -1)}`); // e.g., Edit Hotel
+    setEditEntityColumns(service.columns);
+    setEditEntityTitle(`Edit ${section.slice(0, -1)}`); // e.g., Edit Hotel
     setEditEntityOpen(true);
   };
 
   const handleEntitySave = async (updatedEntity) => {
     setEditEntityLoading(true);
-    // TODO: Implement save logic for each entity type (API call)
-    setEditEntityOpen(false);
-    setEditEntityLoading(false);
-    // Optionally refresh data
-    setLoading(true);
     try {
+      // Add logic for Hotels (create new hotel)
+      if (sections[tab].label === 'Hotels') {
+        await createHotel(updatedEntity);
+      }
+      setEditEntityOpen(false);
+      setEditEntityLoading(false);
+      // Refresh data
+      setLoading(true);
       let result;
       switch (sections[tab].label) {
         case 'Hotels':
@@ -603,11 +688,50 @@ const AdminDashboard = () => {
           result = [];
       }
       setData(result);
-    } catch {
-      setError('Failed to refresh data.');
+    } catch (err) {
+      setError('Failed to add or refresh data.');
     } finally {
       setLoading(false);
+      setEditEntityLoading(false);
     }
+  };
+
+  // Add handler for non-user entities
+  const handleAddEntity = () => {
+    // Determine columns for the current entity type
+    let columns = [];
+    const idFields = ['id', '_id', 'userId', 'hotelId', 'roomId', 'bookingId', 'paymentId'];
+    switch (sections[tab].label) {
+      case 'Hotels':
+        columns = data[0]
+          ? Object.keys(data[0]).filter(col => !['__v', 'createdAt', 'updatedAt', ...idFields].includes(col))
+          : ['name', 'location', 'description'];
+        break;
+      case 'Rooms':
+        columns = data[0]
+          ? Object.keys(data[0]).filter(col => !['__v', 'createdAt', 'updatedAt', ...idFields].includes(col))
+          : ['roomNumber', 'type', 'price']; // removed hotelId from add fields
+        break;
+      case 'Bookings':
+        columns = data[0]
+          ? Object.keys(data[0]).filter(col => !['__v', 'createdAt', 'updatedAt', ...idFields].includes(col))
+          : ['userId', 'roomId', 'date', 'status'];
+        break;
+      case 'Payments':
+        columns = data[0]
+          ? Object.keys(data[0]).filter(col => !['__v', 'createdAt', 'updatedAt', ...idFields].includes(col))
+          : ['amount', 'method', 'status']; // removed bookingId from add fields
+        break;
+      default:
+        columns = [];
+    }
+    // Remove any id fields from columns (in case they are present)
+    columns = columns.filter(col => !idFields.includes(col));
+    const emptyEntity = columns.reduce((acc, col) => { acc[col] = ''; return acc; }, {});
+    setEditEntity(emptyEntity);
+    setEditEntityColumns(columns);
+    setEditEntityTitle(`Add ${sections[tab].label.slice(0, -1)}`); // e.g., Add Hotel
+    setEditEntityOpen(true);
   };
 
   return (
@@ -758,9 +882,13 @@ const AdminDashboard = () => {
                 section={sections[tab].label}
                 data={data}
                 onEdit={sections[tab].label === 'Users' ? handleEdit : handleEntityEdit}
-                onDelete={sections[tab].label === 'Users' ? handleDelete : undefined}
-                onAdd={sections[tab].label === 'Users' ? handleAdd : undefined}
-                showAdd={tab === 1}
+                onDelete={handleDelete} // <-- always pass handleDelete
+                onAdd={
+                  sections[tab].label === 'Users'
+                    ? handleAdd
+                    : handleAddEntity
+                }
+                showAdd={tab > 0 && tab <= 5}
                 loading={loading}
               />
             )}
