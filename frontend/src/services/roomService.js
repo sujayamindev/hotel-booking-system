@@ -59,7 +59,6 @@ export const getRoomAvailability = async (hotelId, guests, checkIn, checkOut) =>
   }
 };
 
-// --- Hotel CRUD ---
 export const createHotel = async (hotelData) => {
   try {
     const response = await axios.post(`${API_URL}/hotels`, hotelData);
