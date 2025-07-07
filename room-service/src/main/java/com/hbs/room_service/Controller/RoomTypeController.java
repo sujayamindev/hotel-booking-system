@@ -42,4 +42,22 @@ public class RoomTypeController {
     public int getTotalRoomsByRoomTypeId(@PathVariable int id) {
         return roomTypeService.getTotalRoomsByRoomTypeId(id);
     }
+
+    // Add a new room type
+    @PostMapping(path = "/room-types")
+    public RoomType addRoomType(@RequestBody RoomType roomType) {
+        return roomTypeService.addRoomType(roomType);
+    }
+
+    // Update an existing room type
+    @PutMapping(path = "/room-types/{id}")
+    public RoomType updateRoomType(@PathVariable int id, @RequestBody RoomType roomType) {
+        return roomTypeService.updateRoomType(id, roomType);
+    }
+
+    // Delete a room type by ID
+    @DeleteMapping(path = "/room-types/{id}")
+    public void deleteRoomType(@PathVariable int id) {
+        roomTypeService.deleteRoomType(id);
+    }
 }
