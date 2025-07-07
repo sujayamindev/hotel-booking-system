@@ -89,7 +89,46 @@ export const deleteHotel = async (id) => {
   }
 };
 
-// --- Room CRUD ---
+export const getRoomTypes = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/room-types`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching room types:', error);
+    throw error;
+  }
+};
+
+export const createRoomType = async (roomTypeData) => {
+  try {
+    const response = await axios.post(`${API_URL}/room-types`, roomTypeData);
+    return response.data;
+  } catch (error) {
+    console.error('Error creating room type:', error);
+    throw error;
+  }
+};
+
+export const updateRoomType = async (id, roomTypeData) => {
+  try {
+    const response = await axios.put(`${API_URL}/room-types/${id}`, roomTypeData);
+    return response.data;
+  } catch (error) {
+    console.error('Error updating room type:', error);
+    throw error;
+  }
+};
+
+export const deleteRoomType = async (id) => {
+  try {
+    const response = await axios.delete(`${API_URL}/room-types/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error deleting room type:', error);
+    throw error;
+  }
+};
+
 export const getRooms = async () => {
   try {
     const response = await axios.get(`${API_URL}/rooms`);
@@ -129,3 +168,4 @@ export const deleteRoom = async (id) => {
     throw error;
   }
 };
+
