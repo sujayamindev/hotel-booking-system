@@ -97,6 +97,16 @@ function getEntityService(section) {
   }
 }
 
+// Column labels for Room Types table
+const roomTypeColumnLabels = {
+  roomTypeId: 'Room Type ID',
+  hotelId: 'Hotel',
+  type: 'Type',
+  capacity: 'Capacity',
+  totalRooms: 'Total Rooms',
+  price: 'Price (USD)'
+};
+
 // EntityTable component
 function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading, columns: propColumns, hotelMap, columnLabels }) {
   const [filter, setFilter] = useState('');
@@ -182,6 +192,9 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
         break;
       case 'Payments':
         id = row.paymentId;
+        break;
+      case 'Room Types':
+        id = row.roomTypeId;
         break;
       default:
         id = row.id || row._id;
@@ -477,11 +490,6 @@ function RoomTypeDialog({ open, roomType, onClose, onSave, loading, hotels, onDe
       <DialogActions>
         {error && <Typography color="error" sx={{ flexGrow: 1, textAlign: 'center' }}>{error}</Typography>}
         <Button onClick={onClose} color="secondary">Cancel</Button>
-        {form.roomTypeId && (
-          <Button onClick={() => onDelete(form.roomTypeId)} color="error" disabled={loading}>
-            Delete
-          </Button>
-        )}
         <Button onClick={handleSubmit} variant="contained" color="primary" disabled={loading}>
           {loading ? (form.roomTypeId ? 'Saving...' : 'Adding...') : (form.roomTypeId ? 'Save' : 'Add')}
         </Button>
@@ -566,6 +574,10 @@ const AdminDashboard = () => {
           if (sections[tab].label === 'Hotels') {
             setHotels(result);
             setHotelMap(result.reduce((acc, h) => { acc[h.hotelId] = h.name; return acc; }, {}));
+          }
+          // Fix: set roomTypes when Room Types tab is selected
+          if (sections[tab].label === 'Room Types') {
+            setRoomTypes(result);
           }
         }
       } catch {
@@ -669,6 +681,58 @@ const AdminDashboard = () => {
       setError(typeof err === 'string' ? err : (err && err.message) || 'Failed to delete entity.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Handler for editing a room type
+  const handleEditRoomType = (roomType) => {
+    setEditRoomType(roomType);
+    setRoomTypeDialogOpen(true);
+  };
+
+  // Handler for adding a new room type
+  const handleAddRoomType = () => {
+    setEditRoomType(null);
+    setRoomTypeDialogOpen(true);
+  };
+
+  // Handler for saving (add/edit) a room type
+  const handleSaveRoomType = async (roomType) => {
+    setRoomTypeLoading(true);
+    try {
+      if (roomType.roomTypeId) {
+        // Edit existing room type
+        await updateRoomType(roomType.roomTypeId, roomType);
+      } else {
+        // Add new room type
+        await createRoomType(roomType);
+      }
+      // Refresh room types list
+      const updatedRoomTypes = await getRoomTypes();
+      setRoomTypes(updatedRoomTypes);
+      setRoomTypeDialogOpen(false);
+    } catch (err) {
+      setError('Failed to save room type.');
+    } finally {
+      setRoomTypeLoading(false);
+    }
+  };
+
+  // Handler for deleting a room type
+  const handleDeleteRoomType = async (roomTypeId) => {
+    const confirmed = window.confirm('Are you sure you want to delete this room type? This action cannot be undone.');
+    if (!confirmed) return;
+    setRoomTypeLoading(true);
+    setError('');
+    try {
+      await deleteRoomType(roomTypeId);
+      // Refresh room types list
+      const updatedRoomTypes = await getRoomTypes();
+      setRoomTypes(updatedRoomTypes);
+    } catch (err) {
+      setError(typeof err === 'string' ? err : (err && err.message) || 'Failed to delete room type.');
+    } finally {
+      setRoomTypeLoading(false);
     }
   };
 
