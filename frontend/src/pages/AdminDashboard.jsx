@@ -1,26 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, CssBaseline, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Grid, Card, CardContent, Divider, Avatar, List, ListItem, ListItemIcon, ListItemText, Drawer, IconButton, TextField, MenuItem, FormControlLabel, Switch } from '@mui/material';
-import PeopleIcon from '@mui/icons-material/People';
-import HotelIcon from '@mui/icons-material/Hotel';
-import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
-import BookOnlineIcon from '@mui/icons-material/BookOnline';
-import PaymentIcon from '@mui/icons-material/Payment';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import MenuIcon from '@mui/icons-material/Menu';
-import AddIcon from '@mui/icons-material/Add';
-import BedIcon from '@mui/icons-material/Bed';
-import { getAllUsers } from '../services/userService';
+import {
+  Box, Typography, CssBaseline, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Grid, Card, CardContent, Divider, Avatar, List, ListItem, ListItemIcon, ListItemText, Drawer, IconButton, TextField, MenuItem, FormControlLabel, Switch, Dialog, DialogTitle, DialogContent, DialogActions
+} from '@mui/material';
+import {
+  People as PeopleIcon,
+  Hotel as HotelIcon,
+  MeetingRoom as MeetingRoomIcon,
+  BookOnline as BookOnlineIcon,
+  Payment as PaymentIcon,
+  Dashboard as DashboardIcon,
+  Menu as MenuIcon,
+  Add as AddIcon,
+  Bed as BedIcon
+} from '@mui/icons-material';
+import { PieChart, Pie, Cell, Legend, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { getAllUsers, updateUser, deleteUser, createUser } from '../services/userService';
 import { getHotels, getRooms, createHotel, updateHotel, deleteHotel, getRoomTypes, createRoomType, updateRoomType, deleteRoomType, createRoom, updateRoom, deleteRoom } from '../services/roomService';
 import { getAllBookings } from '../services/bookingService';
 import { getAllPayments } from '../services/paymentService';
-import { PieChart, Pie, Cell, Legend, Tooltip, ResponsiveContainer } from 'recharts';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
-import { updateUser, deleteUser, createUser } from '../services/userService';
 
+// Constants
 const drawerWidth = 240;
 
 const sections = [
@@ -33,6 +32,72 @@ const sections = [
   { label: 'Payments', icon: <PaymentIcon /> },
 ];
 
+// Utility: Get service handlers for each section
+function getEntityService(section) {
+  switch (section) {
+    case 'Users':
+      return {
+        getAll: getAllUsers,
+        update: updateUser,
+        create: createUser,
+        delete: deleteUser,
+        idField: 'userId',
+        columns: [
+          'userId', // Ensure userId is included for edit
+          'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'address2', 'city', 'state', 'postalCode', 'country', 'userType', 'password'
+        ]
+      };
+    case 'Hotels':
+      return {
+        getAll: getHotels,
+        update: updateHotel,
+        create: createHotel,
+        delete: deleteHotel,
+        idField: 'hotelId',
+        columns: ['name', 'city', 'address']
+      };
+    case 'Rooms':
+      return {
+        getAll: getRooms,
+        update: null,
+        create: null,
+        delete: deleteRoom,
+        idField: 'roomId',
+        columns: ['roomNumber', 'type', 'price']
+      };
+    case 'Bookings':
+      return {
+        getAll: getAllBookings,
+        update: null,
+        create: null,
+        delete: null, // Not implemented
+        idField: 'bookingId',
+        columns: ['userId', 'roomId', 'date', 'status']
+      };
+    case 'Payments':
+      return {
+        getAll: getAllPayments,
+        update: null,
+        create: null,
+        delete: null, // Not implemented
+        idField: 'paymentId',
+        columns: ['amount', 'method', 'status']
+      };
+    case 'Room Types':
+      return {
+        getAll: getRoomTypes,
+        update: updateRoomType,
+        create: createRoomType,
+        delete: deleteRoomType,
+        idField: 'roomTypeId',
+        columns: ['typeName', 'description', 'price']
+      };
+    default:
+      return {};
+  }
+}
+
+// EntityTable component
 function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading, columns: propColumns, hotelMap, columnLabels }) {
   const [filter, setFilter] = useState('');
   const [filterCol, setFilterCol] = useState('ALL');
@@ -261,14 +326,20 @@ function EntityDialog({ open, columns, entity, onClose, onSave, title, loading, 
         setError('Passwords do not match.');
         return;
       }
+      // Ensure userId is included when editing
+      const userPayload = { ...form };
+      if (entity && entity.userId) {
+        userPayload.userId = entity.userId;
+      }
+      await onSave(isUser ? { ...userPayload, ...(form.password ? {} : { password: undefined }) } : form);
     } else {
       if (columns.some(col => !form[col])) {
         setError('Please fill in all fields.');
         return;
       }
+      await onSave(form);
     }
     setError('');
-    await onSave(isUser ? { ...form, ...(form.password ? {} : { password: undefined }) } : form);
   };
 
   return (
@@ -279,6 +350,7 @@ function EntityDialog({ open, columns, entity, onClose, onSave, title, loading, 
           <Grid container spacing={2} justifyContent="flex-start" alignItems="flex-start">
             {isUser ? (
               <>
+                
                 <Grid item xs={12} sm={6}><TextField size="small" label="First Name" name="firstName" value={form.firstName || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
                 <Grid item xs={12} sm={6}><TextField size="small" label="Last Name" name="lastName" value={form.lastName || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
                 <Grid item xs={12} sm={6}><TextField size="small" label="Email Address" name="email" type="email" value={form.email || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
@@ -295,7 +367,6 @@ function EntityDialog({ open, columns, entity, onClose, onSave, title, loading, 
                   <FormControlLabel
                     control={<Switch checked={form.userType === 'admin'} onChange={handleRoleChange} color="primary" name="userType" />}
                     label="Is Admin?"
-                    sx={{ mt: 1 }}
                   />
                 </Grid>
               </>
@@ -420,7 +491,8 @@ function RoomTypeDialog({ open, roomType, onClose, onSave, loading, hotels, onDe
 }
 
 const AdminDashboard = () => {
-  const [tab, setTab] = useState(0); // 0 = Overview
+  // State declarations
+  const [tab, setTab] = useState(0);
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -445,176 +517,67 @@ const AdminDashboard = () => {
   const [hotels, setHotels] = useState([]);
   const [hotelMap, setHotelMap] = useState({});
 
+  // Fetch overview stats
   useEffect(() => {
-    // Fetch stats for overview
-    const fetchStats = async () => {
+    async function fetchStats() {
       try {
         const [users, hotelsData, rooms, bookings, payments] = await Promise.all([
-          getAllUsers(),
-          getHotels(),
-          getRooms(),
-          getAllBookings(),
-          getAllPayments(),
+          getAllUsers(), getHotels(), getRooms(), getAllBookings(), getAllPayments()
         ]);
         setHotels(hotelsData);
         setHotelMap(hotelsData.reduce((acc, h) => { acc[h.hotelId] = h.name; return acc; }, {}));
-        setStats({
-          users: users.length,
-          hotels: hotelsData.length,
-          rooms: rooms.length,
-          bookings: bookings.length,
-          payments: payments.length,
-        });
-        // Calculate user roles
+        setStats({ users: users.length, hotels: hotelsData.length, rooms: rooms.length, bookings: bookings.length, payments: payments.length });
         let admins = 0, guests = 0;
-        users.forEach(u => {
-          if (u.userType === 'admin') admins++;
-          else guests++;
-        });
+        users.forEach(u => { if (u.userType === 'admin') admins++; else guests++; });
         setUserStats({ total: users.length, admins, guests });
-        // Calculate total payment amount
-        let total = 0;
-        payments.forEach(p => {
-          if (typeof p.amount === 'number') total += p.amount;
-        });
-        setPaymentTotal(total);
-        // Calculate booked and available rooms for chart
+        setPaymentTotal(payments.reduce((sum, p) => sum + (typeof p.amount === 'number' ? p.amount : 0), 0));
         const bookedRoomIds = new Set(bookings.map(b => b.roomId));
-        const booked = bookedRoomIds.size;
-        const available = rooms.length - booked;
         setRoomChartData([
-          { name: 'Booked', value: booked },
-          { name: 'Available', value: available < 0 ? 0 : available },
+          { name: 'Booked', value: bookedRoomIds.size },
+          { name: 'Available', value: Math.max(0, rooms.length - bookedRoomIds.size) },
         ]);
-        // Calculate monthly bookings for current year
+        // Monthly bookings
         const now = new Date();
         const year = now.getFullYear();
-        const months = [
-          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-        ];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const monthlyCounts = Array(12).fill(0);
         bookings.forEach(b => {
           if (b.date) {
             const d = new Date(b.date);
-            if (d.getFullYear() === year) {
-              monthlyCounts[d.getMonth()]++;
-            }
+            if (d.getFullYear() === year) monthlyCounts[d.getMonth()]++;
           }
         });
         setMonthlyBookingsData(months.map((m, i) => ({ month: m, bookings: monthlyCounts[i] })));
-      } catch (e) {
-        // ignore errors for overview
-      }
-    };
+      } catch (e) { /* ignore errors for overview */ }
+    }
     fetchStats();
   }, []);
 
+  // Fetch data for current tab
   useEffect(() => {
-    if (tab === 0) return; // Overview, no table
-    const fetchData = async () => {
-      setLoading(true);
-      setError('');
+    if (tab === 0) return;
+    async function fetchData() {
+      setLoading(true); setError('');
       try {
-        let result;
-        switch (sections[tab].label) {
-          case 'Users':
-            result = await getAllUsers();
-            break;
-          case 'Hotels':
-            result = await getHotels();
+        const service = getEntityService(sections[tab].label);
+        if (service.getAll) {
+          const result = await service.getAll();
+          setData(result);
+          if (sections[tab].label === 'Hotels') {
             setHotels(result);
             setHotelMap(result.reduce((acc, h) => { acc[h.hotelId] = h.name; return acc; }, {}));
-            break;
-          case 'Rooms':
-            result = await getRooms();
-            break;
-          case 'Bookings':
-            result = await getAllBookings();
-            break;
-          case 'Payments':
-            result = await getAllPayments();
-            break;
-          case 'Room Types':
-            result = await getRoomTypes();
-            break;
-          default:
-            result = [];
+          }
         }
-        setData(result);
-      } catch (err) {
+      } catch {
         setError('Failed to fetch data.');
       } finally {
         setLoading(false);
       }
-    };
+    }
     fetchData();
   }, [tab]);
 
   // Generalized handlers for add, edit, save, and delete for all tabs
-  const getEntityService = (section) => {
-    switch (section) {
-      case 'Users':
-        return {
-          getAll: getAllUsers,
-          update: updateUser,
-          create: createUser,
-          delete: deleteUser,
-          idField: 'userId',
-          columns: [
-            'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'address2', 'city', 'state', 'postalCode', 'country', 'userType', 'password'
-          ]
-        };
-      case 'Hotels':
-        return {
-          getAll: getHotels,
-          update: updateHotel,
-          create: createHotel,
-          delete: deleteHotel,
-          idField: 'hotelId',
-          columns: ['name', 'city', 'address']
-        };
-      case 'Rooms':
-        return {
-          getAll: getRooms,
-          update: null, // TODO: implement updateRoom
-          create: null, // TODO: implement createRoom
-          delete: deleteRoom, // <-- enable delete
-          idField: 'roomId',
-          columns: ['roomNumber', 'type', 'price']
-        };
-      case 'Bookings':
-        return {
-          getAll: getAllBookings,
-          update: null, // TODO: implement updateBooking
-          create: null, // TODO: implement createBooking
-          delete: deleteBooking, // <-- enable delete
-          idField: 'bookingId',
-          columns: ['userId', 'roomId', 'date', 'status']
-        };
-      case 'Payments':
-        return {
-          getAll: getAllPayments,
-          update: null, // TODO: implement updatePayment
-          create: null, // TODO: implement createPayment
-          delete: deletePayment, // <-- enable delete
-          idField: 'paymentId',
-          columns: ['amount', 'method', 'status']
-        };
-      case 'Room Types':
-        return {
-          getAll: getRoomTypes,
-          update: updateRoomType,
-          create: createRoomType,
-          delete: deleteRoomType,
-          idField: 'roomTypeId',
-          columns: ['typeName', 'description', 'price']
-        };
-      default:
-        return {};
-    }
-  };
-
   const handleEdit = (row) => {
     const section = sections[tab].label;
     const service = getEntityService(section);
@@ -639,8 +602,17 @@ const AdminDashboard = () => {
     const service = getEntityService(section);
     setEditEntityLoading(true);
     try {
-      if (service.update) {
+      if (service.update && updatedEntity[service.idField]) {
+        // Edit existing entity
         await service.update(updatedEntity[service.idField], updatedEntity);
+      } else if (service.create) {
+        // Add new entity (no id yet)
+        // Remove userId if it's empty or undefined
+        const entityToCreate = { ...updatedEntity };
+        if (service.idField && (!entityToCreate[service.idField] || entityToCreate[service.idField] === '')) {
+          delete entityToCreate[service.idField];
+        }
+        await service.create(entityToCreate);
       }
       setEditEntityOpen(false);
       if (service.getAll) {
@@ -682,6 +654,9 @@ const AdminDashboard = () => {
     const section = sections[tab].label;
     const service = getEntityService(section);
     if (!service.delete) return;
+    // Confirmation dialog
+    const confirmed = window.confirm(`Are you sure you want to delete this ${section.slice(0, -1)}? This action cannot be undone.`);
+    if (!confirmed) return;
     setLoading(true);
     setError('');
     try {
@@ -770,167 +745,7 @@ const AdminDashboard = () => {
     </Box>
   );
 
-  const handleEntityEdit = (row) => {
-    const section = sections[tab].label;
-    const service = getEntityService(section);
-    setEditEntity(row);
-    setEditEntityColumns(service.columns);
-    setEditEntityTitle(`Edit ${section.slice(0, -1)}`); // e.g., Edit Hotel
-    setEditEntityOpen(true);
-  };
-
-  const handleEntitySave = async (updatedEntity) => {
-    setEditEntityLoading(true);
-    try {
-      // Add logic for Hotels (create new hotel)
-      if (sections[tab].label === 'Hotels') {
-        await createHotel(updatedEntity);
-      }
-      setEditEntityOpen(false);
-      setEditEntityLoading(false);
-      // Refresh data
-      setLoading(true);
-      let result;
-      switch (sections[tab].label) {
-        case 'Hotels':
-          result = await getHotels();
-          break;
-        case 'Rooms':
-          result = await getRooms();
-          break;
-        case 'Bookings':
-          result = await getAllBookings();
-          break;
-        case 'Payments':
-          result = await getAllPayments();
-          break;
-        default:
-          result = [];
-      }
-      setData(result);
-    } catch (err) {
-      setError('Failed to add or refresh data.');
-    } finally {
-      setLoading(false);
-      setEditEntityLoading(false);
-    }
-  };
-
-  // Add handler for non-user entities
-  const handleAddEntity = () => {
-    // Determine columns for the current entity type
-    let columns = [];
-    const idFields = ['id', '_id', 'userId', 'hotelId', 'roomId', 'bookingId', 'paymentId'];
-    switch (sections[tab].label) {
-      case 'Hotels':
-        columns = data[0]
-          ? Object.keys(data[0]).filter(col => !['__v', 'createdAt', 'updatedAt', ...idFields].includes(col))
-          : ['name', 'location', 'description'];
-        break;
-      case 'Rooms':
-        columns = data[0]
-          ? Object.keys(data[0]).filter(col => !['__v', 'createdAt', 'updatedAt', ...idFields].includes(col))
-          : ['roomNumber', 'type', 'price']; // removed hotelId from add fields
-        break;
-      case 'Bookings':
-        columns = data[0]
-          ? Object.keys(data[0]).filter(col => !['__v', 'createdAt', 'updatedAt', ...idFields].includes(col))
-          : ['userId', 'roomId', 'date', 'status'];
-        break;
-      case 'Payments':
-        columns = data[0]
-          ? Object.keys(data[0]).filter(col => !['__v', 'createdAt', 'updatedAt', ...idFields].includes(col))
-          : ['amount', 'method', 'status']; // removed bookingId from add fields
-        break;
-      case 'Room Types':
-        columns = data[0]
-          ? Object.keys(data[0]).filter(col => !['__v', 'createdAt', 'updatedAt', ...idFields].includes(col))
-          : ['typeName', 'description', 'price'];
-        break;
-      default:
-        columns = [];
-    }
-    // Remove any id fields from columns (in case they are present)
-    columns = columns.filter(col => !idFields.includes(col));
-    const emptyEntity = columns.reduce((acc, col) => { acc[col] = ''; return acc; }, {});
-    setEditEntity(emptyEntity);
-    setEditEntityColumns(columns);
-    setEditEntityTitle(`Add ${sections[tab].label.slice(0, -1)}`); // e.g., Add Hotel
-    setEditEntityOpen(true);
-  };
-
-  useEffect(() => {
-    if (sections[tab].label === 'Room Types') {
-      setRoomTypeLoading(true);
-      getRoomTypes()
-        .then(setRoomTypes)
-        .catch(() => setRoomTypes([]))
-        .finally(() => setRoomTypeLoading(false));
-    }
-  }, [tab]);
-
-  // RoomType CRUD handlers
-  const handleAddRoomType = () => {
-    // Set all fields to default values for add
-    setEditRoomType(roomTypeFields.reduce((acc, field) => {
-      if (field.startsWith('has')) acc[field] = false;
-      else acc[field] = '';
-      return acc;
-    }, {}));
-    setRoomTypeDialogOpen(true);
-  };
-  const handleEditRoomType = (row) => {
-    setEditRoomType(row);
-    setRoomTypeDialogOpen(true);
-  };
-  const handleDeleteRoomType = async (id) => {
-    setRoomTypeLoading(true);
-    await deleteRoomType(id);
-    setRoomTypes(await getRoomTypes());
-    setRoomTypeLoading(false);
-  };
-  const handleSaveRoomType = async (form) => {
-    setRoomTypeLoading(true);
-    if (form.roomTypeId) {
-      await updateRoomType(form.roomTypeId, form);
-    } else {
-      await createRoomType(form);
-    }
-    setRoomTypes(await getRoomTypes());
-    setRoomTypeDialogOpen(false);
-    setRoomTypeLoading(false);
-  };
-
-  const roomTypeColumnLabels = {
-    roomTypeId: 'Room Type ID',
-    hotelId: 'Hotel Name',
-    type: 'Type',
-    capacity: 'Capacity',
-    totalRooms: 'Total Rooms',
-    price: 'Price (USD)',
-  };
-
-  const roomTypeFields = [
-    'hotelId',
-    'type',
-    'capacity',
-    'price',
-    'totalRooms',
-    'description',
-    'bedType',
-    'roomSizeSqft',
-    'hasAc',
-    'hasWifi',
-    'hasTv',
-    'hasMinibar',
-    'hasBalcony',
-    'hasKitchenette',
-    'hasJacuzzi',
-    'hasSafe',
-    'viewType',
-    'imageUrl',
-  ];
-
+  // Render
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'primary.light', display: 'flex' }}>
       <CssBaseline />
