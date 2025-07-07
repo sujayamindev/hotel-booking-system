@@ -263,7 +263,7 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
                 <TableRow key={rowKey}>
                   {columns.map((col) => (
                     <TableCell key={`${rowKey}-${col}`}>
-                      {col === 'hotelId' && hotelMap && hotelMap[row[col]]
+                      {col === 'hotelId' && hotelMap && hotelMap[row[col]] && section !== 'Hotels'
                         ? hotelMap[row[col]]
                         : row[col]}
                     </TableCell>
@@ -917,12 +917,12 @@ const AdminDashboard = () => {
                 <EntityTable
                   section={sections[tab].label}
                   data={data}
-                  onEdit={sections[tab].label === 'Users' ? handleEdit : handleEntityEdit}
+                  onEdit={sections[tab].label === 'Users' ? handleEdit : handleEdit}
                   onDelete={handleDelete}
                   onAdd={
                     sections[tab].label === 'Users'
                       ? handleAdd
-                      : handleAddEntity
+                      : handleAdd
                   }
                   showAdd={tab > 0 && tab <= 5}
                   loading={loading}
@@ -938,7 +938,7 @@ const AdminDashboard = () => {
             columns={editEntityColumns}
             entity={editEntity}
             onClose={() => setEditEntityOpen(false)}
-            onSave={sections[tab].label === 'Users' ? handleEditSave : handleEntitySave}
+            onSave={sections[tab].label === 'Users' ? handleEditSave : handleEditSave}
             title={editEntityTitle}
             loading={editEntityLoading}
             isUser={sections[tab].label === 'Users'}
