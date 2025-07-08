@@ -507,6 +507,17 @@ function RoomTypeDialog({ open, roomType, onClose, onSave, loading, hotels, onDe
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
+
+  const handleLogout = () => {
+    const cookies = document.cookie.split(';').map(c => c.trim());
+    let userCookie = cookies.find(c => c.includes('@'));
+    if (userCookie) {
+        const cookieName = userCookie.split('=')[0];
+        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+    }
+    navigate('/login', { replace: true });
+  };
+
   // Admin access check
   useEffect(() => {
     // Get cookie string
@@ -838,6 +849,14 @@ const AdminDashboard = () => {
         ))}
       </List>
       <Box sx={{ flexGrow: 1 }} />
+      <Box sx={{ p: 2, display: 'flex', gap: 1 }}>
+        <Button variant="outlined" onClick={() => navigate(-1)} fullWidth>
+          Go Back
+        </Button>
+        <Button variant="contained" onClick={handleLogout} fullWidth sx={{background: 'primary.main'}}>
+          Logout
+        </Button>
+      </Box>
       <Box sx={{ p: 2, textAlign: 'center', fontSize: 13, color: 'text.secondary' }}>
         © {new Date().getFullYear()} Hotel Booking System
       </Box>
@@ -882,8 +901,8 @@ const AdminDashboard = () => {
               <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 2 }}>
                 Here is a quick overview of your hotel booking system's key metrics.
               </Typography>
-              <Divider sx={{ mb: 3 }} />
             </Box>
+            <Divider sx={{ mb: 3 }} />
             <Grid container spacing={3} justifyContent="flex-start" alignItems="stretch">
               {overviewCards.map((card, idx) => (
                 <Grid item xs={12} sm={6} md={4} lg={2.4} key={card.label}>
