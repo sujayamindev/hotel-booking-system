@@ -109,7 +109,7 @@ const roomTypeColumnLabels = {
 };
 
 // EntityTable component
-function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading, columns: propColumns, hotelMap, columnLabels }) {
+function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading, columns: propColumns, hotelMap, columnLabels, roomTypeMap }) {
   const [filter, setFilter] = useState('');
   const [filterCol, setFilterCol] = useState('ALL');
   const [sortCol, setSortCol] = useState('');
@@ -277,13 +277,19 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
                 <TableRow key={rowKey}>
                   {columns.map((col) => (
                     <TableCell key={`${rowKey}-${col}`}>
-                      {col === 'hotelId' && hotelMap && hotelMap[row[col]] && section !== 'Hotels'
+                      {/* Map roomTypeId to room type name in Rooms tab */}
+                      {section === 'Rooms' && col === 'roomTypeId' && roomTypeMap && row[col]
+                        ? roomTypeMap[row[col]]
+                        : col === 'hotelId' && hotelMap && hotelMap[row[col]] && section !== 'Hotels'
                         ? hotelMap[row[col]]
                         : row[col]}
                     </TableCell>
                   ))}
                   <TableCell>
-                    <Button size="small" color="primary" onClick={() => handleEditClick(row)}>Edit</Button>
+                    {/* Hide Edit button for Rooms tab */}
+                    {section !== 'Rooms' && (
+                      <Button size="small" color="primary" onClick={() => handleEditClick(row)}>Edit</Button>
+                    )}
                     <Button
                       size="small"
                       color="error"
@@ -545,6 +551,9 @@ const AdminDashboard = () => {
   const [editRoomType, setEditRoomType] = useState(null);
   const [hotels, setHotels] = useState([]);
   const [hotelMap, setHotelMap] = useState({});
+  const [roomTypeMap, setRoomTypeMap] = useState({});
+  const [roomDialogOpen, setRoomDialogOpen] = useState(false);
+  const [editRoom, setEditRoom] = useState(null);
 
   // Fetch overview stats
   useEffect(() => {
@@ -599,6 +608,11 @@ const AdminDashboard = () => {
           // Fix: set roomTypes when Room Types tab is selected
           if (sections[tab].label === 'Room Types') {
             setRoomTypes(result);
+          }
+          // Fetch room types and build map for Rooms tab
+          if (sections[tab].label === 'Rooms') {
+            const roomTypesList = await getRoomTypes();
+            setRoomTypeMap(roomTypesList.reduce((acc, rt) => { acc[rt.roomTypeId] = rt.type; return acc; }, {}));
           }
         }
       } catch {
@@ -998,6 +1012,18 @@ const AdminDashboard = () => {
                   hotelMap={hotelMap}
                   columnLabels={roomTypeColumnLabels}
                 />
+              ) : sections[tab].label === 'Rooms' ? (
+                <EntityTable
+                  section="Rooms"
+                  data={data}
+                  //onEdit={handleEditRoom}
+                  onDelete={handleDelete}
+                  //onAdd={handleAddRoom}
+                  showAdd={false}
+                  loading={loading}
+                  hotelMap={hotelMap}
+                  roomTypeMap={roomTypeMap}
+                />
               ) : (
                 <EntityTable
                   section={sections[tab].label}
@@ -1012,6 +1038,7 @@ const AdminDashboard = () => {
                   showAdd={tab > 0 && tab <= 5}
                   loading={loading}
                   hotelMap={hotelMap}
+                  roomTypeMap={sections[tab].label === 'Rooms' ? roomTypeMap : undefined}
                 />
               )
             )}
