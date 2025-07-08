@@ -36,4 +36,23 @@ public class RoomController {
     public Room updateRoomStatus(int roomId, String status) {
         return roomService.updateRoomStatus(roomId, status);
     }
+
+
+    // Add a new room
+    @PostMapping(path = "/rooms")
+    public Room addRoom(Room room) {
+        return roomService.addRoom(room);
+    }
+
+    // Update an existing room
+    @PutMapping(path = "/rooms/{id}")
+    public Room updateRoom(int id, Room room) {
+        return roomService.updateRoom(id, room);
+    }
+
+    // Delete a room by ID
+    @DeleteMapping(path = "/rooms/{id}")
+    public void deleteRoom(@PathVariable int id) {
+        roomService.deleteRoom(id);
+    }
 }

@@ -34,4 +34,27 @@ public class RoomService {
         room.setStatus(status);
         return roomRepository.save(room);
     }
+
+    // Add a new room
+    public Room addRoom(Room room) {
+        return roomRepository.save(room);
+    }
+
+    // Update an existing room
+    public Room updateRoom(int id, Room room) {
+        if (roomRepository.existsById(id)) {
+            return roomRepository.save(room);
+        } else {
+            throw new RuntimeException("Room not found with ID: " + id);
+        }
+    }
+
+    // Delete a room by ID
+    public void deleteRoom(int id) {
+        if (roomRepository.existsById(id)) {
+            roomRepository.deleteById(id);
+        } else {
+            throw new RuntimeException("Room not found with ID: " + id);
+        }
+    }
 }
