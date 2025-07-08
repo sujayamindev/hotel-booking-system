@@ -22,4 +22,22 @@ public class PaymentService {
     public Payment savePayment(Payment payment) {
         return paymentRepository.save(payment);
     }
+
+    // Update an existing payment
+    public Payment updatePayment(int id, Payment payment) {
+        if (paymentRepository.existsById(id)) {
+            return paymentRepository.save(payment);
+        } else {
+            throw new RuntimeException("Payment not found with ID: " + id);
+        }
+    }
+
+    // Delete a payment by ID
+    public void deletePayment(int id) {
+        if (paymentRepository.existsById(id)) {
+            paymentRepository.deleteById(id);
+        } else {
+            throw new RuntimeException("Payment not found with ID: " + id);
+        }
+    }
 }
