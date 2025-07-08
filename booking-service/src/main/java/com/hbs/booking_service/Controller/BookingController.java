@@ -3,11 +3,8 @@ package com.hbs.booking_service.Controller;
 import com.hbs.booking_service.Data.Booking;
 import com.hbs.booking_service.Service.BookingService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -34,5 +31,19 @@ public class BookingController {
     public ResponseEntity<Booking> createBooking(@RequestBody Booking booking) {
         Booking savedBooking = bookingService.saveBooking(booking);
         return ResponseEntity.ok(savedBooking);
+    }
+
+    // Edit an existing booking
+    @PutMapping(path = "/bookings/{id}")
+    public ResponseEntity<Booking> updateBooking(@PathVariable int id, @RequestBody Booking booking) {
+        Booking updatedBooking = bookingService.updateBooking(id, booking);
+        return ResponseEntity.ok(updatedBooking);
+    }
+
+    // Delete a booking by ID
+    @DeleteMapping(path = "/bookings/{id}")
+    public ResponseEntity<Void> deleteBooking(@PathVariable int id) {
+        bookingService.deleteBooking(id);
+        return ResponseEntity.noContent().build();
     }
 }
