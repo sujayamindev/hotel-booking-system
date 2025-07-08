@@ -36,17 +36,19 @@ public class UserController {
             Object userObj = loginResponse.getBody();
             String userId = null;
             String userEmail = null;
+            String userType = null;
             if (userObj instanceof Map) {
                 Map<?,?> userData = (Map<?,?>) userObj;
                 userId = String.valueOf(userData.get("userId"));
                 userEmail = String.valueOf(userData.get("email"));
+                userType = String.valueOf(userData.get("userType"));
             } else if (userObj instanceof User) {
                 User user = (User) userObj;
                 userId = String.valueOf(user.getUserId());
                 userEmail = user.getEmail();
             }
-            if (userId != null && userEmail != null) {
-                Cookie cookie = new Cookie("userData", userId + ":" + userEmail);
+            if (userId != null && userEmail != null && userType != null) {
+                Cookie cookie = new Cookie("userData", userId + ":" + userEmail + ":" + userType);
                 cookie.setPath("/");
                 cookie.setHttpOnly(false); // Set to true if you don't want JS to access
                 cookie.setMaxAge(60 * 60 * 24); // 1 day
