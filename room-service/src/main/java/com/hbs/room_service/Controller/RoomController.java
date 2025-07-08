@@ -3,9 +3,7 @@ package com.hbs.room_service.Controller;
 import com.hbs.room_service.Data.Room;
 import com.hbs.room_service.Service.RoomService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -34,7 +32,7 @@ public class RoomController {
     }
 
     // Update room status
-    @PostMapping(path = "/rooms/updateStatus", params = {"roomId", "status"})
+    @PutMapping(path = "/rooms/updateStatus", params = {"roomId", "status"})
     public Room updateRoomStatus(int roomId, String status) {
         return roomService.updateRoomStatus(roomId, status);
     }

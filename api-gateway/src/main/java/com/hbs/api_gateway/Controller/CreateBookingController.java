@@ -165,7 +165,7 @@ public class CreateBookingController {
 
         // --- Update room availability ---
         String updateRoomUrl = "http://localhost:8082/rooms/updateStatus?roomId=" + roomId + "&status=booked";
-        ResponseEntity<Map> updateRoomResponse = restTemplate.postForEntity(updateRoomUrl, null, Map.class);
+        ResponseEntity<Map> updateRoomResponse = restTemplate.exchange(updateRoomUrl, org.springframework.http.HttpMethod.PUT, null, Map.class);
         if (!updateRoomResponse.getStatusCode().is2xxSuccessful()) {
             return ResponseEntity.status(500).body("Failed to update room status");
         }
