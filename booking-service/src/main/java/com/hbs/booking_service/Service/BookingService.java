@@ -27,4 +27,22 @@ public class BookingService {
     public Booking saveBooking(Booking booking) {
         return bookingRepository.save(booking);
     }
+
+    // Update an existing booking
+    public Booking updateBooking(int id, Booking booking) {
+        if (bookingRepository.existsById(id)) {
+            return bookingRepository.save(booking);
+        } else {
+            throw new RuntimeException("Booking not found with ID: " + id);
+        }
+    }
+
+    // Delete a booking by ID
+    public void deleteBooking(int id) {
+        if (bookingRepository.existsById(id)) {
+            bookingRepository.deleteById(id);
+        } else {
+            throw new RuntimeException("Booking not found with ID: " + id);
+        }
+    }
 }
