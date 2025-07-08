@@ -36,7 +36,7 @@ export const logout = async () => {
 export const getCurrentUser = async () => {
   // Fetch user info from the backend using the httpOnly cookie
   try {
-    const response = await api.get('/me'); // or '/profile' depending on your backend
+    const response = await api.get('/me');
     return response.data;
   } catch (error) {
     return null;

@@ -18,6 +18,7 @@ import { getAllUsers, updateUser, deleteUser, createUser } from '../services/use
 import { getHotels, getRooms, createHotel, updateHotel, deleteHotel, getRoomTypes, createRoomType, updateRoomType, deleteRoomType, createRoom, updateRoom, deleteRoom } from '../services/roomService';
 import { getAllBookings } from '../services/bookingService';
 import { getAllPayments } from '../services/paymentService';
+import { useNavigate } from 'react-router-dom';
 
 // Constants
 const drawerWidth = 240;
@@ -499,6 +500,26 @@ function RoomTypeDialog({ open, roomType, onClose, onSave, loading, hotels, onDe
 }
 
 const AdminDashboard = () => {
+  const navigate = useNavigate();
+  // Admin access check
+  useEffect(() => {
+    // Get cookie string
+    const cookies = document.cookie.split(';').map(c => c.trim());
+    // Find the user cookie (assuming only one relevant cookie, or use a specific name if set)
+    let userCookie = cookies.find(c => c.includes('@'));
+    if (!userCookie) {
+      navigate('/login', { replace: true });
+      return;
+    }
+    // Parse cookie value (format: 1:admin@sapphirehotels.com:admin)
+    let value = userCookie.split('=')[1] || userCookie;
+    let parts = value.split(':');
+    // Check if userType is 'admin'
+    if (parts[2] !== 'admin') {
+      navigate('/login', { replace: true });
+    }
+  }, [navigate]);
+
   // State declarations
   const [tab, setTab] = useState(0);
   const [data, setData] = useState([]);
