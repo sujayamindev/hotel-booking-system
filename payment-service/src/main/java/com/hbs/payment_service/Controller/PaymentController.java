@@ -24,8 +24,6 @@ public class PaymentController {
     // Save a new payment
     @PostMapping(path = "/payments")
     public ResponseEntity<?> processPayment(@RequestBody Payment payment) {
-        // Mock validation delay
-        try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
 
         Payment newPayment = new Payment();
         newPayment.setBookingId(payment.getBookingId());
