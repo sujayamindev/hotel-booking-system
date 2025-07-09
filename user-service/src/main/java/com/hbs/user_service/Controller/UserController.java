@@ -118,4 +118,15 @@ public class UserController {
     public ResponseEntity<?> deleteUser(@PathVariable int userId) {
         return userService.deleteUser(userId);
     }
+
+    // Get user based on userID
+    @GetMapping("/users/{userId}")
+    public ResponseEntity<?> getUserById(@PathVariable int userId) {
+        User user = userService.getUserById(userId);
+        if (user != null) {
+            return ResponseEntity.ok(user);
+        } else {
+            return ResponseEntity.status(404).body("User not found");
+        }
+    }
 }
