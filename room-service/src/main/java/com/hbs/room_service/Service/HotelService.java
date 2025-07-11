@@ -45,4 +45,9 @@ public class HotelService {
             throw new RuntimeException("Hotel not found with ID: " + id);
         }
     }
+
+    // Check if a hotel name exists
+    public boolean hotelNameExists(String name) {
+        return hotelRepository.existsByName(name);
+    }
 }

@@ -20,4 +20,7 @@ public interface RoomTypeRepository extends JpaRepository<RoomType, Integer> {
     // Get total number of rooms for a specific room type
     @Query("SELECT r.totalRooms FROM RoomType r WHERE r.roomTypeId = ?1")
     int getTotalRooms(int roomTypeId);
+
+    // Check if a room type with the given name exists for the specified hotel
+    boolean existsByHotelIdAndType(int hotelId, String type);
 }

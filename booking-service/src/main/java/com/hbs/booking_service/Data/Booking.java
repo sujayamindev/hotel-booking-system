@@ -29,13 +29,10 @@ public class Booking {
     @Column(name = "guests")
     private int guests;
 
-    @Column(name = "created_at")
-    private String createdAt;
-
     public Booking() {
     }
 
-    public Booking(int bookingId, int userId, int hotelId, int roomTypeId, String checkIn, String checkOut, int guests, String createdAt) {
+    public Booking(int bookingId, int userId, int hotelId, int roomTypeId, String checkIn, String checkOut, int guests) {
         this.bookingId = bookingId;
         this.userId = userId;
         this.hotelId = hotelId;
@@ -43,7 +40,6 @@ public class Booking {
         this.checkIn = checkIn;
         this.checkOut = checkOut;
         this.guests = guests;
-        this.createdAt = createdAt;
     }
 
     public int getBookingId() {
@@ -74,10 +70,6 @@ public class Booking {
         return guests;
     }
 
-    public String getCreatedAt() {
-        return createdAt;
-    }
-
     public void setBookingId(int bookingId) {
         this.bookingId = bookingId;
     }
@@ -106,7 +98,4 @@ public class Booking {
         this.guests = guests;
     }
 
-    public void setCreatedAt(String createdAt) {
-        this.createdAt = createdAt;
-    }
 }

@@ -28,21 +28,17 @@ public class Payment {
     @Column(name = "amount")
     private double amount;
 
-    @Column(name = "payment_date")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date paymentDate;
 
     public Payment() {
     }
 
-    public Payment(int paymentId, int bookingId, int userId, String cardHolderName, String paymentStatus, double amount, Date paymentDate) {
+    public Payment(int paymentId, int bookingId, int userId, String cardHolderName, String paymentStatus, double amount) {
         this.paymentId = paymentId;
         this.bookingId = bookingId;
         this.userId = userId;
         this.cardHolderName = cardHolderName;
         this.paymentStatus = paymentStatus;
         this.amount = amount;
-        this.paymentDate = paymentDate;
     }
 
     public int getPaymentId() {
@@ -69,10 +65,6 @@ public class Payment {
         return amount;
     }
 
-    public Date getPaymentDate() {
-        return paymentDate;
-    }
-
     public void setPaymentId(int paymentId) {
         this.paymentId = paymentId;
     }
@@ -97,7 +89,4 @@ public class Payment {
         this.amount = amount;
     }
 
-    public void setPaymentDate(Date paymentDate) {
-        this.paymentDate = paymentDate;
-    }
 }
