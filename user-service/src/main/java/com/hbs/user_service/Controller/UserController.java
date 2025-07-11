@@ -14,6 +14,8 @@ import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 
 @RestController
 public class UserController {
@@ -24,11 +26,13 @@ public class UserController {
     @Autowired
     private UserRepository userRepository;
 
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
             "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private static final Pattern PASSWORD_PATTERN = Pattern.compile(
-            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+\\-=])[A-Za-z\\d!@#$%^&*()_+\\-=]{8,}$"); // min 8 chars, 1 lower, 1 upper, 1 digit, 1 special
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+\\-=.])[A-Za-z\\d!@#$%^&*()_+\\-=.]{8,}$"); // min 8 chars, 1 lower, 1 upper, 1 digit, 1 special
 
     // Get all users
     @GetMapping("/users")
@@ -117,22 +121,53 @@ public class UserController {
 
     // Signup endpoint
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(@RequestBody User user) {
-        String validationError = validateUserFields(user, false);
-        if (validationError != null) {
-            return ResponseEntity.badRequest().body(validationError);
+    public ResponseEntity<?> signup(@RequestBody String userJson) {
+        try {
+            JsonNode node = objectMapper.readTree(userJson);
+            String[] requiredFields = {"firstName", "lastName", "email", "password", "phoneNumber", "address1", "city", "state", "postalCode", "country"};
+            for (String field : requiredFields) {
+                if (!node.has(field)) {
+                    return ResponseEntity.badRequest().body(field + " is required");
+                }
+            }
+            User user = objectMapper.treeToValue(node, User.class);
+            String validationError = validateUserFields(user, false);
+            if (validationError != null) {
+                return ResponseEntity.badRequest().body(validationError);
+            }
+            return userService.signup(user);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Invalid request body: " + e.getMessage());
         }
-        return userService.signup(user);
     }
 
     // Update user info
     @PutMapping("/users/{userId}")
-    public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody User user) {
-        String validationError = validateUserFields(user, true);
-        if (validationError != null) {
-            return ResponseEntity.badRequest().body(validationError);
+    public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody String userJson) {
+        try {
+            JsonNode node = objectMapper.readTree(userJson);
+            String[] requiredFields = {"firstName", "lastName", "email", "phoneNumber", "address1", "city", "state", "postalCode", "country", "userType"};
+            for (String field : requiredFields) {
+                if (!node.has(field)) {
+                    return ResponseEntity.badRequest().body(field + " is required");
+                }
+            }
+            User user = objectMapper.treeToValue(node, User.class);
+            String validationError = validateUserFields(user, true);
+            if (validationError != null) {
+                return ResponseEntity.badRequest().body(validationError);
+            }
+            // Check for duplicate email if changed
+            User existingUser = userService.getUserById(userId);
+            if (existingUser != null && user.getEmail() != null && !user.getEmail().equals(existingUser.getEmail())) {
+                if (userRepository.existsByEmail(user.getEmail())) {
+                    return ResponseEntity.badRequest().body("Email already exists");
+                }
+            }
+            return userService.updateUser(userId, user);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Invalid request body: " + e.getMessage());
         }
-        return userService.updateUser(userId, user);
     }
 
     // Delete user
@@ -167,6 +202,7 @@ public class UserController {
         if (!isUpdate && (user.getState() == null || user.getState().trim().isEmpty())) return "State is required";
         if (!isUpdate && (user.getPostalCode() == null || user.getPostalCode().trim().isEmpty())) return "Postal code is required";
         if (!isUpdate && (user.getCountry() == null || user.getCountry().trim().isEmpty())) return "Country is required";
+        if (isUpdate && (user.getUserType() == null || user.getUserType().trim().isEmpty())) return "User type is required for update";
         return null;
     }
 }
