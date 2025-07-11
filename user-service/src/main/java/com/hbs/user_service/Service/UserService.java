@@ -19,17 +19,17 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
-    // Get all users
+    // Get all users from the database
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
-    // Get user by ID
+    // Get a user by their ID
     public User getUserById(int userId) {
         return userRepository.findById(userId).orElse(null);
     }
 
-    // Hash password using SHA-256
+    // Hash a password using SHA-256
     private String hashPassword(String password) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -46,7 +46,7 @@ public class UserService {
         }
     }
 
-    // Login user
+    // Authenticate user by email and password
     public ResponseEntity<?> login(String email, String password) {
         User user = userRepository.findByEmail(email);
         String errorMsg = "Invalid email or password";
@@ -67,7 +67,7 @@ public class UserService {
         return ResponseEntity.ok(response);
     }
 
-    // Signup user
+    // Register a new user
     public ResponseEntity<?> signup(User user) {
         if (userRepository.existsByEmail(user.getEmail())) {
             return ResponseEntity.badRequest().body("Email already exists");
@@ -92,7 +92,7 @@ public class UserService {
         return ResponseEntity.ok(response);
     }
 
-    // Update user
+    // Update an existing user's information
     public ResponseEntity<?> updateUser(int userId, User updatedUser) {
         User existingUser = userRepository.findById(userId).orElse(null);
         if (existingUser == null) {
@@ -121,7 +121,7 @@ public class UserService {
         return ResponseEntity.ok(response);
     }
 
-    // Delete user
+    // Delete a user by their ID
     public ResponseEntity<?> deleteUser(int userId) {
         User existingUser = userRepository.findById(userId).orElse(null);
         if (existingUser == null) {

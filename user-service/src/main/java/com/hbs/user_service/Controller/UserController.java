@@ -40,7 +40,7 @@ public class UserController {
         return userService.getAllUsers();
     }
 
-    // Login endpoint
+    // Login endpoint: Authenticates user and sets a cookie if successful
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> credentials, HttpServletResponse response) {
         String email = credentials.get("email");
@@ -78,7 +78,7 @@ public class UserController {
         return loginResponse;
     }
 
-    // Get current user info from cookie
+    // Get current user info from cookie (for session management)
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
@@ -105,7 +105,7 @@ public class UserController {
         return ResponseEntity.status(401).body("Not authenticated");
     }
 
-    // Logout endpoint
+    // Logout endpoint: Removes user session cookie
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
         // Remove userData cookie
@@ -176,7 +176,7 @@ public class UserController {
         return userService.deleteUser(userId);
     }
 
-    // Get user based on userID
+    // Get user by userId
     @GetMapping("/users/{userId}")
     public ResponseEntity<?> getUserById(@PathVariable int userId) {
         User user = userService.getUserById(userId);
@@ -187,7 +187,7 @@ public class UserController {
         }
     }
 
-    // Utility method to validate user fields
+    // Utility method to validate user fields for signup and update
     private String validateUserFields(User user, boolean isUpdate) {
         if (!isUpdate && (user.getFirstName() == null || user.getFirstName().trim().isEmpty())) return "First name is required";
         if (!isUpdate && (user.getLastName() == null || user.getLastName().trim().isEmpty())) return "Last name is required";
