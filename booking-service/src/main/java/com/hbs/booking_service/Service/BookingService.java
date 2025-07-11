@@ -18,6 +18,21 @@ public class BookingService {
         return bookingRepository.findAll();
     }
 
+    // Get bookings by booking ID
+    public List<Booking> getBookingsById(int id) {
+        return bookingRepository.findByBookingId(id);
+    }
+
+    // Get bookings by user ID
+    public List<Booking> getBookingsByUserId(int userId) {
+        return bookingRepository.findByUserId(userId);
+    }
+
+    // Get bookings by hotel ID
+    public List<Booking> getBookingsByHotelId(int hotelId) {
+        return bookingRepository.findByHotelId(hotelId);
+    }
+
     // Get no of bookings for a specific room type within a date range
     public int getBookingsForRoomTypeInDateRange(int roomTypeId, String checkIn, String checkOut) {
         return bookingRepository.countByRoomTypeIdAndCheckInLessThanEqualAndCheckOutGreaterThanEqual(roomTypeId, checkOut, checkIn);

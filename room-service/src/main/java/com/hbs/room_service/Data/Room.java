@@ -18,7 +18,7 @@ public class Room {
     private int roomTypeId;
 
     @Column(name = "room_number")
-    private String roomNumber;
+    private int roomNumber;
 
     @Column(name = "status")
     private String status;
@@ -26,7 +26,7 @@ public class Room {
     public Room() {
     }
 
-    public Room(int roomId, int hotel_id, int roomTypeId, String roomNumber, String status) {
+    public Room(int roomId, int hotel_id, int roomTypeId, int roomNumber, String status) {
         this.roomId = roomId;
         this.hotelId = hotel_id;
         this.roomTypeId = roomTypeId;
@@ -46,7 +46,7 @@ public class Room {
         return roomTypeId;
     }
 
-    public String getRoomNumber() {
+    public int getRoomNumber() {
         return roomNumber;
     }
 
@@ -66,7 +66,7 @@ public class Room {
         this.roomTypeId = roomTypeId;
     }
 
-    public void setRoomNumber(String roomNumber) {
+    public void setRoomNumber(int roomNumber) {
         this.roomNumber = roomNumber;
     }
 

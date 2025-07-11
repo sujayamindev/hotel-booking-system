@@ -18,6 +18,21 @@ public class RoomService {
         return roomRepository.findAll();
     }
 
+    // Get room by ID
+    public Room getRoomById(int id) {
+        return roomRepository.findById(id).orElse(null);
+    }
+
+    // Get room ids based on hotel id
+    public List<Room> getRoomsByHotelId(int hotelId) {
+        return roomRepository.findByHotelId(hotelId);
+    }
+
+    // Get room ids based on room type id
+    public List<Room> getRoomsByRoomTypeId(int roomTypeId) {
+        return roomRepository.findByRoomTypeId(roomTypeId);
+    }
+
     // Get room ids based on status
     public List<Room> getRoomIdsByStatus(String status) {
         return roomRepository.findByStatus(status);

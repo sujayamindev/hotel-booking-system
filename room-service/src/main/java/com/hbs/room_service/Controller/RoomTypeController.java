@@ -45,13 +45,30 @@ public class RoomTypeController {
 
     // Add a new room type
     @PostMapping(path = "/room-types")
-    public RoomType addRoomType(@RequestBody RoomType roomType) {
+    public Object addRoomType(@RequestBody RoomType roomType) {
+        String validationError = validateRoomTypeFields(roomType, false);
+        if (validationError != null) {
+            return org.springframework.http.ResponseEntity.badRequest().body(validationError);
+        }
+        if (roomTypeService.roomTypeNameExists(roomType.getHotelId(), roomType.getType())) {
+            return org.springframework.http.ResponseEntity.badRequest().body("Room type name already exists for this hotel");
+        }
         return roomTypeService.addRoomType(roomType);
     }
 
     // Update an existing room type
     @PutMapping(path = "/room-types/{id}")
-    public RoomType updateRoomType(@PathVariable int id, @RequestBody RoomType roomType) {
+    public Object updateRoomType(@PathVariable int id, @RequestBody RoomType roomType) {
+        String validationError = validateRoomTypeFields(roomType, true);
+        if (validationError != null) {
+            return org.springframework.http.ResponseEntity.badRequest().body(validationError);
+        }
+        RoomType existingRoomType = roomTypeService.getRoomTypeById(id);
+        if (existingRoomType != null && roomType.getType() != null && !roomType.getType().equals(existingRoomType.getType())) {
+            if (roomTypeService.roomTypeNameExists(roomType.getHotelId(), roomType.getType())) {
+                return org.springframework.http.ResponseEntity.badRequest().body("Room type name already exists for this hotel");
+            }
+        }
         return roomTypeService.updateRoomType(id, roomType);
     }
 
@@ -59,5 +76,15 @@ public class RoomTypeController {
     @DeleteMapping(path = "/room-types/{id}")
     public void deleteRoomType(@PathVariable int id) {
         roomTypeService.deleteRoomType(id);
+    }
+
+    // Utility method to validate room type fields for add and update
+    private String validateRoomTypeFields(RoomType roomType, boolean isUpdate) {
+        if (roomType.getHotelId() <= 0) return "Hotel ID is required and must be positive";
+        if (roomType.getType() == null || roomType.getType().trim().isEmpty()) return "Room type is required";
+        if (roomType.getCapacity() <= 0) return "Capacity must be positive";
+        if (roomType.getPrice() < 0) return "Price must be non-negative";
+        if (roomType.getTotalRooms() < 0) return "Total rooms must be non-negative";
+        return null;
     }
 }

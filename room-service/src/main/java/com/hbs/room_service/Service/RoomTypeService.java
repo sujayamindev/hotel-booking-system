@@ -61,4 +61,8 @@ public class RoomTypeService {
         }
     }   
 
+    // Check if a room type name exists within a hotel
+    public boolean roomTypeNameExists(int hotelId, String type) {
+        return roomTypeRepository.existsByHotelIdAndType(hotelId, type);
+    }
 }
