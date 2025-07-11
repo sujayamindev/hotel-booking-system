@@ -1,6 +1,7 @@
 package com.hbs.user_service.Controller;
 
 import com.hbs.user_service.Data.User;
+import com.hbs.user_service.Data.UserRepository;
 import com.hbs.user_service.Service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -12,12 +13,22 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @RestController
 public class UserController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+            "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
+    private static final Pattern PASSWORD_PATTERN = Pattern.compile(
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+\\-=])[A-Za-z\\d!@#$%^&*()_+\\-=]{8,}$"); // min 8 chars, 1 lower, 1 upper, 1 digit, 1 special
 
     // Get all users
     @GetMapping("/users")
@@ -30,6 +41,9 @@ public class UserController {
     public ResponseEntity<?> login(@RequestBody Map<String, String> credentials, HttpServletResponse response) {
         String email = credentials.get("email");
         String password = credentials.get("password");
+        if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Email and password are required and cannot be empty");
+        }
         ResponseEntity<?> loginResponse = userService.login(email, password);
         if (loginResponse.getStatusCode().is2xxSuccessful()) {
             // Assuming loginResponse.getBody() returns a Map or User object
@@ -104,12 +118,20 @@ public class UserController {
     // Signup endpoint
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@RequestBody User user) {
+        String validationError = validateUserFields(user, false);
+        if (validationError != null) {
+            return ResponseEntity.badRequest().body(validationError);
+        }
         return userService.signup(user);
     }
 
     // Update user info
     @PutMapping("/users/{userId}")
     public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody User user) {
+        String validationError = validateUserFields(user, true);
+        if (validationError != null) {
+            return ResponseEntity.badRequest().body(validationError);
+        }
         return userService.updateUser(userId, user);
     }
 
@@ -128,5 +150,23 @@ public class UserController {
         } else {
             return ResponseEntity.status(404).body("User not found");
         }
+    }
+
+    // Utility method to validate user fields
+    private String validateUserFields(User user, boolean isUpdate) {
+        if (!isUpdate && (user.getFirstName() == null || user.getFirstName().trim().isEmpty())) return "First name is required";
+        if (!isUpdate && (user.getLastName() == null || user.getLastName().trim().isEmpty())) return "Last name is required";
+        if (user.getEmail() == null || user.getEmail().trim().isEmpty()) return "Email is required";
+        if (!EMAIL_PATTERN.matcher(user.getEmail()).matches()) return "Invalid email format";
+        if (!isUpdate && userRepository != null && userRepository.existsByEmail(user.getEmail())) return "Email already exists";
+        if (!isUpdate && (user.getPassword() == null || user.getPassword().trim().isEmpty())) return "Password is required";
+        if (!isUpdate && !PASSWORD_PATTERN.matcher(user.getPassword()).matches()) return "Password must be at least 8 characters, include a lowercase letter, an uppercase letter, a number, and a special character";
+        if (!isUpdate && (user.getPhoneNumber() == null || user.getPhoneNumber().trim().isEmpty())) return "Phone number is required";
+        if (!isUpdate && (user.getAddress1() == null || user.getAddress1().trim().isEmpty())) return "Address line 1 is required";
+        if (!isUpdate && (user.getCity() == null || user.getCity().trim().isEmpty())) return "City is required";
+        if (!isUpdate && (user.getState() == null || user.getState().trim().isEmpty())) return "State is required";
+        if (!isUpdate && (user.getPostalCode() == null || user.getPostalCode().trim().isEmpty())) return "Postal code is required";
+        if (!isUpdate && (user.getCountry() == null || user.getCountry().trim().isEmpty())) return "Country is required";
+        return null;
     }
 }
