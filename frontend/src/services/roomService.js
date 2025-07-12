@@ -2,6 +2,9 @@ import axios from 'axios';
 
 const API_URL = 'http://localhost:8080/api/room-service';
 
+// Use API gateway endpoints for room type management
+const API_GATEWAY_URL = 'http://localhost:8080/api';
+
 export const getHotels = async () => {
   try {
     const response = await axios.get(`${API_URL}/hotels`);
@@ -101,7 +104,8 @@ export const getRoomTypes = async () => {
 
 export const createRoomType = async (roomTypeData) => {
   try {
-    const response = await axios.post(`${API_URL}/room-types`, roomTypeData);
+    // Use API gateway endpoint for adding room type and synchronizing rooms
+    const response = await axios.post(`${API_GATEWAY_URL}/room-types/manage`, roomTypeData);
     return response.data;
   } catch (error) {
     console.error('Error creating room type:', error);
@@ -111,7 +115,8 @@ export const createRoomType = async (roomTypeData) => {
 
 export const updateRoomType = async (id, roomTypeData) => {
   try {
-    const response = await axios.put(`${API_URL}/room-types/${id}`, roomTypeData);
+    // Use API gateway endpoint for updating room type and synchronizing rooms
+    const response = await axios.put(`${API_GATEWAY_URL}/room-types/manage/${id}`, roomTypeData);
     return response.data;
   } catch (error) {
     console.error('Error updating room type:', error);
