@@ -32,7 +32,7 @@ const Footer = () => {
                 textAlign: { xs: 'center', sm: 'left' }
               }}
             >
-              Inspiring, award-winning design meets modern, mobile-first service.
+              More than just a room — it’s your gateway to comfort, adventure, and savings.
             </Typography>
           </Grid>
 
