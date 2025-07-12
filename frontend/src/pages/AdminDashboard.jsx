@@ -176,6 +176,7 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
       // alert('Edit not implemented for this entity.');
     }
   };
+  
   const handleDeleteClick = (row) => {
     let id;
     switch (section) {
@@ -244,7 +245,7 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
             Sorted by <b>{sortCol}</b> ({sortDir})
           </Typography>
         )}
-        {showAdd && !loading && (
+        {showAdd && !loading && section !== 'Bookings' && (
           <Box sx={{ ml: 'auto' }}>
             <Button variant="contained" color="primary" startIcon={<AddIcon />} onClick={onAdd}>
               {section === 'Users' ? 'Add User' : `Add ${section.slice(0, -1)}`}
@@ -267,7 +268,8 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
                   {sortCol === key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
                 </TableCell>
               ))}
-              <TableCell>ACTIONS</TableCell>
+              {/* Only show Actions column if not Rooms tab */}
+              {section !== 'Rooms' && <TableCell>ACTIONS</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -285,19 +287,23 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
                         : row[col]}
                     </TableCell>
                   ))}
-                  <TableCell>
-                    {/* Hide Edit button for Rooms tab */}
-                    {section !== 'Rooms' && (
-                      <Button size="small" color="primary" onClick={() => handleEditClick(row)}>Edit</Button>
-                    )}
-                    <Button
-                      size="small"
-                      color="error"
-                      onClick={() => handleDeleteClick(row)}
-                    >
-                      Delete
-                    </Button>
-                  </TableCell>
+                  {/* Only show Actions cell if not Rooms tab */}
+                  {section !== 'Rooms' && (
+                    <TableCell>
+                      <>
+                        {section !== 'Rooms' && (
+                          <Button size="small" color="primary" onClick={() => handleEditClick(row)}>Edit</Button>
+                        )}
+                        <Button
+                          size="small"
+                          color="error"
+                          onClick={() => handleDeleteClick(row)}
+                        >
+                          Delete
+                        </Button>
+                      </>
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })}
@@ -505,6 +511,53 @@ function RoomTypeDialog({ open, roomType, onClose, onSave, loading, hotels, onDe
   );
 }
 
+// Room Edit Dialog for Rooms tab
+function RoomEditDialog({ open, room, onClose, onSave, loading }) {
+  const [form, setForm] = React.useState(room || {});
+  const [error, setError] = React.useState('');
+  React.useEffect(() => { setForm(room || {}); setError(''); }, [room, open]);
+  const handleChange = (e) => {
+    setForm(f => ({ ...f, [e.target.name]: e.target.value }));
+  };
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.roomNumber || !form.status) {
+      setError('Please fill in all fields.');
+      return;
+    }
+    setError('');
+    onSave(form);
+  };
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Edit Room</DialogTitle>
+      <DialogContent>
+        <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TextField label="Room Number" name="roomNumber" size='small' value={form.roomNumber || ''} onChange={handleChange} fullWidth required sx={{ width: 150 }}/>
+            </Grid>
+            <Grid item xs={12}>
+              <TextField select label="Status" name="status" size='small' value={form.status || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 200 }}>
+                <MenuItem value="Available">Available</MenuItem>
+                <MenuItem value="Booked">Booked</MenuItem>
+                <MenuItem value="Maintenance">Maintenance</MenuItem>
+              </TextField>
+            </Grid>
+          </Grid>
+        </Box>
+      </DialogContent>
+      <DialogActions>
+        {error && <Typography color="error" sx={{ flexGrow: 1, textAlign: 'center' }}>{error}</Typography>}
+        <Button onClick={onClose} color="secondary">Cancel</Button>
+        <Button onClick={handleSubmit} variant="contained" color="primary" disabled={loading}>
+          {loading ? 'Saving...' : 'Save'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 const AdminDashboard = () => {
   const navigate = useNavigate();
 
@@ -565,6 +618,7 @@ const AdminDashboard = () => {
   const [roomTypeMap, setRoomTypeMap] = useState({});
   const [roomDialogOpen, setRoomDialogOpen] = useState(false);
   const [editRoom, setEditRoom] = useState(null);
+  const [roomEditLoading, setRoomEditLoading] = useState(false);
 
   // Fetch overview stats
   useEffect(() => {
@@ -740,6 +794,29 @@ const AdminDashboard = () => {
   const handleAddRoomType = () => {
     setEditRoomType(null);
     setRoomTypeDialogOpen(true);
+  };
+
+  // Handler for editing a room (Rooms tab)
+  const handleEditRoom = (room) => {
+    setEditRoom(room);
+    setRoomDialogOpen(true);
+  };
+
+  // Handler for saving room edit (Rooms tab)
+  const handleSaveRoom = async (room) => {
+    setRoomEditLoading(true);
+    try {
+      // Only update roomNumber and status
+      await updateRoom(room.roomId, { roomNumber: room.roomNumber, status: room.status });
+      // Refresh rooms list
+      const updatedRooms = await getRooms();
+      setData(updatedRooms);
+      setRoomDialogOpen(false);
+    } catch (err) {
+      setError('Failed to update room.');
+    } finally {
+      setRoomEditLoading(false);
+    }
   };
 
   // Handler for saving (add/edit) a room type
@@ -1035,9 +1112,8 @@ const AdminDashboard = () => {
                 <EntityTable
                   section="Rooms"
                   data={data}
-                  //onEdit={handleEditRoom}
-                  onDelete={handleDelete}
-                  //onAdd={handleAddRoom}
+                  onEdit={handleEditRoom}
+                  // No Delete button for Rooms
                   showAdd={false}
                   loading={loading}
                   hotelMap={hotelMap}
@@ -1089,6 +1165,16 @@ const AdminDashboard = () => {
               setRoomTypeDialogOpen(false);
               setRoomTypeLoading(false);
             }}
+          />
+        )}
+        {/* Room Edit Dialog for Rooms tab */}
+        {sections[tab].label === 'Rooms' && (
+          <RoomEditDialog
+            open={roomDialogOpen}
+            room={editRoom}
+            onClose={() => setRoomDialogOpen(false)}
+            onSave={handleSaveRoom}
+            loading={roomEditLoading}
           />
         )}
       </Box>
