@@ -21,6 +21,30 @@ public class PaymentController {
         return paymentService.getAllPayments();
     }
 
+    // Get payment by ID
+    @GetMapping(path = "/payments/{id}")
+    public Payment getPaymentById(@PathVariable int id) {
+        return paymentService.getPaymentsById(id);
+    }
+
+    // Get payments by user ID
+    @GetMapping(path = "/payments/user/{userId}")
+    public List<Payment> getPaymentsByUserId(@PathVariable int userId) {
+        return paymentService.getPaymentsByUserId(userId);
+    }
+
+    // Get payments by booking ID
+    @GetMapping(path = "/payments/booking/{bookingId}")
+    public List<Payment> getPaymentsByBookingId(@PathVariable int bookingId) {
+        return paymentService.getPaymentsByBookingId(bookingId);
+    }
+
+    // Get payments by status
+    @GetMapping(path = "/payments/status", params = "status")
+    public List<Payment> getPaymentsByStatus(@RequestParam String status) {
+        return paymentService.getPaymentsByStatus(status);
+    }
+
     // Save a new payment
     @PostMapping(path = "/payments")
     public ResponseEntity<?> processPayment(@RequestBody Payment payment) {
