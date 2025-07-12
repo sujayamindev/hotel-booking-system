@@ -62,6 +62,17 @@ const RoomsPage = () => {
     window.sessionStorage.setItem('guests', guests);
   }, [destination, hotelId, checkIn, checkOut, guests]);
 
+  // Calculate number of nights between checkIn and checkOut
+  const getNights = (start, end) => {
+    if (!start || !end) return 1;
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    const diffTime = endDate - startDate;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays > 0 ? diffDays : 1;
+  };
+  const nights = getNights(checkIn, checkOut);
+
   if (loading) {
     return (
       <Box sx={{ 
@@ -204,7 +215,7 @@ const RoomsPage = () => {
             }}>
             {rooms.map((room) => (
               <Grid item xs={12} key={room.id || room.roomTypeId}>
-                <RoomCard room={room} availableRooms={room.availableRooms} />
+                <RoomCard room={room} availableRooms={room.availableRooms} nights={nights} />
               </Grid>
             ))}
           </Grid>
