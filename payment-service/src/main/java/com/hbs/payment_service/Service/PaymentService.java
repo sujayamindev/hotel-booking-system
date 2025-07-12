@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PaymentService {
@@ -16,6 +17,26 @@ public class PaymentService {
     // Get all payments
     public List<Payment> getAllPayments() {
         return paymentRepository.findAll();
+    }
+
+    // Get payment by ID
+    public Payment getPaymentsById(int id) {
+        return paymentRepository.findById(id).orElse(null);
+    }
+
+    // Get payments by user ID
+    public List<Payment> getPaymentsByUserId(int userId) {
+        return paymentRepository.findByUserId(userId);
+    }
+
+    // Get payments by booking ID
+    public List<Payment> getPaymentsByBookingId(int bookingId) {
+        return paymentRepository.findByBookingId(bookingId);
+    }
+
+    // Get payments by status
+    public List<Payment> getPaymentsByStatus(String status) {
+        return paymentRepository.findByPaymentStatus(status);
     }
 
     // Save a new payment
