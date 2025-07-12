@@ -265,11 +265,6 @@ const BookingPage = () => {
                 <Typography variant="caption" color="text.secondary" mt={2} display="block">
                   Please review your information carefully before proceeding with your booking. Your details have been retrieved from your account.
                 </Typography>
-                <FormControlLabel
-                  control={<Checkbox name="sms" checked={guest.sms} onChange={handleGuestChange} slotProps={{ input: { readOnly: true, tabIndex: -1 } }} disabled />}
-                  label="Send my reservation confirmation by Email"
-                  sx={{ mt: 1 }}
-                />
               </Paper>
               {/* Payment Info Card */}
               <Paper sx={{ p: 4, borderRadius: 4, boxShadow: 2 }}>
