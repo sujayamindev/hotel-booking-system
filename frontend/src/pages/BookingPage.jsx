@@ -150,7 +150,7 @@ const BookingPage = () => {
         checkOut,
         guests,
         payment.name,
-        room.price // Pass the actual room price
+        room.price * nights // Pass total price for all nights
       );
       navigate("/booking-success", {
         state: {
