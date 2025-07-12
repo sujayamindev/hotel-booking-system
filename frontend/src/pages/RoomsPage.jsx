@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Box, 
   Container, 
@@ -22,6 +22,7 @@ const formatDate = (dateString) => {
 
 const RoomsPage = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const searchParams = new URLSearchParams(location.search);
   const hotelId = searchParams.get('hotelId') || '';
   const destination = searchParams.get('destination') || '';
@@ -200,6 +201,7 @@ const RoomsPage = () => {
                   boxShadow: 'none',
                   minWidth: 120,
                 }}
+                onClick={() => navigate(-1)}
               >
                 Go Back
               </Button>
