@@ -169,6 +169,17 @@ const BookingPage = () => {
     }
   };
 
+  // Calculate number of nights between checkIn and checkOut
+  const getNights = (start, end) => {
+    if (!start || !end) return 1;
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    const diffTime = endDate - startDate;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays > 0 ? diffDays : 1;
+  };
+  const nights = getNights(checkIn, checkOut);
+
   if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}><CircularProgress /></Box>;
   if (error) return <Typography color="error" sx={{ mt: 10, textAlign: 'center' }}>{error}</Typography>;
   if (!room || !hotel) return <Typography sx={{ mt: 10, textAlign: 'center' }}>Missing booking data.</Typography>;
@@ -274,6 +285,13 @@ const BookingPage = () => {
                 <Typography variant="body2" color="text.secondary" mb={2}>
                   A valid form of payment must be presented at check-in.
                 </Typography>
+                <TextField
+                  value="This is a mock payment section. Dummy data is used."
+                  InputProps={{ readOnly: true, disableUnderline: true }}
+                  variant="filled"
+                  fullWidth
+                  sx={{ mb: 2, borderRadius: 2, backgroundColor: ' #f4f4f4', '& .MuiInputBase-input': { color: 'rgba(0, 0, 0, 0.5)', fontWeight: 500, fontSize: 15 }, '& .MuiFilledInput-root': { borderRadius: 2, backgroundColor: '#f4f4f4' }, boxShadow: 0 }}
+                />
                 <RadioGroup value={paymentMethod} onChange={handlePaymentMethodChange} sx={{ mb: 2 }}>
                   <FormControlLabel value="card" control={<Radio />} label="Pay Using Credit/Debit Card" />
                 </RadioGroup>
@@ -444,13 +462,15 @@ const BookingPage = () => {
               </Box>
               <Divider sx={{ my: 2 }} />
               {/* Room price and summary */}
-              
               <Typography variant="subtitle2" color="text.secondary" mb={1}>
                 Summary of Charges
               </Typography>
               <Box sx={{ display: 'flex', alignItems: 'baseline', mb: 1, gap: 1 }}>
-                <Typography variant="h4" fontWeight={700}>${room.price}</Typography>
-                <Typography variant="body2" color="text.secondary">USD Subtotal</Typography>
+                <Typography variant="h4" fontWeight={700}>${room.price * nights}</Typography>
+                <Typography variant="body2" color="text.secondary">USD Subtotal | </Typography>
+                <Typography variant="body2" color="text.secondary" mb={1}>
+                {nights} night{nights > 1 ? 's' : ''} x ${room.price} per night
+                </Typography>
               </Box>
             </Paper>
           </Grid>

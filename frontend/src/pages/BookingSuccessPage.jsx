@@ -101,11 +101,6 @@ const BookingSuccessPage = () => {
                   <Typography variant="body2">Amount Paid:</Typography>
                   <Typography variant="body2" fontWeight={600}>${payment.amount}</Typography>
                 </Box>
-                <Box display="flex" alignItems="center" gap={1} mb={0.5}>
-                  <CreditScoreIcon color="primary" fontSize="small" />
-                  <Typography variant="body2">Payment Date:</Typography>
-                  <Typography variant="body2" fontWeight={600}>{payment.paymentDate && new Date(payment.paymentDate).toLocaleString()}</Typography>
-                </Box>
               </>
             )}
           </Box>
