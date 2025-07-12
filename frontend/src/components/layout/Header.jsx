@@ -166,19 +166,7 @@ const Header = () => {
                       p: 1,
                     }}
                   >
-                    <Button
-                      component={Link}
-                      to="/profile"
-                      sx={{
-                        color: 'primary.main',
-                        justifyContent: 'flex-start',
-                        width: '100%',
-                        textTransform: 'none',
-                        mb: 1,
-                      }}
-                    >
-                      Profile
-                    </Button>
+                    
                     <Button
                       onClick={handleLogout}
                       startIcon={<LogoutIcon />}

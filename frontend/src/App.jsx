@@ -12,6 +12,7 @@ import BookingSuccessPage from './pages/BookingSuccessPage'
 import NotFoundPage from './pages/NotFoundPage'
 import './App.css'
 import AdminDashboard from './pages/AdminDashboard'
+import ProfilePage from './pages/ProfilePage'
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
           <Route path="/booking" element={<MainLayout><BookingPage /></MainLayout>} />
           <Route path="/booking-success" element={<MainLayout><BookingSuccessPage /></MainLayout>} />
           <Route path="/dashboard" element={<AdminDashboard />} />
+          <Route path="/profile" element={<MainLayout><ProfilePage /></MainLayout>} />
           <Route path="*" element={<MainLayout><NotFoundPage /></MainLayout>} />
         </Routes>
       </BrowserRouter>
