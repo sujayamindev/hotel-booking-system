@@ -23,19 +23,19 @@ public class BookingController {
     // Get bookings by booking ID
     @GetMapping(path = "/bookings/{id}")
     public List<Booking> getBookingsById(@PathVariable int id) {
-        return bookingService.getAllBookings();
+        return bookingService.getBookingsById(id);
     }
 
     // Get bookings by user ID
     @GetMapping(path = "/bookings/user/{userId}")
     public List<Booking> getBookingsByUserId(@PathVariable int userId) {
-        return bookingService.getAllBookings();
+        return bookingService.getBookingsByUserId(userId);
     }
 
     // Get bookings by hotel ID
     @GetMapping(path = "/bookings/hotel/{hotelId}")
     public List<Booking> getBookingsByHotelId(@PathVariable int hotelId) {
-        return bookingService.getAllBookings();
+        return bookingService.getBookingsByHotelId(hotelId);
     }
 
     // Get no of bookings for a specific room type within a date range
