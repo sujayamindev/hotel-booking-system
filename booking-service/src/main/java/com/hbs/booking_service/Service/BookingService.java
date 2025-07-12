@@ -19,8 +19,8 @@ public class BookingService {
     }
 
     // Get bookings by booking ID
-    public List<Booking> getBookingsById(int id) {
-        return bookingRepository.findByBookingId(id);
+    public Booking getBookingsById(int id) {
+        return bookingRepository.findById(id).orElse(null);
     }
 
     // Get bookings by user ID

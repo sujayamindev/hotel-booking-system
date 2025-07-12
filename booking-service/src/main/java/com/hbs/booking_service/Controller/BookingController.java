@@ -22,7 +22,7 @@ public class BookingController {
 
     // Get bookings by booking ID
     @GetMapping(path = "/bookings/{id}")
-    public List<Booking> getBookingsById(@PathVariable int id) {
+    public Booking getBookingsById(@PathVariable int id) {
         return bookingService.getBookingsById(id);
     }
 
