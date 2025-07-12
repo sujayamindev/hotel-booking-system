@@ -222,7 +222,7 @@ const HeroSection = () => {
               renderInput={(params) => (
                 <TextField
                   {...params}
-                  placeholder="Select a city or hotel"
+                  placeholder="Select a city"
                   sx={{ 
                     '& .MuiOutlinedInput-root': {
                       backgroundColor: 'transparent',
@@ -256,7 +256,8 @@ const HeroSection = () => {
               <DatePicker
                   label="Check-in"
                   value={checkIn}
-                  onChange={(newValue) => setCheckIn(newValue)}                  
+                  onChange={(newValue) => setCheckIn(newValue)}
+                  minDate={dayjs().startOf('day')}
                   slotProps={{
                     textField: {
                       placeholder: 'Check-in',
@@ -277,7 +278,8 @@ const HeroSection = () => {
                 <DatePicker
                   label="Check-out"
                   value={checkOut}
-                  onChange={(newValue) => setCheckOut(newValue)}                  
+                  onChange={(newValue) => setCheckOut(newValue)}
+                  minDate={checkIn ? dayjs(checkIn).add(1, 'day') : dayjs().add(1, 'day').startOf('day')}
                   slotProps={{
                     textField: {
                       placeholder: 'Check-out',
