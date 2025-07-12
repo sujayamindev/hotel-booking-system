@@ -25,7 +25,7 @@ public class RoomTypeManagementController {
         int hotelId = (int) roomType.get("hotelId");
         int totalRooms = (int) roomType.get("totalRooms");
         // Get all rooms for this room type
-        String getRoomsUrl = String.format("http://localhost:8082/rooms/search?hotelId=%d&roomTypeId=%d", hotelId, roomTypeId);
+        String getRoomsUrl = String.format("http://localhost:8082/rooms/search?hotelId=%d&roomTypeId=%d&status=%s", hotelId, roomTypeId, "available");
         List<Map<String, Object>> existingRooms = restTemplate.getForObject(getRoomsUrl, List.class);
         int currentCount = existingRooms != null ? existingRooms.size() : 0;
         // Add new rooms if needed
@@ -53,7 +53,7 @@ public class RoomTypeManagementController {
         int hotelId = (int) roomType.get("hotelId");
         int totalRooms = (int) roomType.get("totalRooms");
         // Get all rooms for this room type
-        String getRoomsUrl = String.format("http://localhost:8082/rooms/search?hotelId=%d&roomTypeId=%d", hotelId, roomTypeId);
+        String getRoomsUrl = String.format("http://localhost:8082/rooms/search?hotelId=%d&roomTypeId=%d&status=%s", hotelId, roomTypeId, "available");
         List<Map<String, Object>> existingRooms = restTemplate.getForObject(getRoomsUrl, List.class);
         int currentCount = existingRooms != null ? existingRooms.size() : 0;
         if (totalRooms > currentCount) {
