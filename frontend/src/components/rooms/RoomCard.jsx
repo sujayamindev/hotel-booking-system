@@ -22,7 +22,7 @@ import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import { useTheme } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
 
-const RoomCard = ({ room, availableRooms }) => {
+const RoomCard = ({ room, availableRooms, nights = 1 }) => {
   const theme = useTheme();
   const navigate = useNavigate();
 
@@ -174,10 +174,13 @@ const RoomCard = ({ room, availableRooms }) => {
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
             <Typography sx={{ fontWeight: 600, fontSize: '1.8rem', color: '#1a1a1a' }}>
-              ${room.price}
+              ${room.price * nights}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-            USD
+              USD
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
+              {nights} night{nights > 1 ? 's' : ''} x ${room.price} per night
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
               *Taxes and all fees included
