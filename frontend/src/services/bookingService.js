@@ -65,3 +65,12 @@ export const updateBooking = async (id, booking) => {
     throw error.response?.data || 'Failed to update booking.';
   }
 };
+
+export const getBookingsByUser = async (userId) => {
+  try {
+    const response = await axios.get(`${API_URL}/bookings/user/${userId}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || 'Failed to fetch user bookings.';
+  }
+};
