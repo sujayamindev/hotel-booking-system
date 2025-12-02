@@ -1,13 +1,9 @@
 import axios from 'axios';
-
-const API_URL = 'http://localhost:8080/api/room-service';
-
-// Use API gateway endpoints for room type management
-const API_GATEWAY_URL = 'http://localhost:8080/api';
+import { API_CONFIG } from '../config/api';
 
 export const getHotels = async () => {
   try {
-    const response = await axios.get(`${API_URL}/hotels`);
+    const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/hotels`);
     return response.data;
   } catch (error) {
     console.error('Error fetching hotels:', error);
@@ -17,7 +13,7 @@ export const getHotels = async () => {
 
 export const getHotelById = async (id) => {
   try {
-    const response = await axios.get(`${API_URL}/hotels/${id}`);
+    const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/hotels/${id}`);
     return response.data;
   } catch (error) {
     console.error('Error fetching hotel:', error);
@@ -27,7 +23,7 @@ export const getHotelById = async (id) => {
 
 export const getRoomTypesByIdAndCapacity = async (hotelId, capacity) => {
   try {
-    const response = await axios.get(`${API_URL}/room-types/search`, {
+    const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/room-types/search`, {
       params: {
         hotelId,
         capacity
@@ -42,7 +38,7 @@ export const getRoomTypesByIdAndCapacity = async (hotelId, capacity) => {
 
 export const getTotalRoomCountByRoomTypeId = async (id) => {
   try {
-    const response = await axios.get(`${API_URL}/room-types/${id}/total-rooms`);
+    const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/room-types/${id}/total-rooms`);
     return response.data;
   } catch (error) {
     console.error('Error fetching data:', error);
@@ -52,7 +48,7 @@ export const getTotalRoomCountByRoomTypeId = async (id) => {
 
 export const getRoomAvailability = async (hotelId, guests, checkIn, checkOut) => {
   try {
-    const response = await axios.get('http://localhost:8080/api/room-availability', {
+    const response = await axios.get(API_CONFIG.GATEWAY.ROOM_AVAILABILITY, {
       params: { hotelId, guests, checkIn, checkOut }
     });
     return response.data;
@@ -64,7 +60,7 @@ export const getRoomAvailability = async (hotelId, guests, checkIn, checkOut) =>
 
 export const createHotel = async (hotelData) => {
   try {
-    const response = await axios.post(`${API_URL}/hotels`, hotelData);
+    const response = await axios.post(`${API_CONFIG.ROOM_SERVICE}/hotels`, hotelData);
     return response.data;
   } catch (error) {
     console.error('Error creating hotel:', error);
@@ -74,7 +70,7 @@ export const createHotel = async (hotelData) => {
 
 export const updateHotel = async (id, hotelData) => {
   try {
-    const response = await axios.put(`${API_URL}/hotels/${id}`, hotelData);
+    const response = await axios.put(`${API_CONFIG.ROOM_SERVICE}/hotels/${id}`, hotelData);
     return response.data;
   } catch (error) {
     console.error('Error updating hotel:', error);
@@ -84,7 +80,7 @@ export const updateHotel = async (id, hotelData) => {
 
 export const deleteHotel = async (id) => {
   try {
-    const response = await axios.delete(`${API_URL}/hotels/${id}`);
+    const response = await axios.delete(`${API_CONFIG.ROOM_SERVICE}/hotels/${id}`);
     return response.data;
   } catch (error) {
     console.error('Error deleting hotel:', error);
@@ -94,7 +90,7 @@ export const deleteHotel = async (id) => {
 
 export const getRoomTypes = async () => {
   try {
-    const response = await axios.get(`${API_URL}/room-types`);
+    const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/room-types`);
     return response.data;
   } catch (error) {
     console.error('Error fetching room types:', error);
@@ -105,7 +101,7 @@ export const getRoomTypes = async () => {
 export const createRoomType = async (roomTypeData) => {
   try {
     // Use API gateway endpoint for adding room type and synchronizing rooms
-    const response = await axios.post(`${API_GATEWAY_URL}/room-types/manage`, roomTypeData);
+    const response = await axios.post(API_CONFIG.GATEWAY.ROOM_TYPE_MANAGE, roomTypeData);
     return response.data;
   } catch (error) {
     console.error('Error creating room type:', error);
@@ -116,7 +112,7 @@ export const createRoomType = async (roomTypeData) => {
 export const updateRoomType = async (id, roomTypeData) => {
   try {
     // Use API gateway endpoint for updating room type and synchronizing rooms
-    const response = await axios.put(`${API_GATEWAY_URL}/room-types/manage/${id}`, roomTypeData);
+    const response = await axios.put(`${API_CONFIG.GATEWAY.ROOM_TYPE_MANAGE}/${id}`, roomTypeData);
     return response.data;
   } catch (error) {
     console.error('Error updating room type:', error);
@@ -126,7 +122,7 @@ export const updateRoomType = async (id, roomTypeData) => {
 
 export const deleteRoomType = async (id) => {
   try {
-    const response = await axios.delete(`${API_URL}/room-types/${id}`);
+    const response = await axios.delete(`${API_CONFIG.ROOM_SERVICE}/room-types/${id}`);
     return response.data;
   } catch (error) {
     console.error('Error deleting room type:', error);
@@ -136,7 +132,7 @@ export const deleteRoomType = async (id) => {
 
 export const getRooms = async () => {
   try {
-    const response = await axios.get(`${API_URL}/rooms`);
+    const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/rooms`);
     return response.data;
   } catch (error) {
     console.error('Error fetching rooms:', error);
@@ -146,7 +142,7 @@ export const getRooms = async () => {
 
 export const createRoom = async (roomData) => {
   try {
-    const response = await axios.post(`${API_URL}/rooms`, roomData);
+    const response = await axios.post(`${API_CONFIG.ROOM_SERVICE}/rooms`, roomData);
     return response.data;
   } catch (error) {
     console.error('Error creating room:', error);
@@ -156,7 +152,7 @@ export const createRoom = async (roomData) => {
 
 export const updateRoom = async (id, roomData) => {
   try {
-    const response = await axios.put(`${API_URL}/rooms/${id}`, roomData);
+    const response = await axios.put(`${API_CONFIG.ROOM_SERVICE}/rooms/${id}`, roomData);
     return response.data;
   } catch (error) {
     console.error('Error updating room:', error);
@@ -166,7 +162,7 @@ export const updateRoom = async (id, roomData) => {
 
 export const deleteRoom = async (id) => {
   try {
-    const response = await axios.delete(`${API_URL}/rooms/${id}`);
+    const response = await axios.delete(`${API_CONFIG.ROOM_SERVICE}/rooms/${id}`);
     return response.data;
   } catch (error) {
     console.error('Error deleting room:', error);

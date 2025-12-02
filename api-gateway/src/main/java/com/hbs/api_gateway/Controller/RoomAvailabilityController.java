@@ -1,5 +1,6 @@
 package com.hbs.api_gateway.Controller;
 
+import com.hbs.api_gateway.config.ServiceUrlsConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +15,9 @@ public class RoomAvailabilityController {
     @Autowired
     private RestTemplate restTemplate;
 
+    @Autowired
+    private ServiceUrlsConfig serviceUrls;
+
     @GetMapping("/api/room-availability")
     public ResponseEntity<?> getRoomAvailability(
         @RequestParam String hotelId,
@@ -22,14 +26,16 @@ public class RoomAvailabilityController {
         @RequestParam String checkOut) {
 
         // 1. Get all room types for the hotel with specified capacity
-        String roomTypesUrl = String.format("http://localhost:8082/room-types/search?hotelId=%s&capacity=%d", hotelId, guests);
+        String roomTypesUrl = String.format("%s/room-types/search?hotelId=%s&capacity=%d", 
+            serviceUrls.getRoomServiceUrl(), hotelId, guests);
         List<Map<String, Object>> roomTypes = restTemplate.getForObject(roomTypesUrl, List.class);
         List<Map<String, Object>> result = new ArrayList<>();
         for (Map<String, Object> room : roomTypes) {
             Object roomTypeId = room.get("id") != null ? room.get("id") : room.get("roomTypeId");
 
             // 2. Get total rooms for this type
-            String totalRoomsUrl = String.format("http://localhost:8082/room-types/%s/total-rooms", roomTypeId);
+            String totalRoomsUrl = String.format("%s/room-types/%s/total-rooms", 
+                serviceUrls.getRoomServiceUrl(), roomTypeId);
             Integer totalRooms = 0;
             try {
                 totalRooms = restTemplate.getForObject(totalRoomsUrl, Integer.class);
@@ -38,7 +44,8 @@ public class RoomAvailabilityController {
             }
 
             // 3. Get booked rooms for this type in date range
-            String bookedRoomsUrl = String.format("http://localhost:8083/bookings/availability?roomTypeId=%s&checkIn=%s&checkOut=%s", roomTypeId, checkIn, checkOut);
+            String bookedRoomsUrl = String.format("%s/bookings/availability?roomTypeId=%s&checkIn=%s&checkOut=%s", 
+                serviceUrls.getBookingServiceUrl(), roomTypeId, checkIn, checkOut);
             Integer bookedRooms = 0;
             try {
                 bookedRooms = restTemplate.getForObject(bookedRoomsUrl, Integer.class);

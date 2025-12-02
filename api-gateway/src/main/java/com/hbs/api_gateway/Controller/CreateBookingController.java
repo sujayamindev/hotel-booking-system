@@ -1,5 +1,6 @@
 package com.hbs.api_gateway.Controller;
 
+import com.hbs.api_gateway.config.ServiceUrlsConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,6 +20,9 @@ public class CreateBookingController {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private ServiceUrlsConfig serviceUrls;
 
     @PostMapping(path = "/api/create-booking")
     public ResponseEntity<?> createBooking(@RequestBody Map<String, Object> bookingRequest) {
@@ -100,7 +104,7 @@ public class CreateBookingController {
         }
 
         // --- Call booking-service to create booking ---
-        String bookingServiceUrl = "http://localhost:8083/bookings";
+        String bookingServiceUrl = serviceUrls.getBookingServiceUrl() + "/bookings";
         ResponseEntity<Map> bookingResponse = restTemplate.postForEntity(bookingServiceUrl, bookingData, Map.class);
         if (!bookingResponse.getStatusCode().is2xxSuccessful()) {
             return ResponseEntity.status(500).body("Failed to create booking");
@@ -116,7 +120,7 @@ public class CreateBookingController {
         paymentData.put("amount", price != null ? price : 0.0);
 
         // --- Call payment-service to process payment ---
-        String paymentServiceUrl = "http://localhost:8084/payments";
+        String paymentServiceUrl = serviceUrls.getPaymentServiceUrl() + "/payments";
         ResponseEntity<Map> paymentResponse = restTemplate.postForEntity(paymentServiceUrl, paymentData, Map.class);
         if (!paymentResponse.getStatusCode().is2xxSuccessful()) {
             return ResponseEntity.status(500).body("Failed to process payment");
@@ -124,7 +128,7 @@ public class CreateBookingController {
         Map payment = paymentResponse.getBody();
 
         // --- Get rooms by hotel id, room type id, and status ---
-        String roomServiceUrl = "http://localhost:8082/rooms/search";
+        String roomServiceUrl = serviceUrls.getRoomServiceUrl() + "/rooms/search";
         roomServiceUrl += "?hotelId=" + hotelId +
                           "&roomTypeId=" + roomTypeId +
                           "&status=available";
@@ -164,7 +168,7 @@ public class CreateBookingController {
         }
 
         // --- Update room availability ---
-        String updateRoomUrl = "http://localhost:8082/rooms/updateStatus?roomId=" + roomId + "&status=booked";
+        String updateRoomUrl = serviceUrls.getRoomServiceUrl() + "/rooms/updateStatus?roomId=" + roomId + "&status=booked";
         ResponseEntity<Map> updateRoomResponse = restTemplate.exchange(updateRoomUrl, org.springframework.http.HttpMethod.PUT, null, Map.class);
         if (!updateRoomResponse.getStatusCode().is2xxSuccessful()) {
             return ResponseEntity.status(500).body("Failed to update room status");

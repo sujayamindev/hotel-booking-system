@@ -1,10 +1,9 @@
 import axios from 'axios';
-
-const API_URL = 'http://localhost:8080/api/user-service';
+import { API_CONFIG } from '../config/api';
 
 // Create an axios instance with default config
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_CONFIG.USER_SERVICE,
   withCredentials: true, // Important for CORS and cookies
   headers: {
     'Content-Type': 'application/json',
