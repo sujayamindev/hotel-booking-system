@@ -5,10 +5,8 @@ import com.hbs.user_service.Data.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +16,8 @@ public class UserService {
 
     @Autowired
     private UserRepository userRepository;
+
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
     // Get all users from the database
     public List<User> getAllUsers() {
@@ -29,21 +29,18 @@ public class UserService {
         return userRepository.findById(userId).orElse(null);
     }
 
-    // Hash a password using SHA-256
+    // Hash the password using BCrypt
     private String hashPassword(String password) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) hexString.append('0');
-                hexString.append(hex);
-            }
-            return hexString.toString();
-        } catch (NoSuchAlgorithmException e) {
+            return encoder.encode(password);
+        } catch (Exception e) {
             throw new RuntimeException("Error hashing password", e);
         }
+    }
+
+    // Verify the password against the hashed password
+    private boolean verifyPassword(String password, String hashedPassword) {
+        return encoder.matches(password, hashedPassword);
     }
 
     // Authenticate user by email and password
@@ -53,8 +50,7 @@ public class UserService {
         if (user == null) {
             return ResponseEntity.badRequest().body(errorMsg);
         }
-        String hashedPassword = hashPassword(password);
-        if (!user.getPassword().equals(hashedPassword)) {
+        if (!verifyPassword(password, user.getPassword())) {
             return ResponseEntity.badRequest().body(errorMsg);
         }
         Map<String, Object> response = new HashMap<>();
