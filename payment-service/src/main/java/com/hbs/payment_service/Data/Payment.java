@@ -2,8 +2,6 @@ package com.hbs.payment_service.Data;
 
 import jakarta.persistence.*;
 
-import java.util.Date;
-
 @Entity
 @Table(name = "payments")
 public class Payment {
