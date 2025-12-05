@@ -1,22 +1,24 @@
-import axios from 'axios';
-import { API_CONFIG } from '../config/api';
+import { API_CONFIG, createAuthenticatedApi } from '../config/api';
+
+// Create authenticated API instance for payment operations
+const api = createAuthenticatedApi(API_CONFIG.PAYMENT_SERVICE);
 
 export const getAllPayments = async () => {
-  const response = await axios.get(`${API_CONFIG.PAYMENT_SERVICE}/payments`);
+  const response = await api.get('/payments');
   return response.data;
 };
 
 export const createPayment = async (payment) => {
-  const response = await axios.post(`${API_CONFIG.PAYMENT_SERVICE}/payments`, payment);
+  const response = await api.post('/payments', payment);
   return response.data;
 };
 
 export const updatePayment = async (id, payment) => {
-  const response = await axios.put(`${API_CONFIG.PAYMENT_SERVICE}/payments/${id}`, payment);
+  const response = await api.put(`/payments/${id}`, payment);
   return response.data;
 };
 
 export const deletePayment = async (id) => {
-  const response = await axios.delete(`${API_CONFIG.PAYMENT_SERVICE}/payments/${id}`);
+  const response = await api.delete(`/payments/${id}`);
   return response.data;
 };

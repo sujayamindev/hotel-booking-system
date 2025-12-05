@@ -1,10 +1,13 @@
 import axios from 'axios';
-import { API_CONFIG } from '../config/api';
+import { API_CONFIG, createAuthenticatedApi } from '../config/api';
+import { setAuthData, clearAuthData, getToken } from '../utils/auth';
 
-// Create an axios instance with default config
-const api = axios.create({
+// Create authenticated API instance
+const api = createAuthenticatedApi(API_CONFIG.USER_SERVICE);
+
+// Create public API instance (no auth needed for login/signup)
+const publicApi = axios.create({
   baseURL: API_CONFIG.USER_SERVICE,
-  withCredentials: true, // Important for CORS and cookies
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json'
@@ -13,11 +16,17 @@ const api = axios.create({
 
 export const login = async (email, password) => {
   try {
-    const response = await api.post('/login', {
+    const response = await publicApi.post('/login', {
       email,
       password
     });
-    // The backend should set an httpOnly cookie here
+    
+    // Store JWT token and user data
+    const { token, ...userData } = response.data;
+    if (token) {
+      setAuthData(token, userData);
+    }
+    
     return response.data;
   } catch (error) {
     if (error.response) {
@@ -28,23 +37,39 @@ export const login = async (email, password) => {
 };
 
 export const logout = async () => {
-  // Optionally call a logout endpoint to clear the cookie on the server
-  await api.post('/logout');
+  try {
+    // Call logout endpoint (optional, for logging purposes)
+    await api.post('/logout');
+  } catch (error) {
+    // Ignore errors - we'll clear local data anyway
+  } finally {
+    // Clear local auth data
+    clearAuthData();
+  }
 };
 
 export const getCurrentUser = async () => {
-  // Fetch user info from the backend using the httpOnly cookie
+  // Check if we have a token first
+  const token = getToken();
+  if (!token) {
+    return null;
+  }
+  
   try {
     const response = await api.get('/me');
     return response.data;
   } catch (error) {
+    // If token is invalid, clear auth data
+    if (error.response?.status === 401) {
+      clearAuthData();
+    }
     return null;
   }
 };
 
 export const signup = async (user) => {
   try {
-    const response = await api.post('/signup', user);
+    const response = await publicApi.post('/signup', user);
     return response.data;
   } catch (error) {
     if (error.response && error.response.data) {
@@ -65,7 +90,7 @@ export const getAllUsers = async () => {
 
 export const createUser = async (user) => {
   try {
-    const response = await api.post('/signup', user);
+    const response = await publicApi.post('/signup', user);
     return response.data;
   } catch (error) {
     if (error.response && error.response.data) {

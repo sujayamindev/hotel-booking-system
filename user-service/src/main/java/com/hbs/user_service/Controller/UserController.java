@@ -3,15 +3,16 @@ package com.hbs.user_service.Controller;
 import com.hbs.user_service.Data.User;
 import com.hbs.user_service.Data.UserRepository;
 import com.hbs.user_service.Service.UserService;
+import com.hbs.user_service.Security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.regex.Pattern;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -24,6 +25,9 @@ public class UserController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private JwtUtil jwtUtil;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -39,83 +43,110 @@ public class UserController {
         return userService.getAllUsers();
     }
 
-    // Login endpoint: Authenticates user and sets a cookie if successful
+    // Login endpoint: Authenticates user and returns JWT token
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> credentials, HttpServletResponse response) {
+    public ResponseEntity<?> login(@RequestBody Map<String, String> credentials) {
         String email = credentials.get("email");
         String password = credentials.get("password");
         if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
             return ResponseEntity.badRequest().body("Email and password are required and cannot be empty");
         }
+        
         ResponseEntity<?> loginResponse = userService.login(email, password);
         if (loginResponse.getStatusCode().is2xxSuccessful()) {
-            // Assuming loginResponse.getBody() returns a Map or User object
             Object userObj = loginResponse.getBody();
-            String userId = null;
-            String userEmail = null;
-            String userType = null;
             if (userObj instanceof Map) {
-                Map<?,?> userData = (Map<?,?>) userObj;
-                userId = String.valueOf(userData.get("userId"));
-                userEmail = String.valueOf(userData.get("email"));
-                userType = String.valueOf(userData.get("userType"));
-            } else if (userObj instanceof User) {
-                User user = (User) userObj;
-                userId = String.valueOf(user.getUserId());
-                userEmail = user.getEmail();
-            }
-            if (userId != null && userEmail != null && userType != null) {
-                Cookie cookie = new Cookie("userData", userId + ":" + userEmail + ":" + userType);
-                cookie.setPath("/");
-                cookie.setHttpOnly(false); // Set to true if you don't want JS to access
-                cookie.setMaxAge(60 * 60 * 24); // 1 day
-                cookie.setSecure(false); // Allow over HTTP for local dev; set true in production with HTTPS
-                cookie.setDomain("localhost"); // Ensure cookie is available to frontend (adjust for prod)
-                response.addCookie(cookie);
+                Map<?, ?> userData = (Map<?, ?>) userObj;
+                int userId = (int) userData.get("userId");
+                String userEmail = String.valueOf(userData.get("email"));
+                String userType = String.valueOf(userData.get("userType"));
+                
+                // Generate JWT token
+                String token = jwtUtil.generateToken(userId, userEmail, userType);
+                
+                // Return token along with user data
+                Map<String, Object> response = new HashMap<>((Map<String, Object>) userData);
+                response.put("token", token);
+                return ResponseEntity.ok(response);
             }
         }
         return loginResponse;
     }
 
-    // Get current user info from cookie (for session management)
+    // Get current user info from JWT token
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(HttpServletRequest request) {
-        Cookie[] cookies = request.getCookies();
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if ("userData".equals(cookie.getName())) {
-                    String[] parts = cookie.getValue().split(":");
-                    if (parts.length >= 1) {
-                        String userId = parts[0];
-                        // Fetch user from DB using userId
-                        try {
-                            User user = userService.getUserById((int) Long.parseLong(userId));
-                            if (user != null) {
-                                // Return the full user object (including userType)
-                                return ResponseEntity.ok(user);
-                            }
-                        } catch (Exception e) {
-                            return ResponseEntity.status(401).body("Invalid user");
-                        }
-                    }
-                }
-            }
+        String authHeader = request.getHeader("Authorization");
+        
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(401).body("No token provided");
         }
-        return ResponseEntity.status(401).body("Not authenticated");
+        
+        String token = authHeader.substring(7); // Remove "Bearer " prefix
+        
+        try {
+            if (!jwtUtil.validateToken(token)) {
+                return ResponseEntity.status(401).body("Invalid or expired token");
+            }
+            
+            Integer userId = jwtUtil.extractUserId(token);
+            User user = userService.getUserById(userId);
+            
+            if (user != null) {
+                // Return user data without password
+                Map<String, Object> response = new HashMap<>();
+                response.put("userId", user.getUserId());
+                response.put("firstName", user.getFirstName());
+                response.put("lastName", user.getLastName());
+                response.put("email", user.getEmail());
+                response.put("phone_number", user.getPhoneNumber());
+                response.put("address_line1", user.getAddress1());
+                response.put("address_line2", user.getAddress2());
+                response.put("city", user.getCity());
+                response.put("state", user.getState());
+                response.put("postal_code", user.getPostalCode());
+                response.put("country", user.getCountry());
+                response.put("userType", user.getUserType());
+                return ResponseEntity.ok(response);
+            }
+            return ResponseEntity.status(404).body("User not found");
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body("Invalid token");
+        }
     }
 
-    // Logout endpoint: Removes user session cookie
+    // Validate token endpoint (for API Gateway to use)
+    @GetMapping("/validate-token")
+    public ResponseEntity<?> validateToken(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(401).body(Map.of("valid", false, "message", "No token provided"));
+        }
+        
+        String token = authHeader.substring(7);
+        
+        try {
+            if (jwtUtil.validateToken(token)) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("valid", true);
+                response.put("userId", jwtUtil.extractUserId(token));
+                response.put("email", jwtUtil.extractEmail(token));
+                response.put("userType", jwtUtil.extractUserType(token));
+                return ResponseEntity.ok(response);
+            }
+            return ResponseEntity.status(401).body(Map.of("valid", false, "message", "Invalid token"));
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body(Map.of("valid", false, "message", "Token validation failed"));
+        }
+    }
+
+    // Logout endpoint (for client-side token removal)
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
-        // Remove userData cookie
-        Cookie cookie = new Cookie("userData", null);
-        cookie.setPath("/");
-        cookie.setMaxAge(0); // Delete cookie
-        cookie.setHttpOnly(false); // Match login settings
-        cookie.setSecure(false); // Match login settings
-        cookie.setDomain("localhost"); // Match login settings
-        response.addCookie(cookie);
-        return ResponseEntity.ok("Logged out");
+    public ResponseEntity<?> logout() {
+        // With JWT, logout is handled client-side by removing the token
+        // This endpoint can be used for logging or token blacklisting if needed
+        return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
 
     // Signup endpoint

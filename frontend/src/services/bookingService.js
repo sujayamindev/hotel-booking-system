@@ -1,5 +1,15 @@
 import axios from 'axios';
-import { API_CONFIG } from '../config/api';
+import { API_CONFIG, createAuthenticatedApi } from '../config/api';
+import { getToken } from '../utils/auth';
+
+// Create authenticated API instance for booking operations
+const api = createAuthenticatedApi(API_CONFIG.BOOKING_SERVICE);
+
+// Helper to get auth headers for axios calls
+const getAuthHeaders = () => {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
 
 export const getBookingCount = async (roomTypeId, checkIn, checkOut) => {
   try {
@@ -28,6 +38,8 @@ export const createBooking = async (userId, hotelId, roomTypeId, checkIn, checkO
       guests,
       cardHolderName,
       price // Pass price to backend
+    }, {
+      headers: getAuthHeaders()
     });
     return response.data;
   } catch (error) {
@@ -40,7 +52,7 @@ export const createBooking = async (userId, hotelId, roomTypeId, checkIn, checkO
 
 export const deleteBooking = async (id) => {
   try {
-    const response = await axios.delete(`${API_CONFIG.BOOKING_SERVICE}/bookings/${id}`);
+    const response = await api.delete(`/bookings/${id}`);
     return response.data;
   } catch (error) {
     throw error.response?.data || 'Failed to delete booking.';
@@ -49,7 +61,7 @@ export const deleteBooking = async (id) => {
 
 export const getAllBookings = async () => {
   try {
-    const response = await axios.get(`${API_CONFIG.BOOKING_SERVICE}/bookings`);
+    const response = await api.get('/bookings');
     return response.data;
   } catch (error) {
     throw error.response?.data || 'Failed to fetch bookings.';
@@ -58,7 +70,7 @@ export const getAllBookings = async () => {
 
 export const updateBooking = async (id, booking) => {
   try {
-    const response = await axios.put(`${API_CONFIG.BOOKING_SERVICE}/bookings/${id}`, booking);
+    const response = await api.put(`/bookings/${id}`, booking);
     return response.data;
   } catch (error) {
     throw error.response?.data || 'Failed to update booking.';
@@ -67,7 +79,7 @@ export const updateBooking = async (id, booking) => {
 
 export const getBookingsByUser = async (userId) => {
   try {
-    const response = await axios.get(`${API_CONFIG.BOOKING_SERVICE}/bookings/user/${userId}`);
+    const response = await api.get(`/bookings/user/${userId}`);
     return response.data;
   } catch (error) {
     throw error.response?.data || 'Failed to fetch user bookings.';

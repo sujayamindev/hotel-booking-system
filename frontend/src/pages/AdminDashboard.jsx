@@ -562,30 +562,31 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    const cookies = document.cookie.split(';').map(c => c.trim());
-    let userCookie = cookies.find(c => c.includes('@'));
-    if (userCookie) {
-        const cookieName = userCookie.split('=')[0];
-        document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-    }
+    // Clear JWT token and user data from localStorage
+    localStorage.removeItem('hbs_token');
+    localStorage.removeItem('hbs_user');
     navigate('/login', { replace: true });
   };
 
-  // Admin access check
+  // Admin access check using JWT
   useEffect(() => {
-    // Get cookie string
-    const cookies = document.cookie.split(';').map(c => c.trim());
-    // Find the user cookie (assuming only one relevant cookie, or use a specific name if set)
-    let userCookie = cookies.find(c => c.includes('@'));
-    if (!userCookie) {
+    const token = localStorage.getItem('hbs_token');
+    const userData = localStorage.getItem('hbs_user');
+    
+    // Check if user is logged in
+    if (!token || !userData) {
       navigate('/login', { replace: true });
       return;
     }
-    // Parse cookie value (format: 1:admin@sapphirehotels.com:admin)
-    let value = userCookie.split('=')[1] || userCookie;
-    let parts = value.split(':');
-    // Check if userType is 'admin'
-    if (parts[2] !== 'admin') {
+    
+    try {
+      const user = JSON.parse(userData);
+      // Check if userType is 'admin'
+      if (user.userType !== 'admin') {
+        navigate('/login', { replace: true });
+      }
+    } catch (error) {
+      // Invalid user data, redirect to login
       navigate('/login', { replace: true });
     }
   }, [navigate]);
