@@ -26,7 +26,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/api/user-service/signup",
             "/api/room-service/hotels",
             "/api/room-service/room-types",
-            "/api/room-availability"
+            "/api/room-availability",
+            "/actuator/health",
+            "/actuator/info"
     );
 
     /**
