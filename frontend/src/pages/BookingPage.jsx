@@ -19,6 +19,10 @@ import HotTubIcon from '@mui/icons-material/HotTub';
 import LockIcon from '@mui/icons-material/Lock';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
+/**
+ * BookingPage component for handling hotel room bookings
+ * Manages guest information, payment details, and booking confirmation
+ */
 const BookingPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -51,13 +55,11 @@ const BookingPage = () => {
   const [error, setError] = useState('');
   const [showLoginRedirectMessage, setShowLoginRedirectMessage] = useState(false);
 
-  // Check login status on mount
   useEffect(() => {
     const checkLogin = async () => {
       const user = await getCurrentUser();
       if (!user) {
         setShowLoginRedirectMessage(true);
-        // Store booking data in sessionStorage
         sessionStorage.setItem('pendingBooking', JSON.stringify({
           destination,
           hotelId,
@@ -68,16 +70,15 @@ const BookingPage = () => {
         }));
         setTimeout(() => {
           navigate('/login');
-        }, 5000); // Show redirect message for 5 seconds
+        }, 5000);
         return;
       }
       setUser(user);
     };
-    if (!room || !hotelId) return; // Don't check if no booking data
+    if (!room || !hotelId) return;
     checkLogin();
   }, [hotelId, room, checkIn, checkOut, guests, navigate]);
 
-  // On mount, if redirected from login, restore booking data
   useEffect(() => {
     if (!room || !hotelId) {
       const pending = sessionStorage.getItem('pendingBooking');
@@ -150,7 +151,7 @@ const BookingPage = () => {
         checkOut,
         guests,
         payment.name,
-        room.price * nights // Pass total price for all nights
+        room.price * nights
       );
       navigate("/booking-success", {
         state: {
@@ -159,7 +160,7 @@ const BookingPage = () => {
           checkIn,
           checkOut,
           guests,
-          bookingResponse // Pass the full backend response
+          bookingResponse
         }
       });
     } catch (err) {
@@ -169,7 +170,6 @@ const BookingPage = () => {
     }
   };
 
-  // Calculate number of nights between checkIn and checkOut
   const getNights = (start, end) => {
     if (!start || !end) return 1;
     const startDate = new Date(start);
@@ -199,7 +199,6 @@ const BookingPage = () => {
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: '#f4f4f4', py: 6, mt: 6 }}>
       <Container maxWidth="lg">
-        {/* Back to Room Listing Button */}
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
@@ -217,10 +216,8 @@ const BookingPage = () => {
           Back to Room Listing
         </Button>
         <Grid container spacing={4} alignItems="flex-start">
-          {/* Left side: Guest Info + Payment */}
-          <Grid item xs={12} md={3} lg={2} xl={2} sx={{ width: 600 }}> {/* Fixed width for left */}
+          <Grid item xs={12} md={3} lg={2} xl={2} sx={{ width: 600 }}>
             <Box>
-              {/* Guest Info Card */}
               <Paper sx={{ p: 4, borderRadius: 4, mb: 4, boxShadow: 2 }}>
                 <Typography variant="h5" fontWeight={600} mb={2}>
                   Guest Information
@@ -277,7 +274,6 @@ const BookingPage = () => {
                   Please review your information carefully before proceeding with your booking. Your details have been retrieved from your account.
                 </Typography>
               </Paper>
-              {/* Payment Info Card */}
               <Paper sx={{ p: 4, borderRadius: 4, boxShadow: 2 }}>
                 <Typography variant="h5" fontWeight={600} mb={1}>
                   Payment Information
@@ -360,25 +356,19 @@ const BookingPage = () => {
               </Paper>
             </Box>
           </Grid>
-          {/* Right side: hotel and room info */}
           <Grid item xs={12} md={9} lg={10} xl={10} sx={{ flexGrow: 1,  }}> 
-            {/* Center right side */}
             <Paper sx={{ p: 3, borderRadius: 4, boxShadow: 2, position: 'sticky', top: 32, maxWidth: 520, width: '100%' }}>
-              {/* Hotel image */}
               {room.imageUrl && (
                 <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden' }}>
                   <img src={`${room.imageUrl}?q=60`} alt={room.type} style={{ width: '100%', borderRadius: 12, objectFit: 'cover', maxHeight: 300 }} />
                 </Box>
               )}
-              {/* Hotel name and city */}
               <Typography variant="h5" fontWeight={600} mb={0.5}>
                 {room.type}
               </Typography>
-              {/* Room type */}
               <Typography variant="subtitle1" fontWeight={500} mb={1}>
                 {hotel.name}{hotel.city ? `, ${hotel.city}` : ''}
               </Typography>
-              {/* Dates and guests */}
               <Typography variant="body2" color="text.secondary" mb={1}>
                 {checkIn && checkOut && `From ${new Date(checkIn).toLocaleDateString()} - To ${new Date(checkOut).toLocaleDateString()}`}
               </Typography>
@@ -386,73 +376,61 @@ const BookingPage = () => {
                 {guests} Guest{guests > 1 ? 's' : ''}
               </Typography>
               <Divider sx={{ my: 2 }} />
-              {/* Room details (amenities, bed, capacity, etc.) */}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 1 }}>
-                {/* Guests */}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                   <PeopleAltIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                   <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{room.capacity} Guests</Typography>
                 </Box>
-                {/* Bed Type */}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                   <BedIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                   <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{room.bedType}</Typography>
                 </Box>
-                {/* Room Size */}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                   <SquareFootIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                   <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{room.roomSizeSqft} sqft</Typography>
                 </Box>
-                {/* AC */}
                 {room.hasAc && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <AcUnitIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>AC</Typography>
                   </Box>
                 )}
-                {/* Wifi */}
                 {room.hasWifi && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <WifiIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>WiFi</Typography>
                   </Box>
                 )}
-                {/* TV */}
                 {room.hasTv && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <TvIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>TV</Typography>
                   </Box>
                 )}
-                {/* Minibar */}
                 {room.hasMinibar && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <LocalBarIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Minibar</Typography>
                   </Box>
                 )}
-                {/* Balcony */}
                 {room.hasBalcony && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <BalconyIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Balcony</Typography>
                   </Box>
                 )}
-                {/* Kitchenette */}
                 {room.hasKitchenette && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <KitchenIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Kitchenette</Typography>
                   </Box>
                 )}
-                {/* Jacuzzi */}
                 {room.hasJacuzzi && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <HotTubIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Jacuzzi</Typography>
                   </Box>
                 )}
-                {/* Safe */}
                 {room.hasSafe && (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <LockIcon sx={{ fontSize: '1.2rem', color: 'text.secondary' }} />
@@ -461,7 +439,6 @@ const BookingPage = () => {
                 )}
               </Box>
               <Divider sx={{ my: 2 }} />
-              {/* Room price and summary */}
               <Typography variant="subtitle2" color="text.secondary" mb={1}>
                 Summary of Charges
               </Typography>

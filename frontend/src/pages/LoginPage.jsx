@@ -17,7 +17,6 @@ const LoginPage = () => {
 
     try {
       const userData = await login(email, password);
-      // After login, check for pending booking
       const pending = sessionStorage.getItem('pendingBooking');
       if (pending) {
         const data = JSON.parse(pending);
@@ -29,7 +28,6 @@ const LoginPage = () => {
       navigate('/');
       window.location.reload();
     } catch (err) {
-      // Show a user-friendly error message
       if (typeof err === 'string') {
         setError(err);
       } else if (err && err.message) {
@@ -53,7 +51,6 @@ const LoginPage = () => {
       justifyContent: 'center',
       bgcolor: 'background.default',
     }}>
-      {/* Left panel with image and message + login card */}
       <Box
         sx={{
           display: { xs: 'none', md: 'flex' },
@@ -71,7 +68,6 @@ const LoginPage = () => {
           position: 'relative',
         }}
       >
-        {/* Optional: left message overlay */}
         <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', pl: 6 }}>
           <Typography variant="h3" sx={{ color: ' #ffffff', fontWeight: 700, mb: 2}}>
             Welcome Back!

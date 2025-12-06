@@ -35,15 +35,24 @@ public class UserController {
             "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private static final Pattern PASSWORD_PATTERN = Pattern.compile(
-            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+\\-=.])[A-Za-z\\d!@#$%^&*()_+\\-=.]{8,}$"); // min 8 chars, 1 lower, 1 upper, 1 digit, 1 special
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+\\-=.])[A-Za-z\\d!@#$%^&*()_+\\-=.]{8,}$");
 
-    // Get all users
+    /**
+     * Retrieves all users from the system
+     * 
+     * @return List of all users
+     */
     @GetMapping("/users")
     public List<User> getAllUsers() {
         return userService.getAllUsers();
     }
 
-    // Login endpoint: Authenticates user and returns JWT token
+    /**
+     * Authenticates a user and generates a JWT token
+     * 
+     * @param credentials Map containing 'email' and 'password' fields
+     * @return ResponseEntity with JWT token and user data if successful, error message otherwise
+     */
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> credentials) {
         String email = credentials.get("email");
@@ -61,10 +70,8 @@ public class UserController {
                 String userEmail = String.valueOf(userData.get("email"));
                 String userType = String.valueOf(userData.get("userType"));
                 
-                // Generate JWT token
                 String token = jwtUtil.generateToken(userId, userEmail, userType);
                 
-                // Return token along with user data
                 Map<String, Object> response = new HashMap<>((Map<String, Object>) userData);
                 response.put("token", token);
                 return ResponseEntity.ok(response);
@@ -73,7 +80,12 @@ public class UserController {
         return loginResponse;
     }
 
-    // Get current user info from JWT token
+    /**
+     * Retrieves current user information from JWT token
+     * 
+     * @param request HTTP request containing Authorization header with Bearer token
+     * @return ResponseEntity with user data if token valid, 401 error otherwise
+     */
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
@@ -82,7 +94,7 @@ public class UserController {
             return ResponseEntity.status(401).body("No token provided");
         }
         
-        String token = authHeader.substring(7); // Remove "Bearer " prefix
+        String token = authHeader.substring(7);
         
         try {
             if (!jwtUtil.validateToken(token)) {
@@ -93,7 +105,6 @@ public class UserController {
             User user = userService.getUserById(userId);
             
             if (user != null) {
-                // Return user data without password
                 Map<String, Object> response = new HashMap<>();
                 response.put("userId", user.getUserId());
                 response.put("firstName", user.getFirstName());
@@ -115,7 +126,12 @@ public class UserController {
         }
     }
 
-    // Validate token endpoint (for API Gateway to use)
+    /**
+     * Validates a JWT token (used by API Gateway for authentication)
+     * 
+     * @param request HTTP request containing Authorization header with Bearer token
+     * @return ResponseEntity with token validity status and user claims if valid
+     */
     @GetMapping("/validate-token")
     public ResponseEntity<?> validateToken(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
@@ -141,15 +157,23 @@ public class UserController {
         }
     }
 
-    // Logout endpoint (for client-side token removal)
+    /**
+     * Logs out a user (with JWT, logout is handled client-side)
+     * This endpoint can be extended for token blacklisting if needed
+     * 
+     * @return ResponseEntity with success message
+     */
     @PostMapping("/logout")
     public ResponseEntity<?> logout() {
-        // With JWT, logout is handled client-side by removing the token
-        // This endpoint can be used for logging or token blacklisting if needed
         return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
 
-    // Signup endpoint
+    /**
+     * Registers a new user in the system
+     * 
+     * @param userJson JSON string containing user registration details
+     * @return ResponseEntity with created user data if successful, validation error otherwise
+     */
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@RequestBody String userJson) {
         try {
@@ -171,7 +195,13 @@ public class UserController {
         }
     }
 
-    // Update user info
+    /**
+     * Updates an existing user's information
+     * 
+     * @param userId ID of the user to update
+     * @param userJson JSON string containing updated user details
+     * @return ResponseEntity with updated user data if successful, validation error otherwise
+     */
     @PutMapping("/users/{userId}")
     public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody String userJson) {
         try {
@@ -187,7 +217,6 @@ public class UserController {
             if (validationError != null) {
                 return ResponseEntity.badRequest().body(validationError);
             }
-            // Check for duplicate email if changed
             User existingUser = userService.getUserById(userId);
             if (existingUser != null && user.getEmail() != null && !user.getEmail().equals(existingUser.getEmail())) {
                 if (userRepository.existsByEmail(user.getEmail())) {
@@ -200,13 +229,23 @@ public class UserController {
         }
     }
 
-    // Delete user
+    /**
+     * Deletes a user from the system
+     * 
+     * @param userId ID of the user to delete
+     * @return ResponseEntity from userService.deleteUser()
+     */
     @DeleteMapping("/users/{userId}")
     public ResponseEntity<?> deleteUser(@PathVariable int userId) {
         return userService.deleteUser(userId);
     }
 
-    // Get user by userId
+    /**
+     * Retrieves a user by their unique ID
+     * 
+     * @param userId ID of the user to retrieve
+     * @return ResponseEntity with user data if found, 404 error otherwise
+     */
     @GetMapping("/users/{userId}")
     public ResponseEntity<?> getUserById(@PathVariable int userId) {
         User user = userService.getUserById(userId);
@@ -217,7 +256,13 @@ public class UserController {
         }
     }
 
-    // Utility method to validate user fields for signup and update
+    /**
+     * Validates user field requirements for signup and update operations
+     * 
+     * @param user User object to validate
+     * @param isUpdate true if validating for update operation, false for signup
+     * @return Validation error message if validation fails, null if all validations pass
+     */
     private String validateUserFields(User user, boolean isUpdate) {
         if (!isUpdate && (user.getFirstName() == null || user.getFirstName().trim().isEmpty())) return "First name is required";
         if (!isUpdate && (user.getLastName() == null || user.getLastName().trim().isEmpty())) return "Last name is required";

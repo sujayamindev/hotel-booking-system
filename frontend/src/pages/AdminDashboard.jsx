@@ -20,7 +20,11 @@ import { getAllBookings } from '../services/bookingService';
 import { getAllPayments } from '../services/paymentService';
 import { useNavigate } from 'react-router-dom';
 
-// Constants
+/**
+ * AdminDashboard component for managing hotel booking system
+ * Provides CRUD operations for users, hotels, rooms, bookings, and payments
+ */
+
 const drawerWidth = 240;
 
 const sections = [
@@ -33,7 +37,12 @@ const sections = [
   { label: 'Payments', icon: <PaymentIcon /> },
 ];
 
-// Utility: Get service handlers for each section
+/**
+ * Maps section labels to their corresponding service handlers
+ * 
+ * @param {string} section The section label
+ * @returns {Object} Service handlers and configuration for the section
+ */
 function getEntityService(section) {
   switch (section) {
     case 'Users':
@@ -44,7 +53,7 @@ function getEntityService(section) {
         delete: deleteUser,
         idField: 'userId',
         columns: [
-          'userId', // Ensure userId is included for edit
+          'userId',
           'firstName', 'lastName', 'email', 'phoneNumber', 'address1', 'address2', 'city', 'state', 'postalCode', 'country', 'userType', 'password'
         ]
       };
@@ -71,7 +80,7 @@ function getEntityService(section) {
         getAll: getAllBookings,
         update: null,
         create: null,
-        delete: null, // Not implemented
+        delete: null,
         idField: 'bookingId',
         columns: ['userId', 'roomId', 'date', 'status']
       };
@@ -80,7 +89,7 @@ function getEntityService(section) {
         getAll: getAllPayments,
         update: null,
         create: null,
-        delete: null, // Not implemented
+        delete: null,
         idField: 'paymentId',
         columns: ['amount', 'method', 'status']
       };
@@ -98,7 +107,6 @@ function getEntityService(section) {
   }
 }
 
-// Column labels for Room Types table
 const roomTypeColumnLabels = {
   roomTypeId: 'Room Type ID',
   hotelId: 'Hotel',
@@ -108,7 +116,10 @@ const roomTypeColumnLabels = {
   price: 'Price (USD)'
 };
 
-// EntityTable component
+/**
+ * EntityTable component for displaying and managing entity data
+ * Supports filtering, sorting, and CRUD operations
+ */
 function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading, columns: propColumns, hotelMap, columnLabels, roomTypeMap }) {
   const [filter, setFilter] = useState('');
   const [filterCol, setFilterCol] = useState('ALL');
@@ -117,7 +128,6 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
 
   if (!data.length) return <Typography>No data available.</Typography>;
 
-  // Define essential columns for Users
   const userColumns = ['userId', 'firstName', 'lastName', 'email', 'userType'];
   const columns = propColumns
     ? propColumns
@@ -125,7 +135,6 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
       ? userColumns.filter((col) => col in data[0])
       : Object.keys(data[0]);
 
-  // Filtering
   const filteredData = filter
     ? data.filter(row => {
         if (filterCol === 'ALL') {
@@ -142,7 +151,6 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
       })
     : data;
 
-  // Sorting
   const sortedData = sortCol
     ? [...filteredData].sort((a, b) => {
         const aVal = a[sortCol] ?? '';

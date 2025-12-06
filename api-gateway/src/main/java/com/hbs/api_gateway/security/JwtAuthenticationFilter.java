@@ -18,7 +18,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private JwtUtil jwtUtil;
 
-    // Paths that don't require authentication
+    /**
+     * Public paths that don't require JWT authentication
+     */
     private static final List<String> PUBLIC_PATHS = Arrays.asList(
             "/api/user-service/login",
             "/api/user-service/signup",
@@ -27,12 +29,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/api/room-availability"
     );
 
-    // Paths that should be completely excluded from filter
+    /**
+     * Paths that should be completely excluded from this filter
+     */
     private static final List<String> EXCLUDED_PATHS = Arrays.asList(
             "/api/user-service/login",
             "/api/user-service/signup"
     );
 
+    /**
+     * Filters incoming HTTP requests to validate JWT tokens
+     * Public paths and OPTIONS requests are allowed without authentication
+     * 
+     * @param request HTTP request
+     * @param response HTTP response
+     * @param filterChain Filter chain to continue processing
+     * @throws ServletException if servlet error occurs
+     * @throws IOException if I/O error occurs
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -40,24 +54,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         String method = request.getMethod();
 
-        // Allow preflight requests
         if ("OPTIONS".equalsIgnoreCase(method)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // Check if path is public (allow without token)
         if (isPublicPath(path, method)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // Get Authorization header
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            // No token provided - for some endpoints this is okay, let the service handle it
-            // For protected endpoints, return 401
             if (isProtectedPath(path)) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType("application/json");
@@ -72,7 +81,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             if (jwtUtil.validateToken(token)) {
-                // Token is valid - add user info to request attributes for downstream services
                 request.setAttribute("userId", jwtUtil.extractUserId(token));
                 request.setAttribute("userEmail", jwtUtil.extractEmail(token));
                 request.setAttribute("userType", jwtUtil.extractUserType(token));
@@ -89,8 +97,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
+    /**
+     * Checks if the request path is public and doesn't require authentication
+     * 
+     * @param path Request URI path
+     * @param method HTTP method (GET, POST, etc.)
+     * @return true if path is public, false otherwise
+     */
     private boolean isPublicPath(String path, String method) {
-        // Allow GET requests to public endpoints
         if ("GET".equalsIgnoreCase(method)) {
             if (path.startsWith("/api/room-service/hotels") ||
                 path.startsWith("/api/room-service/room-types") ||
@@ -99,7 +113,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
 
-        // Always public paths
         for (String publicPath : EXCLUDED_PATHS) {
             if (path.equals(publicPath) || path.startsWith(publicPath)) {
                 return true;
@@ -109,8 +122,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return false;
     }
 
+    /**
+     * Checks if the request path requires JWT authentication
+     * 
+     * @param path Request URI path
+     * @return true if path requires authentication, false otherwise
+     */
     private boolean isProtectedPath(String path) {
-        // Paths that require authentication
         return path.startsWith("/api/create-booking") ||
                path.startsWith("/api/booking-service/bookings") ||
                path.startsWith("/api/payment-service") ||
@@ -119,10 +137,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                path.startsWith("/api/room-types/manage");
     }
 
+    /**
+     * Determines if this filter should not be applied to the request
+     * 
+     * @param request HTTP request
+     * @return true if filter should be skipped, false otherwise
+     */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        // Completely skip filter for these paths
         return path.equals("/api/user-service/login") || 
                path.equals("/api/user-service/signup");
     }

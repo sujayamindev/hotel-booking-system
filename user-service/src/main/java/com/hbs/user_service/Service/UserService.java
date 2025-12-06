@@ -19,17 +19,32 @@ public class UserService {
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
-    // Get all users from the database
+    /**
+     * Retrieves all users from the database
+     * 
+     * @return List of all users
+     */
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
-    // Get a user by their ID
+    /**
+     * Retrieves a user by their unique ID
+     * 
+     * @param userId The user's unique identifier
+     * @return User object if found, null otherwise
+     */
     public User getUserById(int userId) {
         return userRepository.findById(userId).orElse(null);
     }
 
-    // Hash the password using BCrypt
+    /**
+     * Hashes a plain text password using BCrypt algorithm
+     * 
+     * @param password Plain text password to hash
+     * @return BCrypt hashed password
+     * @throws RuntimeException if hashing fails
+     */
     private String hashPassword(String password) {
         try {
             return encoder.encode(password);
@@ -38,12 +53,24 @@ public class UserService {
         }
     }
 
-    // Verify the password against the hashed password
+    /**
+     * Verifies a plain text password against a BCrypt hashed password
+     * 
+     * @param password Plain text password to verify
+     * @param hashedPassword BCrypt hashed password to compare against
+     * @return true if password matches, false otherwise
+     */
     private boolean verifyPassword(String password, String hashedPassword) {
         return encoder.matches(password, hashedPassword);
     }
 
-    // Authenticate user by email and password
+    /**
+     * Authenticates a user with email and password credentials
+     * 
+     * @param email User's email address
+     * @param password User's plain text password
+     * @return ResponseEntity with user data if successful, error message otherwise
+     */
     public ResponseEntity<?> login(String email, String password) {
         User user = userRepository.findByEmail(email);
         String errorMsg = "Invalid email or password";
@@ -63,7 +90,13 @@ public class UserService {
         return ResponseEntity.ok(response);
     }
 
-    // Register a new user
+    /**
+     * Registers a new user in the system
+     * Hashes the password and sets default user type to 'guest' if not specified
+     * 
+     * @param user User object containing registration details
+     * @return ResponseEntity with created user data if successful, error message otherwise
+     */
     public ResponseEntity<?> signup(User user) {
         if (userRepository.existsByEmail(user.getEmail())) {
             return ResponseEntity.badRequest().body("Email already exists");
@@ -88,7 +121,14 @@ public class UserService {
         return ResponseEntity.ok(response);
     }
 
-    // Update an existing user's information
+    /**
+     * Updates an existing user's information
+     * Preserves existing password if not provided in update
+     * 
+     * @param userId ID of the user to update
+     * @param updatedUser User object with updated information
+     * @return ResponseEntity with updated user data if successful, 404 if user not found
+     */
     public ResponseEntity<?> updateUser(int userId, User updatedUser) {
         User existingUser = userRepository.findById(userId).orElse(null);
         if (existingUser == null) {
@@ -117,7 +157,12 @@ public class UserService {
         return ResponseEntity.ok(response);
     }
 
-    // Delete a user by their ID
+    /**
+     * Deletes a user from the system
+     * 
+     * @param userId ID of the user to delete
+     * @return ResponseEntity with success message if deleted, 404 if user not found
+     */
     public ResponseEntity<?> deleteUser(int userId) {
         User existingUser = userRepository.findById(userId).orElse(null);
         if (existingUser == null) {

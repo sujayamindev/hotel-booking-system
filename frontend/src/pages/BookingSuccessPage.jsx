@@ -8,13 +8,16 @@ import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import CreditScoreIcon from '@mui/icons-material/CreditScore';
 
+/**
+ * BookingSuccessPage component displays booking confirmation details
+ * Shows hotel information, booking details, and payment confirmation
+ */
 const BookingSuccessPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const theme = useTheme();
   const { hotel, room, checkIn, checkOut, guests, bookingResponse } = location.state || {};
 
-  // Extract backend response details
   const booking = bookingResponse?.booking;
   const payment = bookingResponse?.payment;
   const bookedRoom = bookingResponse?.room;
@@ -55,7 +58,6 @@ const BookingSuccessPage = () => {
         </Typography>
         <Divider sx={{ my: 3 }} />
         <Box sx={{ maxWidth: 400, mx: 'auto', textAlign: 'left' }}>
-          {/* Hotel & Room Section */}
           <Typography variant="subtitle1" fontWeight={700} color="primary" mb={1}>Hotel & Room</Typography>
           <Box sx={{ mb: 2 }}>
             <Box display="flex" alignItems="center" gap={1} mb={0.5}>

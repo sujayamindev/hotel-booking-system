@@ -14,50 +14,91 @@ public class RoomController {
     @Autowired
     private RoomService roomService;
 
-    // Get all rooms
+    /**
+     * Retrieves all rooms
+     * 
+     * @return List of all rooms
+     */
     @GetMapping(path = "/rooms")
     public List<Room> getAllRooms() {
         return roomService.getAllRooms();
     }
 
-    // Get room by ID
+    /**
+     * Retrieves a room by its unique ID
+     * 
+     * @param id The room's unique identifier
+     * @return Room object
+     */
     @GetMapping(path = "/rooms/{id}")
     public Room getRoomById(@PathVariable int id) {
         return roomService.getRoomById(id);
     }
 
-    // Get rooms by hotel id
+    /**
+     * Retrieves all rooms for a specific hotel
+     * 
+     * @param hotelId The hotel's unique identifier
+     * @return List of rooms belonging to the hotel
+     */
     @GetMapping(path = "/rooms/hotel/{hotelId}")
     public List<Room> getRoomsByHotelId(@PathVariable int hotelId) {
         return roomService.getRoomsByHotelId(hotelId);
     }
 
-    // Get rooms by room type id
+    /**
+     * Retrieves all rooms of a specific room type
+     * 
+     * @param roomTypeId The room type's unique identifier
+     * @return List of rooms matching the room type
+     */
     @GetMapping(path = "/rooms/room-type/{roomTypeId}")
     public List<Room> getRoomsByRoomTypeId(@PathVariable int roomTypeId) {
         return roomService.getRoomsByRoomTypeId(roomTypeId);
     }
 
-    // Get room ids by status
+    /**
+     * Retrieves all rooms with a specific status
+     * 
+     * @param status The room status
+     * @return List of rooms with the given status
+     */
     @GetMapping(path = "/rooms/status", params = "status")
     public List<Room> getRoomIdsByStatus(String status) {
         return roomService.getRoomIdsByStatus(status);
     }
 
-    // Get rooms by hotel id, room type id, and status
+    /**
+     * Searches for rooms by hotel ID, room type ID, and status
+     * 
+     * @param hotelId The hotel's unique identifier
+     * @param roomTypeId The room type's unique identifier
+     * @param status The room status
+     * @return List of rooms matching all criteria
+     */
     @GetMapping(path = "/rooms/search", params = {"hotelId", "roomTypeId", "status"})
     public List<Room> getRoomsByHotelIdAndRoomTypeIdAndStatus(String hotelId, String roomTypeId, String status) {
         return roomService.getRoomsByHotelIdAndRoomTypeIdAndStatus(hotelId, roomTypeId, status);
     }
 
-    // Update room status
+    /**
+     * Updates the status of a room
+     * 
+     * @param roomId The room's unique identifier
+     * @param status New status to set
+     * @return Updated room object
+     */
     @PutMapping(path = "/rooms/updateStatus", params = {"roomId", "status"})
     public Room updateRoomStatus(int roomId, String status) {
         return roomService.updateRoomStatus(roomId, status);
     }
 
-
-    // Add a new room
+    /**
+     * Adds a new room to the system
+     * 
+     * @param room Room object to add
+     * @return ResponseEntity with created room if successful, validation error otherwise
+     */
     @PostMapping(path = "/rooms")
     public ResponseEntity<?> addRoom(@RequestBody Room room) {
         String validationError = validateRoomFields(room, false);
@@ -67,7 +108,13 @@ public class RoomController {
         return ResponseEntity.ok(roomService.addRoom(room));
     }
 
-    // Update an existing room
+    /**
+     * Updates an existing room's information
+     * 
+     * @param id ID of the room to update
+     * @param room Room object with updated information
+     * @return ResponseEntity with updated room if successful, validation error otherwise
+     */
     @PutMapping(path = "/rooms/{id}")
     public ResponseEntity<?> updateRoom(@PathVariable int id, @RequestBody Room room) {
         String validationError = validateRoomFields(room, true);
@@ -77,13 +124,23 @@ public class RoomController {
         return ResponseEntity.ok(roomService.updateRoom(id, room));
     }
 
-    // Delete a room by ID
+    /**
+     * Deletes a room from the system
+     * 
+     * @param id ID of the room to delete
+     */
     @DeleteMapping(path = "/rooms/{id}")
     public void deleteRoom(@PathVariable int id) {
         roomService.deleteRoom(id);
     }
 
-    // Utility method to validate room fields for add and update
+    /**
+     * Validates room field requirements for add and update operations
+     * 
+     * @param room Room object to validate
+     * @param isUpdate true if validating for update operation, false for add
+     * @return Validation error message if validation fails, null if all validations pass
+     */
     private String validateRoomFields(Room room, boolean isUpdate) {
         if (room.getHotelId() <= 0) return "Hotel ID is required and must be positive";
         if (room.getRoomTypeId() <= 0) return "Room Type ID is required and must be positive";

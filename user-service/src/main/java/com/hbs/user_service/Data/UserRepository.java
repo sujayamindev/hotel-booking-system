@@ -6,9 +6,19 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserRepository extends JpaRepository<User, Integer> {
     
-    // Find a user by email address and return the user
+    /**
+     * Finds a user by their email address
+     * 
+     * @param email Email address to search for
+     * @return User object if found, null otherwise
+     */
     User findByEmail(String email);
 
-    // Check if a user exists by email and return true if the given email exists
+    /**
+     * Checks if a user exists with the given email address
+     * 
+     * @param email Email address to check
+     * @return true if user exists, false otherwise
+     */
     boolean existsByEmail(String email);
 }
