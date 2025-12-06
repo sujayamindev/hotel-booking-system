@@ -1,0 +1,120 @@
+╔════════════════════════════════════════════════════════════════╗
+║         HOTEL BOOKING SYSTEM - QUICK COMMAND REFERENCE         ║
+╚════════════════════════════════════════════════════════════════╝
+
+📦 DEPLOYMENT COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 Full Update & Restart (Recommended)
+   ./update-and-restart.sh
+   → Stops all → Git pull → Build all → Start all
+
+🔨 Build & Start All Services
+   ./start-all-services.sh
+   → Builds all services + frontend, then starts everything
+
+⚡ Start Without Building (Faster)
+   ./start-all-services.sh --skip-build
+   → Starts services using existing builds
+
+🛑 Stop All Services
+   ./stop-all-services.sh
+   → Gracefully stops all backend + frontend services
+
+🔄 Restart Single Service
+   ./restart-service.sh <service-name>
+   → Example: ./restart-service.sh api-gateway
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 MONITORING COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Check All Services Status
+   ./check-services.sh
+   → Shows which services are running/stopped
+
+📝 View Live Logs (All)
+   tail -f *.log
+
+📝 View Single Service Log
+   tail -f api-gateway.log
+   tail -f frontend.log
+
+📝 View Last 50 Lines
+   tail -50 api-gateway.log
+
+🔍 Search for Errors
+   grep -i error *.log
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌐 SERVICE ENDPOINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Frontend:        http://168.138.169.184
+API Gateway:     http://168.138.169.184:8080
+User Service:    http://localhost:8081
+Room Service:    http://localhost:8082
+Booking Service: http://localhost:8083
+Payment Service: http://localhost:8084
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Check Port Usage:
+   netstat -tuln | grep 8080
+   sudo lsof -i :80
+
+Kill Stuck Process:
+   kill -9 <PID>
+
+View Java Processes:
+   ps aux | grep java
+
+Check Disk Space:
+   df -h
+
+Check Memory:
+   free -h
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📁 FILES LOCATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Project:         ~/hotel-booking-system
+Scripts:         ~/hotel-booking-system/deploy
+Logs:            ~/hotel-booking-system/deploy/*.log
+PID Files:       ~/hotel-booking-system/deploy/*.pid
+Frontend Build:  ~/hotel-booking-system/frontend/dist
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 COMMON WORKFLOWS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣  Deploy Code Update:
+    ./update-and-restart.sh
+
+2️⃣  Quick Status Check:
+    ./check-services.sh
+
+3️⃣  View API Gateway Logs:
+    tail -f api-gateway.log
+
+4️⃣  Restart Only API Gateway:
+    ./restart-service.sh api-gateway
+
+5️⃣  Full Restart:
+    ./stop-all-services.sh
+    ./start-all-services.sh
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 Documentation: deploy/README.md
+🐛 Issues: Check logs first, then review ORACLE_DEPLOYMENT_GUIDE.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
