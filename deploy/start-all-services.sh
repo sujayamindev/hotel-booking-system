@@ -85,7 +85,7 @@ if [ "$SKIP_BUILD" = false ]; then
         echo -e "${RED}Failed to install frontend dependencies${NC}"
         exit 1
     fi
-    npm run build
+    NODE_OPTIONS="--max-old-space-size=4096" npm run build
     if [ $? -ne 0 ]; then
         echo -e "${RED}Failed to build frontend${NC}"
         exit 1
