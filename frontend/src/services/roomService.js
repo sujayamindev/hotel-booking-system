@@ -79,6 +79,16 @@ export const getRoomTypes = async () => {
   }
 };
 
+export const getRoomTypeById = async (id) => {
+  try {
+    const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/room-types/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching room type:', error);
+    throw error;
+  }
+};
+
 export const getRooms = async () => {
   try {
     const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/rooms`);

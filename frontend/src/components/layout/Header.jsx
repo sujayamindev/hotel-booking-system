@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import LogoutIcon from '@mui/icons-material/Logout';
+import PersonIcon from '@mui/icons-material/Person';
 import { getCurrentUser, logout } from '../../services/userService';
 
 const Header = () => {
@@ -161,12 +162,25 @@ const Header = () => {
                       bgcolor: 'background.paper',
                       boxShadow: 3,
                       borderRadius: 2,
-                      minWidth: 120,
+                      minWidth: 160,
                       zIndex: 10,
                       p: 1,
                     }}
                   >
-                    
+                    <Button
+                      component={Link}
+                      to="/profile"
+                      startIcon={<PersonIcon />}
+                      sx={{
+                        color: 'primary.main',
+                        justifyContent: 'flex-start',
+                        width: '100%',
+                        textTransform: 'none',
+                        mb: 0.5,
+                      }}
+                    >
+                      My Profile
+                    </Button>
                     <Button
                       onClick={handleLogout}
                       startIcon={<LogoutIcon />}
