@@ -3,3 +3,5 @@
 
 # Ignore PID files
 *.pid
+
+*.md
