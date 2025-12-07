@@ -127,4 +127,13 @@ public class RoomService {
             throw new RuntimeException("Room not found with ID: " + id);
         }
     }
+
+    /**
+     * Deletes all rooms associated with a specific room type
+     * 
+     * @param roomTypeId The room type's unique identifier
+     */
+    public void deleteRoomsByRoomTypeId(int roomTypeId) {
+        roomRepository.deleteByRoomTypeId(roomTypeId);
+    }
 }

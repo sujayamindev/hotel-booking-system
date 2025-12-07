@@ -852,17 +852,23 @@ const AdminDashboard = () => {
 
   // Handler for deleting a room type
   const handleDeleteRoomType = async (roomTypeId) => {
-    const confirmed = window.confirm('Are you sure you want to delete this room type? This action cannot be undone.');
+    const confirmed = window.confirm('Are you sure you want to delete this room type? This will also delete all associated rooms. This action cannot be undone.');
     if (!confirmed) return;
     setRoomTypeLoading(true);
     setError('');
     try {
       await deleteRoomType(roomTypeId);
-      // Refresh room types list
+      // Refresh both room types and rooms lists
       const updatedRoomTypes = await getRoomTypes();
       setRoomTypes(updatedRoomTypes);
+      const updatedRooms = await getRooms();
+      setRooms(updatedRooms);
+      // Show success message
+      setError('Room type and associated rooms deleted successfully.');
+      setTimeout(() => setError(''), 3000);
     } catch (err) {
-      setError(typeof err === 'string' ? err : (err && err.message) || 'Failed to delete room type.');
+      const errorMsg = err?.response?.data || err?.message || 'Failed to delete room type.';
+      setError(typeof errorMsg === 'string' ? errorMsg : 'Failed to delete room type.');
     } finally {
       setRoomTypeLoading(false);
     }

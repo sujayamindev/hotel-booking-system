@@ -4,6 +4,7 @@ import com.hbs.room_service.Data.RoomType;
 import com.hbs.room_service.Data.RoomTypeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -12,6 +13,9 @@ public class RoomTypeService {
 
     @Autowired
     private RoomTypeRepository roomTypeRepository;
+
+    @Autowired
+    private RoomService roomService;
 
     // Get all room types
     public List<RoomType> getAllRoomTypes() {
@@ -52,9 +56,13 @@ public class RoomTypeService {
         }
     }
 
-    // Delete a room type by ID
+    // Delete a room type by ID (also deletes associated rooms)
+    @Transactional
     public void deleteRoomType(int id) {
         if (roomTypeRepository.existsById(id)) {
+            // First delete all rooms associated with this room type
+            roomService.deleteRoomsByRoomTypeId(id);
+            // Then delete the room type itself
             roomTypeRepository.deleteById(id);
         } else {
             throw new RuntimeException("Room type not found with ID: " + id);

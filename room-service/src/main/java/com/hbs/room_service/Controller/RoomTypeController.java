@@ -74,8 +74,15 @@ public class RoomTypeController {
 
     // Delete a room type by ID
     @DeleteMapping(path = "/room-types/{id}")
-    public void deleteRoomType(@PathVariable int id) {
-        roomTypeService.deleteRoomType(id);
+    public org.springframework.http.ResponseEntity<?> deleteRoomType(@PathVariable int id) {
+        try {
+            roomTypeService.deleteRoomType(id);
+            return org.springframework.http.ResponseEntity.ok().body("Room type and associated rooms deleted successfully");
+        } catch (RuntimeException e) {
+            return org.springframework.http.ResponseEntity.status(404).body(e.getMessage());
+        } catch (Exception e) {
+            return org.springframework.http.ResponseEntity.status(500).body("Failed to delete room type: " + e.getMessage());
+        }
     }
 
     // Utility method to validate room type fields for add and update
