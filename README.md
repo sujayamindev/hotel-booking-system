@@ -22,13 +22,13 @@
 ## 📋 Table of Contents
 - [About The Project](#-about-the-project)
 - [Features](#-features)
-- [Architecture](#-architecture)
+- [Architecture](#%EF%B8%8F-architecture)
 - [Tech Stack](#️-tech-stack)
 - [Getting Started](#-getting-started)
 - [Project Structure](#-project-structure)
 - [API Documentation](#-api-documentation)
-- [Database Schema](#-database-schema)
-- [Deployment](#-deployment)
+- [Database Schema](#%EF%B8%8F-database-schema)
+- [Deployment](#%EF%B8%8F-deployment)
 - [Security](#-security)
 
 ---
@@ -185,7 +185,7 @@ This project follows a **microservices architecture** pattern with the following
 
 #### 1️⃣ Clone the Repository
 ```bash
-git clone https://github.com/yourusername/hotel-booking-system.git
+git clone https://github.com/sujayamindev/hotel-booking-system.git
 cd hotel-booking-system
 ```
 
