@@ -8,6 +8,8 @@
 
 # Directories
 BASE_DIR=~/hotel-booking-system
+# Load DB_PASSWORD / JWT_SECRET for the prod profile
+set -a; [ -f "$BASE_DIR/.env" ] && . "$BASE_DIR/.env"; set +a
 DEPLOY_DIR=~/hotel-booking-system/deploy
 FRONTEND_DIR=$BASE_DIR/frontend
 

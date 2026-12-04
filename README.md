@@ -206,17 +206,22 @@ FLUSH PRIVILEGES;
 
 #### 3️⃣ Configure Backend Services
 
-Update `application.properties` in each service (`user-service`, `room-service`, `booking-service`, `payment-service`):
+Secrets are not stored in the repo. Copy the example env file and fill it in:
+
+```bash
+cp .env.example .env
+# Edit .env: set DB_PASSWORD (your MySQL password) and JWT_SECRET (32+ random characters,
+# e.g. `openssl rand -base64 48`)
+```
+
+Each service reads `../.env` automatically (`spring.config.import`), so `./mvnw spring-boot:run` from a
+service folder picks up `DB_PASSWORD` and `JWT_SECRET`. You can also export them as environment variables
+instead. Database URL and username are in each service's `application.properties`:
 
 ```properties
-# Database Configuration
-spring.datasource.url=jdbc:mysql://localhost:3306/hotel_booking_db
-spring.datasource.username=your_username
-spring.datasource.password=your_password
-
-# JPA Configuration
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
+spring.datasource.url=jdbc:mysql://localhost:3306/user_db
+spring.datasource.username=root
+spring.datasource.password=${DB_PASSWORD}
 ```
 
 Update API Gateway configuration in `api-gateway/src/main/resources/application.properties`:
@@ -253,7 +258,14 @@ cd api-gateway
 ./mvnw spring-boot:run
 ```
 
-Or use the deployment scripts:
+Or run everything with Docker (reads `MYSQL_ROOT_PASSWORD` and `JWT_SECRET` from `.env`):
+
+```bash
+cp .env.example .env   # then edit it
+docker compose up -d --build
+```
+
+Or use the deployment scripts (they load `.env` from the repo root):
 
 ```bash
 # Start all services
@@ -642,14 +654,16 @@ npm run test
 ## 📝 Environment Variables
 
 ### Backend Services
+Set in `.env` (see `.env.example`): `DB_PASSWORD`, `JWT_SECRET`, and `MYSQL_ROOT_PASSWORD` for Docker.
+
 ```properties
 # Database
 spring.datasource.url=jdbc:mysql://localhost:3306/hotel_booking_db
 spring.datasource.username=your_username
-spring.datasource.password=your_password
+spring.datasource.password=${DB_PASSWORD}
 
 # JWT
-jwt.secret=your_secret_key
+jwt.secret=${JWT_SECRET}
 jwt.expiration=86400000
 
 # Server

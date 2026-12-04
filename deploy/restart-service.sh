@@ -7,6 +7,8 @@
 # Usage: ./restart-service.sh <service-name>
 
 BASE_DIR=~/hotel-booking-system
+# Load DB_PASSWORD / JWT_SECRET for the prod profile
+set -a; [ -f "$BASE_DIR/.env" ] && . "$BASE_DIR/.env"; set +a
 DEPLOY_DIR=~/hotel-booking-system/deploy
 
 # Colors for output
