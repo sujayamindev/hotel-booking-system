@@ -20,7 +20,6 @@ const BookingSuccessPage = () => {
 
   const booking = bookingResponse?.booking;
   const payment = bookingResponse?.payment;
-  const bookedRoom = bookingResponse?.room;
 
   return (
     <Box
@@ -67,9 +66,6 @@ const BookingSuccessPage = () => {
             <Box display="flex" alignItems="center" gap={1} mb={0.5}>
               <MeetingRoomIcon color="primary" fontSize="small" />
               <Typography variant="body2">{room?.type}</Typography>
-              {bookedRoom?.roomNumber && (
-                <Typography variant="body2" color="text.secondary" ml={1}>Room Number: {bookedRoom.roomNumber}</Typography>
-              )}
             </Box>
           </Box>
           <Divider sx={{ my: 2 }} />

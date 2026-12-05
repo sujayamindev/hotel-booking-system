@@ -27,7 +27,7 @@ export const getBookingCount = async (roomTypeId, checkIn, checkOut) => {
   }
 };
 
-export const createBooking = async (userId, hotelId, roomTypeId, checkIn, checkOut, guests, cardHolderName, price) => {
+export const createBooking = async (userId, hotelId, roomTypeId, checkIn, checkOut, guests, cardHolderName) => {
   try {
     const response = await axios.post(API_CONFIG.GATEWAY.CREATE_BOOKING, {
       userId,
@@ -36,8 +36,7 @@ export const createBooking = async (userId, hotelId, roomTypeId, checkIn, checkO
       checkIn,
       checkOut,
       guests,
-      cardHolderName,
-      price // Pass price to backend
+      cardHolderName
     }, {
       headers: getAuthHeaders()
     });
