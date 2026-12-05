@@ -16,7 +16,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -37,7 +36,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public static final String USER_ID_HEADER = "X-Auth-User-Id";
     public static final String USER_TYPE_HEADER = "X-Auth-User-Type";
 
-    private static final Pattern USER_BY_ID = Pattern.compile("^/api/user-service/users/(\\d+)/?$");
+    private static final String USERS_PREFIX = "/api/user-service/users/";
     private static final Pattern MULTIPLE_SLASHES = Pattern.compile("/{2,}");
 
     @Autowired
@@ -94,10 +93,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 writeError(response, HttpServletResponse.SC_FORBIDDEN, "Admin access required");
                 return;
             }
-            Matcher ownUser = USER_BY_ID.matcher(path);
-            if (ownUser.matches() && !admin && !String.valueOf(userId).equals(ownUser.group(1))) {
-                writeError(response, HttpServletResponse.SC_FORBIDDEN, "You can only access your own account");
-                return;
+            // Fail closed: below /users/, a non-admin may only use their own canonical id (no "+7", "07", extra segments)
+            if (!admin && path.startsWith(USERS_PREFIX)) {
+                String own = USERS_PREFIX + userId;
+                if (!path.equals(own) && !path.equals(own + "/")) {
+                    writeError(response, HttpServletResponse.SC_FORBIDDEN, "You can only access your own account");
+                    return;
+                }
             }
         }
 

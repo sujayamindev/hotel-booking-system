@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.regex.Pattern;
@@ -43,8 +42,19 @@ public class UserController {
      * @return List of all users
      */
     @GetMapping("/users")
-    public List<User> getAllUsers() {
-        return userService.getAllUsers();
+    public ResponseEntity<?> getAllUsers(@RequestHeader(value = "X-Auth-User-Type", required = false) String callerType) {
+        if (!"admin".equalsIgnoreCase(callerType)) {
+            return ResponseEntity.status(403).body("Admin access required");
+        }
+        return ResponseEntity.ok(userService.getAllUsers());
+    }
+
+    /**
+     * True when the gateway-verified caller is an admin or the owner of the account.
+     * X-Auth-User-Id / X-Auth-User-Type are set by the API gateway from the JWT; it removes any client-supplied values.
+     */
+    private boolean isOwnerOrAdmin(int userId, String callerId, String callerType) {
+        return "admin".equalsIgnoreCase(callerType) || String.valueOf(userId).equals(callerId);
     }
 
     /**
@@ -209,7 +219,11 @@ public class UserController {
      */
     @PutMapping("/users/{userId}")
     public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody String userJson,
+                                        @RequestHeader(value = "X-Auth-User-Id", required = false) String callerId,
                                         @RequestHeader(value = "X-Auth-User-Type", required = false) String callerType) {
+        if (!isOwnerOrAdmin(userId, callerId, callerType)) {
+            return ResponseEntity.status(403).body("You can only update your own account");
+        }
         try {
             JsonNode node = objectMapper.readTree(userJson);
             String[] requiredFields = {"firstName", "lastName", "email", "phoneNumber", "address1", "city", "state", "postalCode", "country", "userType"};
@@ -246,7 +260,11 @@ public class UserController {
      * @return ResponseEntity from userService.deleteUser()
      */
     @DeleteMapping("/users/{userId}")
-    public ResponseEntity<?> deleteUser(@PathVariable int userId) {
+    public ResponseEntity<?> deleteUser(@PathVariable int userId,
+                                        @RequestHeader(value = "X-Auth-User-Type", required = false) String callerType) {
+        if (!"admin".equalsIgnoreCase(callerType)) {
+            return ResponseEntity.status(403).body("Admin access required");
+        }
         return userService.deleteUser(userId);
     }
 
@@ -257,7 +275,12 @@ public class UserController {
      * @return ResponseEntity with user data if found, 404 error otherwise
      */
     @GetMapping("/users/{userId}")
-    public ResponseEntity<?> getUserById(@PathVariable int userId) {
+    public ResponseEntity<?> getUserById(@PathVariable int userId,
+                                         @RequestHeader(value = "X-Auth-User-Id", required = false) String callerId,
+                                         @RequestHeader(value = "X-Auth-User-Type", required = false) String callerType) {
+        if (!isOwnerOrAdmin(userId, callerId, callerType)) {
+            return ResponseEntity.status(403).body("You can only view your own account");
+        }
         User user = userService.getUserById(userId);
         if (user != null) {
             return ResponseEntity.ok(user);
