@@ -68,8 +68,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
+        boolean adminOnly = isAdminPath(path, method);
+
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            if (isProtectedPath(path)) {
+            if (adminOnly || isProtectedPath(path)) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType("application/json");
                 response.getWriter().write("{\"error\": \"No authentication token provided\"}");
@@ -83,9 +85,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             if (jwtUtil.validateToken(token)) {
+                String userType = jwtUtil.extractUserType(token);
+                if (adminOnly && !"admin".equalsIgnoreCase(userType)) {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"error\": \"Admin access required\"}");
+                    return;
+                }
                 request.setAttribute("userId", jwtUtil.extractUserId(token));
                 request.setAttribute("userEmail", jwtUtil.extractEmail(token));
-                request.setAttribute("userType", jwtUtil.extractUserType(token));
+                request.setAttribute("userType", userType);
                 filterChain.doFilter(request, response);
             } else {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -137,6 +146,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                path.startsWith("/api/user-service/me") ||
                path.startsWith("/api/user-service/users") ||
                path.startsWith("/api/room-types/manage");
+    }
+
+    /**
+     * Checks if the request changes hotels, room types or rooms, which only admins may do.
+     * Reads (GET) stay public; the gateway's own booking flow calls room-service directly
+     * and does not pass through this filter.
+     *
+     * @param path Request URI path
+     * @param method HTTP method
+     * @return true if the caller must be an admin
+     */
+    private boolean isAdminPath(String path, String method) {
+        if (path.startsWith("/api/room-types/manage")) {
+            return true;
+        }
+        return path.startsWith("/api/room-service/") && !"GET".equalsIgnoreCase(method);
     }
 
     /**
