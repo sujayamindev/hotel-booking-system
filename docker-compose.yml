@@ -1,11 +1,12 @@
+# Only the frontend (5173) and the API gateway (8086) are published on the host.
+# MySQL and the four services are reachable only inside the compose network, so every
+# request has to pass the gateway's authentication.
 services:
   mysql-db:
     image: mysql:8.0
     container_name: hbs-mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
-    ports:
-      - "3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./mysql-init:/docker-entrypoint-initdb.d
@@ -39,8 +40,6 @@ services:
   user-service:
     build: ./user-service
     container_name: hbs-user-service
-    ports:
-      - "8081:8081"
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/user_db?useSSL=false&allowPublicKeyRetrieval=true
       - SPRING_DATASOURCE_USERNAME=root
@@ -55,8 +54,6 @@ services:
   room-service:
     build: ./room-service
     container_name: hbs-room-service
-    ports:
-      - "8082:8082"
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/room_db?useSSL=false&allowPublicKeyRetrieval=true
       - SPRING_DATASOURCE_USERNAME=root
@@ -70,8 +67,6 @@ services:
   booking-service:
     build: ./booking-service
     container_name: hbs-booking-service
-    ports:
-      - "8083:8083"
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/booking_db?useSSL=false&allowPublicKeyRetrieval=true
       - SPRING_DATASOURCE_USERNAME=root
@@ -85,8 +80,6 @@ services:
   payment-service:
     build: ./payment-service
     container_name: hbs-payment-service
-    ports:
-      - "8084:8084"
     environment:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/payment_db?useSSL=false&allowPublicKeyRetrieval=true
       - SPRING_DATASOURCE_USERNAME=root

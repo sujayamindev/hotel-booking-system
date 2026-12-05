@@ -175,7 +175,8 @@ public class UserController {
      * @return ResponseEntity with created user data if successful, validation error otherwise
      */
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(@RequestBody String userJson) {
+    public ResponseEntity<?> signup(@RequestBody String userJson,
+                                    @RequestHeader(value = "X-Auth-User-Type", required = false) String callerType) {
         try {
             JsonNode node = objectMapper.readTree(userJson);
             String[] requiredFields = {"firstName", "lastName", "email", "password", "phoneNumber", "address1", "city", "state", "postalCode", "country"};
@@ -185,6 +186,10 @@ public class UserController {
                 }
             }
             User user = objectMapper.treeToValue(node, User.class);
+            // Only an admin (identified by the gateway) may choose the account type; everyone else signs up as a guest
+            if (!"admin".equalsIgnoreCase(callerType)) {
+                user.setUserType("guest");
+            }
             String validationError = validateUserFields(user, false);
             if (validationError != null) {
                 return ResponseEntity.badRequest().body(validationError);
@@ -203,7 +208,8 @@ public class UserController {
      * @return ResponseEntity with updated user data if successful, validation error otherwise
      */
     @PutMapping("/users/{userId}")
-    public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody String userJson) {
+    public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody String userJson,
+                                        @RequestHeader(value = "X-Auth-User-Type", required = false) String callerType) {
         try {
             JsonNode node = objectMapper.readTree(userJson);
             String[] requiredFields = {"firstName", "lastName", "email", "phoneNumber", "address1", "city", "state", "postalCode", "country", "userType"};
@@ -218,6 +224,10 @@ public class UserController {
                 return ResponseEntity.badRequest().body(validationError);
             }
             User existingUser = userService.getUserById(userId);
+            // Only an admin may change an account's type; for anyone else keep the stored value
+            if (existingUser != null && !"admin".equalsIgnoreCase(callerType)) {
+                user.setUserType(existingUser.getUserType());
+            }
             if (existingUser != null && user.getEmail() != null && !user.getEmail().equals(existingUser.getEmail())) {
                 if (userRepository.existsByEmail(user.getEmail())) {
                     return ResponseEntity.badRequest().body("Email already exists");

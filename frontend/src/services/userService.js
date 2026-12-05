@@ -88,9 +88,10 @@ export const getAllUsers = async () => {
   }
 };
 
+// Admin dashboard: sends the admin's token so the chosen account type (admin/guest) is honoured
 export const createUser = async (user) => {
   try {
-    const response = await publicApi.post('/signup', user);
+    const response = await api.post('/signup', user);
     return response.data;
   } catch (error) {
     if (error.response && error.response.data) {

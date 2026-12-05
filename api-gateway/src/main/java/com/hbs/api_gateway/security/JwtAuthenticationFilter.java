@@ -3,177 +3,216 @@ package com.hbs.api_gateway.security;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Arrays;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+/**
+ * Authenticates and authorises every request that reaches the gateway.
+ *
+ * Access rules:
+ * - Public: login, signup, GET of hotels / room types / rooms / room availability, health checks.
+ * - Admin only: any change to hotels, room types or rooms, room-type management, listing or deleting users.
+ * - Owner or admin: reading or updating a single user (/api/user-service/users/{id}).
+ * - Signed in: everything else under /api.
+ *
+ * The caller's verified identity is passed to the services in X-Auth-User-Id and X-Auth-User-Type.
+ * Any client-supplied values for those headers are removed first, so services can trust them.
+ */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    public static final String USER_ID_HEADER = "X-Auth-User-Id";
+    public static final String USER_TYPE_HEADER = "X-Auth-User-Type";
+
+    private static final Pattern USER_BY_ID = Pattern.compile("^/api/user-service/users/(\\d+)/?$");
+    private static final Pattern MULTIPLE_SLASHES = Pattern.compile("/{2,}");
 
     @Autowired
     private JwtUtil jwtUtil;
 
-    /**
-     * Public paths that don't require JWT authentication
-     */
-    private static final List<String> PUBLIC_PATHS = Arrays.asList(
-            "/api/user-service/login",
-            "/api/user-service/signup",
-            "/api/room-service/hotels",
-            "/api/room-service/room-types",
-            "/api/room-availability",
-            "/actuator/health",
-            "/actuator/info"
-    );
-
-    /**
-     * Paths that should be completely excluded from this filter
-     */
-    private static final List<String> EXCLUDED_PATHS = Arrays.asList(
-            "/api/user-service/login",
-            "/api/user-service/signup"
-    );
-
-    /**
-     * Filters incoming HTTP requests to validate JWT tokens
-     * Public paths and OPTIONS requests are allowed without authentication
-     * 
-     * @param request HTTP request
-     * @param response HTTP response
-     * @param filterChain Filter chain to continue processing
-     * @throws ServletException if servlet error occurs
-     * @throws IOException if I/O error occurs
-     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        String path = request.getRequestURI();
-        String method = request.getMethod();
+        // Reject paths that could be read differently here and by the router
+        if (isSuspiciousUri(request.getRequestURI())) {
+            writeError(response, HttpServletResponse.SC_BAD_REQUEST, "Invalid request path");
+            return;
+        }
 
-        if ("OPTIONS".equalsIgnoreCase(method)) {
+        String path = normalizedPath(request);
+        String method = request.getMethod().toUpperCase(Locale.ROOT);
+
+        if ("OPTIONS".equals(method)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        if (isPublicPath(path, method)) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
+        // Identify the caller, if a token was sent
+        Integer userId = null;
+        String userType = null;
         String authHeader = request.getHeader("Authorization");
-
-        boolean adminOnly = isAdminPath(path, method);
-
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            if (adminOnly || isProtectedPath(path)) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType("application/json");
-                response.getWriter().write("{\"error\": \"No authentication token provided\"}");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            boolean valid;
+            try {
+                valid = jwtUtil.validateToken(token);
+                if (valid) {
+                    userId = jwtUtil.extractUserId(token);
+                    userType = jwtUtil.extractUserType(token);
+                }
+            } catch (Exception e) {
+                valid = false;
+            }
+            if (!valid) {
+                writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired token");
                 return;
             }
-            filterChain.doFilter(request, response);
-            return;
         }
+        boolean signedIn = userId != null;
+        boolean admin = signedIn && "admin".equalsIgnoreCase(userType);
 
-        String token = authHeader.substring(7);
-
-        try {
-            if (jwtUtil.validateToken(token)) {
-                String userType = jwtUtil.extractUserType(token);
-                if (adminOnly && !"admin".equalsIgnoreCase(userType)) {
-                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                    response.setContentType("application/json");
-                    response.getWriter().write("{\"error\": \"Admin access required\"}");
-                    return;
-                }
-                request.setAttribute("userId", jwtUtil.extractUserId(token));
-                request.setAttribute("userEmail", jwtUtil.extractEmail(token));
-                request.setAttribute("userType", userType);
-                filterChain.doFilter(request, response);
-            } else {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType("application/json");
-                response.getWriter().write("{\"error\": \"Invalid or expired token\"}");
+        if (!isPublic(path, method)) {
+            if (!signedIn) {
+                writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "No authentication token provided");
+                return;
             }
-        } catch (Exception e) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.getWriter().write("{\"error\": \"Token validation failed\"}");
+            if (isAdminOnly(path, method) && !admin) {
+                writeError(response, HttpServletResponse.SC_FORBIDDEN, "Admin access required");
+                return;
+            }
+            Matcher ownUser = USER_BY_ID.matcher(path);
+            if (ownUser.matches() && !admin && !String.valueOf(userId).equals(ownUser.group(1))) {
+                writeError(response, HttpServletResponse.SC_FORBIDDEN, "You can only access your own account");
+                return;
+            }
         }
+
+        if (signedIn) {
+            request.setAttribute("userId", userId);
+            request.setAttribute("userType", userType);
+        }
+        // Errors thrown further down (by controllers or proxied services) are not token problems,
+        // so they are not caught here.
+        filterChain.doFilter(new TrustedHeadersRequest(request, userId, signedIn ? userType : null), response);
+    }
+
+    /** Paths anyone may call without a token. */
+    private boolean isPublic(String path, String method) {
+        if (path.equals("/api/user-service/login") || path.equals("/api/user-service/signup")
+                || path.equals("/api/user-service/logout") || path.equals("/api/user-service/validate-token")) {
+            return true;
+        }
+        if (path.startsWith("/actuator/")) {
+            return true;
+        }
+        if ("GET".equals(method)) {
+            return path.startsWith("/api/room-service/") || path.equals("/api/room-availability");
+        }
+        return !path.startsWith("/api/");
+    }
+
+    /** Paths only admins may call. */
+    private boolean isAdminOnly(String path, String method) {
+        if (path.startsWith("/api/room-types/manage")) {
+            return true;
+        }
+        if (path.startsWith("/api/room-service/") && !"GET".equals(method)) {
+            return true;
+        }
+        if (path.equals("/api/user-service/users") || path.equals("/api/user-service/users/")) {
+            return true;
+        }
+        return path.startsWith("/api/user-service/users/") && "DELETE".equals(method);
     }
 
     /**
-     * Checks if the request path is public and doesn't require authentication
-     * 
-     * @param path Request URI path
-     * @param method HTTP method (GET, POST, etc.)
-     * @return true if path is public, false otherwise
+     * The decoded, dot-segment-free path the router works with, with repeated slashes collapsed.
      */
-    private boolean isPublicPath(String path, String method) {
-        if ("GET".equalsIgnoreCase(method)) {
-            if (path.startsWith("/api/room-service/hotels") ||
-                path.startsWith("/api/room-service/room-types") ||
-                path.equals("/api/room-availability")) {
-                return true;
-            }
+    private String normalizedPath(HttpServletRequest request) {
+        String path = request.getServletPath() + (request.getPathInfo() != null ? request.getPathInfo() : "");
+        if (path.isEmpty()) {
+            path = request.getRequestURI().substring(request.getContextPath().length());
         }
+        return MULTIPLE_SLASHES.matcher(path).replaceAll("/");
+    }
 
-        for (String publicPath : EXCLUDED_PATHS) {
-            if (path.equals(publicPath) || path.startsWith(publicPath)) {
-                return true;
-            }
-        }
+    /** Matrix parameters, encoded slashes/dots/backslashes, dot segments and empty segments are refused. */
+    private boolean isSuspiciousUri(String rawUri) {
+        String uri = rawUri.toLowerCase(Locale.ROOT);
+        return uri.contains(";") || uri.contains("//") || uri.contains("\\") || uri.contains("/./") || uri.contains("/../")
+                || uri.endsWith("/.") || uri.endsWith("/..")
+                || uri.contains("%2f") || uri.contains("%2e") || uri.contains("%5c") || uri.contains("%3b");
+    }
 
+    private void writeError(HttpServletResponse response, int status, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        response.getWriter().write("{\"error\": \"" + message + "\"}");
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
         return false;
     }
 
     /**
-     * Checks if the request path requires JWT authentication
-     * 
-     * @param path Request URI path
-     * @return true if path requires authentication, false otherwise
+     * Drops any client-supplied identity headers and adds the verified ones.
      */
-    private boolean isProtectedPath(String path) {
-        return path.startsWith("/api/create-booking") ||
-               path.startsWith("/api/booking-service/bookings") ||
-               path.startsWith("/api/payment-service") ||
-               path.startsWith("/api/user-service/me") ||
-               path.startsWith("/api/user-service/users") ||
-               path.startsWith("/api/room-types/manage");
-    }
+    private static final class TrustedHeadersRequest extends HttpServletRequestWrapper {
+        private final Map<String, String> trusted = new LinkedHashMap<>();
 
-    /**
-     * Checks if the request changes hotels, room types or rooms, which only admins may do.
-     * Reads (GET) stay public; the gateway's own booking flow calls room-service directly
-     * and does not pass through this filter.
-     *
-     * @param path Request URI path
-     * @param method HTTP method
-     * @return true if the caller must be an admin
-     */
-    private boolean isAdminPath(String path, String method) {
-        if (path.startsWith("/api/room-types/manage")) {
-            return true;
+        TrustedHeadersRequest(HttpServletRequest request, Integer userId, String userType) {
+            super(request);
+            if (userId != null) {
+                trusted.put(USER_ID_HEADER, String.valueOf(userId));
+            }
+            if (userType != null) {
+                trusted.put(USER_TYPE_HEADER, userType);
+            }
         }
-        return path.startsWith("/api/room-service/") && !"GET".equalsIgnoreCase(method);
-    }
 
-    /**
-     * Determines if this filter should not be applied to the request
-     * 
-     * @param request HTTP request
-     * @return true if filter should be skipped, false otherwise
-     */
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return path.equals("/api/user-service/login") || 
-               path.equals("/api/user-service/signup");
+        private static boolean isIdentityHeader(String name) {
+            return USER_ID_HEADER.equalsIgnoreCase(name) || USER_TYPE_HEADER.equalsIgnoreCase(name);
+        }
+
+        @Override
+        public String getHeader(String name) {
+            if (isIdentityHeader(name)) {
+                return trusted.entrySet().stream().filter(e -> e.getKey().equalsIgnoreCase(name))
+                        .map(Map.Entry::getValue).findFirst().orElse(null);
+            }
+            return super.getHeader(name);
+        }
+
+        @Override
+        public Enumeration<String> getHeaders(String name) {
+            if (isIdentityHeader(name)) {
+                String value = getHeader(name);
+                return value == null ? Collections.emptyEnumeration() : Collections.enumeration(List.of(value));
+            }
+            return super.getHeaders(name);
+        }
+
+        @Override
+        public Enumeration<String> getHeaderNames() {
+            List<String> names = Collections.list(super.getHeaderNames()).stream()
+                    .filter(n -> !isIdentityHeader(n)).collect(java.util.stream.Collectors.toList());
+            names.addAll(trusted.keySet());
+            return Collections.enumeration(names);
+        }
     }
 }
