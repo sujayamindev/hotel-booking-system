@@ -1,688 +1,297 @@
-<p align="center">
-  <h1 align="center">🏨 Hotel Booking System</h1>
-  <p align="center">
-    A full-stack hotel booking platform with microservices architecture
-    <br />
-    <a href="#features"><strong>Explore Features »</strong></a>
-    <br />
-    <br />
-    <img src="https://img.shields.io/badge/Spring%20Boot-3.2+-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.2+"/>
-    <img src="https://img.shields.io/badge/React-18.0+-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 18"/>
-    <img src="https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL"/>
-    <img src="https://img.shields.io/badge/Material%20UI-5.0+-007FFF?style=flat-square&logo=mui&logoColor=white" alt="Material-UI"/>
-    <img src="https://img.shields.io/badge/Oracle%20Cloud-Ready-F80000?style=flat-square&logo=oracle&logoColor=white" alt="Oracle Cloud"/>
-  </p>
-  <p align="center">
-    <strong>🔗 <a href="http://168.138.169.184" target="_blank">Live Demo</a></strong>
-  </p>
-</p>
+# Sapphire Hotels: Hotel Booking System
 
----
+A full-stack hotel booking app built as four Spring Boot microservices behind a Spring Cloud Gateway, with a React and Material UI frontend. Guests search hotels and book rooms; admins manage hotels, room types, rooms, users, bookings and payments from a dashboard.
 
-## 📋 Table of Contents
-- [About The Project](#-about-the-project)
-- [Features](#-features)
-- [Architecture](#%EF%B8%8F-architecture)
-- [Tech Stack](#️-tech-stack)
-- [Getting Started](#-getting-started)
-- [Project Structure](#-project-structure)
-- [API Documentation](#-api-documentation)
-- [Database Schema](#%EF%B8%8F-database-schema)
-- [Deployment](#%EF%B8%8F-deployment)
-- [Security](#-security)
+![Java 17](https://img.shields.io/badge/Java-17-007396?style=flat-square&logo=openjdk&logoColor=white) ![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?style=flat-square&logo=springboot&logoColor=white) ![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black) ![MUI 7](https://img.shields.io/badge/MUI-7-007FFF?style=flat-square&logo=mui&logoColor=white) ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white) ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
 
----
+![Home page](docs/screenshots/home.webp)
 
-## 🎯 About The Project
+## Contents
 
-**Hotel Booking System** is a modern, scalable hotel management and booking platform built with microservices architecture. The system provides a seamless experience for customers to browse hotels, check room availability, make bookings, and process payments, while offering administrators comprehensive management tools.
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [API](#api)
+- [Data model](#data-model)
+- [Project structure](#project-structure)
+- [Deploying to a server](#deploying-to-a-server)
+- [Known limitations](#known-limitations)
 
-### Key Highlights
-- 🏗️ Microservices architecture with API Gateway
-- 🔐 Secure JWT-based authentication
-- 💳 Integrated payment processing
-- 📱 Fully responsive Material-UI interface
-- ☁️ Cloud-ready deployment (Oracle Cloud)
-- 🎨 Modern design system with consistent branding
+## Features
 
----
+**Guests**
+- Browse hotels and amenities on the home page, then search by city, dates and number of guests
+- See each room type's price for the stay, capacity, bed, size and amenities
+- Book a room through a single checkout (booking, payment and room status are handled in one gateway call)
+- Sign up, log in, and see past and upcoming bookings on the profile page
+- Responsive layout from phones to large desktops
 
-## ✨ Features
+**Admins**
+- Dashboard with totals (users, hotels, rooms, bookings, revenue), a room status chart and monthly bookings
+- Add, edit and delete hotels, room types, users and bookings; rooms are created from each room type's room count
+- Review rooms and payments
+- Filter any table by a chosen column
 
-### 👨‍💼 Admin Features
-| Feature | Description |
-|---------|-------------|
-| **🏨 Hotel Management** | Full CRUD operations for managing hotels |
-| **🛏️ Room Type Management** | Create, update, and delete room types with pricing |
-| **🗂️ Room Management** | Manage individual rooms and availability |
-| **📊 Booking Overview** | View and manage all customer bookings |
-| **🖼️ Image Management** | Upload and manage hotel and room images |
-| **🔍 Search & Filter** | Advanced filtering by hotel, room type, and date |
+**Security**
+- JWT authentication issued by user-service and checked at the gateway
+- Passwords hashed with BCrypt
+- Secrets (database password, JWT key) come from `.env` and environment variables, never from the repository
 
-### 🛍️ Customer Features
-| Feature | Description |
-|---------|-------------|
-| **🔍 Browse Hotels** | View all available hotels with detailed information |
-| **📅 Room Search** | Search rooms by check-in/out dates and guest count |
-| **🛏️ Room Details** | View comprehensive room information and amenities |
-| **💳 Secure Booking** | Complete booking flow with payment integration |
-| **👤 User Profile** | Manage personal information and view booking history |
-| **🔑 Password Management** | Secure password change functionality |
-| **📱 Responsive Design** | Optimized for desktop, tablet, and mobile devices |
+## Screenshots
 
-### 🔒 Security Features
-| Feature | Description |
-|---------|-------------|
-| **🔐 JWT Authentication** | Secure token-based authentication |
-| **🛡️ Role-Based Access** | Separate permissions for customers and admins |
-| **🔒 Password Encryption** | BCrypt hashing for password storage |
-| **🌐 CORS Protection** | Configured CORS policies for API security |
-| **📁 Environment Variables** | Secure credential management |
+| Hotels | Rooms for a stay |
+|---|---|
+| ![Hotels section](docs/screenshots/hotels.webp) | ![Rooms page](docs/screenshots/rooms.webp) |
 
----
+| Admin dashboard | Mobile |
+|---|---|
+| ![Admin dashboard](docs/screenshots/dashboard.webp) | <img src="docs/screenshots/mobile.webp" alt="Home page on a phone" width="260"> |
 
-## 🏗️ Architecture
-
-This project follows a **microservices architecture** pattern with the following services:
+## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                         Frontend                            │
-│                    (React + Material-UI)                    │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
-┌─────────────────────────────────────────────────────────────┐
-│                      API Gateway                            │
-│                   (Spring Cloud Gateway)                    │
-│                    Port: 8080                               │
-└─────┬──────────┬──────────┬──────────┬────────────────┬─────┘
-      │          │          │          │                │
-      ▼          ▼          ▼          ▼                ▼
-┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐
-│  User    │ │  Room    │ │ Booking  │ │ Payment  │ │  MySQL   │
-│ Service  │ │ Service  │ │ Service  │ │ Service  │ │ Database │
-│ Port:8081│ │ Port:8082│ │ Port:8083│ │ Port:8084│ │ Port:3306│
-└──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘
+                 React frontend (Vite, MUI)
+                            |
+                            v
+          API Gateway (Spring Cloud Gateway, :8080)
+   routes /api/<service>/** and checks JWTs; also hosts
+   create-booking, room-availability and room-type
+   orchestration endpoints
+        |             |              |              |
+        v             v              v              v
+  user-service   room-service  booking-service  payment-service
+     :8081          :8082          :8083            :8084
+        |             |              |              |
+     user_db       room_db       booking_db      payment_db     (MySQL 8)
 ```
 
-### Service Responsibilities
+| Service | Responsibility | Database |
+|---|---|---|
+| `api-gateway` | Routing, JWT check, CORS, cross-service endpoints (book a room, room availability, manage room types) | none |
+| `user-service` | Sign up, log in, JWT issuing, user CRUD | `user_db` |
+| `room-service` | Hotels, room types, rooms, amenities | `room_db` |
+| `booking-service` | Bookings and availability by date range | `booking_db` |
+| `payment-service` | Payment records (mock: every payment is stored as `PAID`) | `payment_db` |
 
-- **API Gateway**: Routes requests, handles CORS, and provides a unified entry point
-- **User Service**: Authentication, user management, and profile operations
-- **Room Service**: Hotel, room type, and room management
-- **Booking Service**: Booking creation, retrieval, and management
-- **Payment Service**: Payment processing and transaction management
+The gateway strips the first two path segments before forwarding, so `/api/room-service/hotels` reaches room-service as `/hotels`. Each service owns its database; Hibernate creates and updates the tables (`ddl-auto=update`).
 
----
+## Tech stack
 
-## 🛠️ Tech Stack
+| Area | Tools |
+|---|---|
+| Backend | Java 17, Spring Boot 3.5, Spring Cloud Gateway (WebMVC), Spring Data JPA, jjwt 0.12, BCrypt, Maven wrapper |
+| Frontend | React 19, Vite 6, MUI 7, MUI X Date Pickers, React Router 7, Axios, Recharts, Day.js |
+| Data | MySQL 8 |
+| Running | Docker Compose, or plain `mvnw` and `npm`; shell scripts in `deploy/` for a Linux server |
 
-### Backend
-<table>
-<tr>
-<td align="center" width="96">
-<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" width="48" height="48" alt="Spring Boot" />
-<br>Spring Boot 3.2+
-</td>
-<td align="center" width="96">
-<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" width="48" height="48" alt="Java" />
-<br>Java 17+
-</td>
-<td align="center" width="96">
-<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" width="48" height="48" alt="MySQL" />
-<br>MySQL 8.0
-</td>
-<td align="center" width="96">
-<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/maven/maven-original.svg" width="48" height="48" alt="Maven" />
-<br>Maven
-</td>
-</tr>
-</table>
+## Getting started
 
-### Frontend
-<table>
-<tr>
-<td align="center" width="96">
-<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" width="48" height="48" alt="React" />
-<br>React 18
-</td>
-<td align="center" width="96">
-<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/materialui/materialui-original.svg" width="48" height="48" alt="Material-UI" />
-<br>Material-UI 5
-</td>
-<td align="center" width="96">
-<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" width="48" height="48" alt="JavaScript" />
-<br>JavaScript ES6+
-</td>
-<td align="center" width="96">
-<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg" width="48" height="48" alt="Vite" />
-<br>Vite
-</td>
-</tr>
-</table>
-
-### Additional Technologies
-- **Authentication:** JWT (JSON Web Tokens)
-- **API Communication:** Axios, REST APIs
-- **Routing:** React Router v6
-- **State Management:** React Hooks
-- **Build Tool:** Maven (Backend), Vite (Frontend)
-- **Deployment:** Oracle Cloud Infrastructure, Nginx
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- **Java Development Kit (JDK) 17+**
-- **Node.js 18+ and npm**
-- **MySQL Server 8.0+**
-- **Maven 3.8+**
-- **Git**
-
-### Installation
-
-#### 1️⃣ Clone the Repository
-```bash
-git clone https://github.com/sujayamindev/hotel-booking-system.git
-cd hotel-booking-system
-```
-
-#### 2️⃣ Database Setup
-
-```bash
-# Login to MySQL
-mysql -u root -p
-
-# Create database
-CREATE DATABASE hotel_booking_db;
-
-# Create user (optional)
-CREATE USER 'hbs_user'@'localhost' IDENTIFIED BY 'your_password';
-GRANT ALL PRIVILEGES ON hotel_booking_db.* TO 'hbs_user'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-#### 3️⃣ Configure Backend Services
-
-Secrets are not stored in the repo. Copy the example env file and fill it in:
+Both options need a `.env` file in the repository root:
 
 ```bash
 cp .env.example .env
-# Edit .env: set DB_PASSWORD (your MySQL password) and JWT_SECRET (32+ random characters,
-# e.g. `openssl rand -base64 48`)
 ```
 
-Each service reads `../.env` automatically (`spring.config.import`), so `./mvnw spring-boot:run` from a
-service folder picks up `DB_PASSWORD` and `JWT_SECRET`. You can also export them as environment variables
-instead. Database URL and username are in each service's `application.properties`:
+Then set the values in `.env` (see [Configuration](#configuration)). For `JWT_SECRET`, use at least 32 random characters, for example the output of `openssl rand -base64 48`.
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/user_db
-spring.datasource.username=root
-spring.datasource.password=${DB_PASSWORD}
-```
+### Option A: Docker Compose
 
-Update API Gateway configuration in `api-gateway/src/main/resources/application.properties`:
-
-```properties
-# Service URLs
-user.service.url=http://localhost:8081
-room.service.url=http://localhost:8082
-booking.service.url=http://localhost:8083
-payment.service.url=http://localhost:8084
-```
-
-#### 4️⃣ Start Backend Services
+Needs Docker with the Compose plugin.
 
 ```bash
-# Start User Service
-cd user-service
-./mvnw spring-boot:run
-
-# Start Room Service (new terminal)
-cd room-service
-./mvnw spring-boot:run
-
-# Start Booking Service (new terminal)
-cd booking-service
-./mvnw spring-boot:run
-
-# Start Payment Service (new terminal)
-cd payment-service
-./mvnw spring-boot:run
-
-# Start API Gateway (new terminal)
-cd api-gateway
-./mvnw spring-boot:run
-```
-
-Or run everything with Docker (reads `MYSQL_ROOT_PASSWORD` and `JWT_SECRET` from `.env`):
-
-```bash
-cp .env.example .env   # then edit it
 docker compose up -d --build
 ```
 
-Or use the deployment scripts (they load `.env` from the repo root):
+This starts MySQL (the four databases are created by `mysql-init/init.sql`), the four services, the gateway and the frontend. The services take a minute or so to start. Once they are up, load the demo data:
 
 ```bash
-# Start all services
-cd deploy
-./start-all-services.sh
-
-# Check service status
-./check-services.sh
-
-# Stop all services
-./stop-all-services.sh
+set -a; . ./.env; set +a
+docker exec -i hbs-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < seed.sql
 ```
 
-#### 5️⃣ Configure and Start Frontend
+| URL | What |
+|---|---|
+| http://localhost:5173 | Frontend |
+| http://localhost:8086 | API gateway |
 
-```bash
-cd frontend
+Compose also publishes MySQL (3306) and each service (8081 to 8084) on the host. On a server, publish only the frontend and gateway, for example with a `docker-compose.override.yml`.
 
-# Install dependencies
-npm install
+### Option B: Run each part locally
 
-# Create .env file
-cat > .env << EOL
-VITE_API_BASE_URL=http://localhost:8080/api
-EOL
+Needs JDK 17, Node.js 20 or later, and a local MySQL 8 server.
 
-# Start development server
-npm run dev
-```
+1. Create the databases:
+   ```bash
+   mysql -u root -p < mysql-init/init.sql
+   ```
+2. Set `DB_PASSWORD` in `.env` to your MySQL root password. The services connect as `root` (see each service's `application.properties`) and read `../.env` automatically.
+3. Start each service in its own terminal, in this order: `user-service`, `room-service`, `booking-service`, `payment-service`, then `api-gateway`.
+   ```bash
+   cd user-service
+   ./mvnw spring-boot:run    # mvnw.cmd spring-boot:run on Windows
+   ```
+4. After the services have started once (so the tables exist), load the demo data:
+   ```bash
+   mysql -u root -p < seed.sql
+   ```
+5. Start the frontend. `frontend/.env.development` already points it at the gateway on `http://localhost:8080`.
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+6. Open http://localhost:5173.
 
-#### 6️⃣ Access the Application
+### Demo accounts
 
-- **Frontend**: http://localhost:5173
-- **API Gateway**: http://localhost:8080
-- **User Service**: http://localhost:8081
-- **Room Service**: http://localhost:8082
-- **Booking Service**: http://localhost:8083
-- **Payment Service**: http://localhost:8084
+`seed.sql` adds 5 hotels, 11 room types, 15 rooms, 2 bookings and these users. All of them use the password `password123`.
 
-### 🔑 Demo Credentials
+| Role | Email |
+|---|---|
+| Admin | `admin@example.com` |
+| Guest | `john.doe@example.com` |
+| Guest | `jane.smith@example.com` |
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | `admin@hotel.com` | `admin123` |
-| Customer | `customer@example.com` | `customer123` |
+## Configuration
 
----
+Values in the root `.env` file (see `.env.example`):
 
-## 📁 Project Structure
+| Variable | Used by | Purpose |
+|---|---|---|
+| `DB_PASSWORD` | Services run with `mvnw` or `java -jar` | MySQL password for `spring.datasource.password` |
+| `JWT_SECRET` | user-service, api-gateway | JWT signing key, at least 32 characters; both must use the same value |
+| `MYSQL_ROOT_PASSWORD` | Docker Compose | Root password for the MySQL container, also passed to the services |
+| `VITE_API_BASE_URL` | Docker Compose (optional) | Gateway URL baked into the frontend build; defaults to `http://localhost:8086` |
+| `CORS_ALLOWED_ORIGINS` | Docker Compose (optional) | Origin allowed to call the gateway; defaults to `http://localhost:5173` |
+
+Other settings, all with working local defaults:
+
+| Setting | Where | Default |
+|---|---|---|
+| `JWT_EXPIRATION` | user-service | `86400000` (24 hours, in ms) |
+| `SERVICES_USER_URL`, `SERVICES_ROOM_URL`, `SERVICES_BOOKING_URL`, `SERVICES_PAYMENT_URL` | api-gateway | `http://localhost:8081` to `8084` |
+| `VITE_API_BASE_URL` | `frontend/.env.development`, `frontend/.env.production` | Gateway base URL, without a trailing `/api` |
+
+Each service also has an `application-prod.properties` used with `--spring.profiles.active=prod`.
+
+## API
+
+All requests go through the gateway. Paths below are relative to the gateway (`http://localhost:8080` locally, `http://localhost:8086` with Docker).
+
+**Gateway endpoints**
+
+| Method | Path | Purpose | Token |
+|---|---|---|---|
+| POST | `/api/create-booking` | Create a booking, record the payment and mark a room booked | Yes |
+| GET | `/api/room-availability?hotelId=&checkIn=&checkOut=&guests=` | Room types with free rooms for a hotel, dates and guest count | No |
+| POST, PUT | `/api/room-types/manage`, `/api/room-types/manage/{id}` | Create or update a room type together with its rooms | Yes |
+
+**user-service** (`/api/user-service`)
+
+| Method | Path | Purpose | Token |
+|---|---|---|---|
+| POST | `/signup` | Register | No |
+| POST | `/login` | Log in; returns a JWT and the user | No |
+| POST | `/logout` | Log out | No |
+| GET | `/me` | Current user from the token | Yes |
+| GET | `/validate-token` | Check a token | No |
+| GET, PUT, DELETE | `/users`, `/users/{userId}` | User admin | Yes |
+
+**room-service** (`/api/room-service`)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/hotels` | List or create hotels |
+| GET, PUT, DELETE | `/hotels/{id}` | One hotel |
+| GET, POST | `/room-types` | List or create room types |
+| GET, PUT, DELETE | `/room-types/{id}` | One room type |
+| GET | `/room-types/hotel/{hotelId}`, `/room-types/search?hotelId=&capacity=`, `/room-types/{id}/total-rooms`, `/room-types/amenities` | Room type lookups |
+| GET, POST | `/rooms` | List or create rooms |
+| GET, PUT, DELETE | `/rooms/{id}` | One room |
+| GET | `/rooms/hotel/{hotelId}`, `/rooms/room-type/{roomTypeId}`, `/rooms/status?status=`, `/rooms/search?hotelId=&roomTypeId=&status=` | Room lookups |
+| PUT | `/rooms/updateStatus` | Change a room's status |
+
+GET requests to `/hotels` and `/room-types` are public. See [Known limitations](#known-limitations) for the write routes.
+
+**booking-service** (`/api/booking-service`, token required)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/bookings` | List or create bookings |
+| GET, PUT, DELETE | `/bookings/{id}` | One booking |
+| GET | `/bookings/user/{userId}`, `/bookings/hotel/{hotelId}`, `/bookings/availability` | Booking lookups |
+
+**payment-service** (`/api/payment-service`, token required)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/payments` | List or create payments |
+| GET, PUT, DELETE | `/payments/{id}` | One payment |
+| GET | `/payments/user/{userId}`, `/payments/booking/{bookingId}`, `/payments/status?status=` | Payment lookups |
+
+Send the token as `Authorization: Bearer <token>`.
+
+## Data model
+
+| Table (database) | Main columns |
+|---|---|
+| `users` (`user_db`) | `user_id`, first and last name, `email`, `phone_number`, address fields, `password_hash` (BCrypt), `user_type` (`admin` or `guest`) |
+| `hotels` (`room_db`) | `hotel_id`, `name`, `city`, `address`, `rating` |
+| `room_types` (`room_db`) | `room_type_id`, `hotel_id`, `type`, `capacity`, `price` (per night), `total_rooms`, `bed_type`, `room_size_sqft`, eight amenity flags (`has_ac`, `has_wifi`, ...), `view_type`, `image_url` |
+| `rooms` (`room_db`) | `room_id`, `hotel_id`, `room_type_id`, `room_number`, `status` (`AVAILABLE`, `BOOKED`, `MAINTENANCE`) |
+| `bookings` (`booking_db`) | `booking_id`, `user_id`, `hotel_id`, `room_type_id`, `check_in`, `check_out`, `guests` |
+| `payments` (`payment_db`) | `payment_id`, `booking_id`, `user_id`, `card_holder_name`, `payment_status`, `amount` |
+
+IDs across databases (for example `bookings.hotel_id`) are plain columns, not foreign keys, because each service has its own database.
+
+## Project structure
 
 ```
 hotel-booking-system/
-│
-├── 📂 api-gateway/                    # 🌐 API Gateway Service
-│   ├── 📂 src/main/
-│   │   ├── 📂 java/com/hbs/api_gateway/
-│   │   │   ├── 📄 ApiGatewayApplication.java
-│   │   │   ├── 📂 config/            # Gateway configuration
-│   │   │   └── 📂 Controller/        # Gateway controllers
-│   │   └── 📂 resources/
-│   │       ├── 📄 application.properties
-│   │       ├── 📄 application-prod.properties
-│   │       └── 📄 application-cors.properties
-│   └── 📄 pom.xml
-│
-├── 📂 user-service/                   # 👤 User Management Service
-│   ├── 📂 src/main/
-│   │   ├── 📂 java/com/hbs/user_service/
-│   │   │   ├── 📄 UserServiceApplication.java
-│   │   │   ├── 📂 controller/        # REST controllers
-│   │   │   ├── 📂 service/           # Business logic
-│   │   │   ├── 📂 repository/        # Data access layer
-│   │   │   ├── 📂 model/             # Entity models
-│   │   │   ├── 📂 dto/               # Data transfer objects
-│   │   │   └── 📂 config/            # Security & JWT config
-│   │   └── 📂 resources/
-│   │       └── 📄 application.properties
-│   └── 📄 pom.xml
-│
-├── 📂 room-service/                   # 🛏️ Room Management Service
-│   ├── 📂 src/main/
-│   │   ├── 📂 java/com/hbs/room_service/
-│   │   │   ├── 📄 RoomServiceApplication.java
-│   │   │   ├── 📂 controller/        # Hotel, RoomType, Room controllers
-│   │   │   ├── 📂 service/           # Business logic
-│   │   │   ├── 📂 repository/        # JPA repositories
-│   │   │   └── 📂 model/             # Entity models
-│   │   └── 📂 resources/
-│   │       └── 📄 application.properties
-│   └── 📄 pom.xml
-│
-├── 📂 booking-service/                # 📅 Booking Management Service
-│   ├── 📂 src/main/
-│   │   ├── 📂 java/com/hbs/booking_service/
-│   │   │   ├── 📄 BookingServiceApplication.java
-│   │   │   ├── 📂 controller/        # Booking controllers
-│   │   │   ├── 📂 service/           # Business logic
-│   │   │   ├── 📂 repository/        # Data access layer
-│   │   │   └── 📂 model/             # Entity models
-│   │   └── 📂 resources/
-│   │       └── 📄 application.properties
-│   └── 📄 pom.xml
-│
-├── 📂 payment-service/                # 💳 Payment Processing Service
-│   ├── 📂 src/main/
-│   │   ├── 📂 java/com/hbs/payment_service/
-│   │   │   ├── 📄 PaymentServiceApplication.java
-│   │   │   ├── 📂 controller/        # Payment controllers
-│   │   │   ├── 📂 service/           # Payment logic
-│   │   │   ├── 📂 repository/        # Data access layer
-│   │   │   └── 📂 model/             # Entity models
-│   │   └── 📂 resources/
-│   │       └── 📄 application.properties
-│   └── 📄 pom.xml
-│
-├── 📂 frontend/                       # ⚛️ React Frontend Application
-│   ├── 📂 public/                    # Static assets
-│   ├── 📂 src/
-│   │   ├── 📄 App.jsx                # Main application component
-│   │   ├── 📄 main.jsx               # Application entry point
-│   │   ├── 📂 components/            # Reusable components
-│   │   │   ├── 📂 layout/
-│   │   │   │   ├── 📄 Header.jsx     # Navigation header
-│   │   │   │   └── 📄 Footer.jsx     # Footer component
-│   │   │   ├── 📂 home/
-│   │   │   │   └── 📄 HeroSection.jsx
-│   │   │   └── 📂 rooms/
-│   │   │       ├── 📄 HotelHeader.jsx
-│   │   │       └── 📄 RoomCard.jsx
-│   │   ├── 📂 pages/                 # Page components
-│   │   │   ├── 📄 Home.jsx           # Homepage
-│   │   │   ├── 📄 RoomsPage.jsx      # Room browsing
-│   │   │   ├── 📄 BookingPage.jsx    # Booking flow
-│   │   │   ├── 📄 BookingSuccessPage.jsx
-│   │   │   ├── 📄 ProfilePage.jsx    # User profile
-│   │   │   ├── 📄 AdminDashboard.jsx # Admin panel
-│   │   │   ├── 📄 LoginPage.jsx      # Authentication
-│   │   │   ├── 📄 SignupPage.jsx     # Registration
-│   │   │   └── 📄 NotFoundPage.jsx   # 404 error page
-│   │   ├── 📂 services/              # API service layer
-│   │   │   ├── 📄 userService.js     # User API calls
-│   │   │   ├── 📄 roomService.js     # Room API calls
-│   │   │   ├── 📄 bookingService.js  # Booking API calls
-│   │   │   └── 📄 paymentService.js  # Payment API calls
-│   │   ├── 📂 layouts/
-│   │   │   └── 📄 MainLayout.jsx     # Main layout wrapper
-│   │   ├── 📂 theme/
-│   │   │   └── 📄 theme.js           # Material-UI theme
-│   │   └── 📂 utils/
-│   │       └── 📄 hotelImages.js     # Image utilities
-│   ├── 📄 package.json
-│   ├── 📄 vite.config.js
-│   └── 📄 eslint.config.js
-│
-├── 📂 deploy/                         # 🚀 Deployment Scripts
-│   ├── 📄 start-all-services.sh      # Start all services
-│   ├── 📄 stop-all-services.sh       # Stop all services
-│   └── 📄 check-services.sh          # Health check script
-│
-├── 📄 ORACLE_DEPLOYMENT_GUIDE.md     # ☁️ Cloud deployment guide
-└── 📄 README.md                       # 📖 This file
+├── api-gateway/         Gateway: routes, JwtAuthenticationFilter, orchestration controllers
+├── user-service/        Controller/, Service/, Data/ (entity + repository), Security/ (JWT)
+├── room-service/        Hotels, room types, rooms
+├── booking-service/     Bookings
+├── payment-service/     Payments
+├── frontend/
+│   └── src/
+│       ├── pages/       Home, Rooms, Booking, BookingSuccess, Profile, Login, Signup, AdminDashboard, NotFound
+│       ├── components/  home/ (hero and sections), layout/ (header, footer), rooms/
+│       ├── services/    Axios calls per service
+│       ├── config/api.js  Base URL and authenticated Axios instance
+│       └── theme/theme.js MUI theme
+├── deploy/              Start, stop, restart and health-check scripts for a Linux server
+├── mysql-init/init.sql  Creates the four databases
+├── seed.sql             Demo data
+├── docker-compose.yml
+└── .env.example
 ```
 
----
+## Deploying to a server
 
-## 📚 API Documentation
+The scripts in `deploy/` build and run the services as jars with the `prod` profile and serve the frontend build. They assume the repository is at `~/hotel-booking-system` and load `.env` from there.
 
-### Base URL
-```
-http://localhost:8080/api
-```
-
-### User Service Endpoints
-
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/user-service/register` | Register new user | ❌ |
-| POST | `/user-service/login` | User authentication | ❌ |
-| GET | `/user-service/profile` | Get user profile | ✅ |
-| PUT | `/user-service/profile` | Update user profile | ✅ |
-| PUT | `/user-service/change-password` | Change password | ✅ |
-
-### Room Service Endpoints
-
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/room-service/hotels` | Get all hotels | ❌ |
-| GET | `/room-service/hotels/{id}` | Get hotel by ID | ❌ |
-| POST | `/room-service/hotels` | Create hotel | ✅ Admin |
-| PUT | `/room-service/hotels/{id}` | Update hotel | ✅ Admin |
-| DELETE | `/room-service/hotels/{id}` | Delete hotel | ✅ Admin |
-| GET | `/room-service/room-types` | Get all room types | ❌ |
-| GET | `/room-service/room-types/{id}` | Get room type by ID | ❌ |
-| POST | `/room-service/room-types` | Create room type | ✅ Admin |
-| DELETE | `/room-service/room-types/{id}` | Delete room type | ✅ Admin |
-| GET | `/room-service/rooms` | Get all rooms | ❌ |
-| GET | `/room-service/rooms/available` | Search available rooms | ❌ |
-| POST | `/room-service/rooms` | Create room | ✅ Admin |
-
-### Booking Service Endpoints
-
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/booking-service/bookings` | Create booking | ✅ |
-| GET | `/booking-service/bookings/user/{userId}` | Get user bookings | ✅ |
-| GET | `/booking-service/bookings/{id}` | Get booking by ID | ✅ |
-| GET | `/booking-service/bookings` | Get all bookings | ✅ Admin |
-| PUT | `/booking-service/bookings/{id}` | Update booking | ✅ Admin |
-
-### Payment Service Endpoints
-
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/payment-service/payments` | Process payment | ✅ |
-| GET | `/payment-service/payments/{id}` | Get payment details | ✅ |
-| GET | `/payment-service/payments/booking/{bookingId}` | Get payment by booking | ✅ |
-
----
-
-## 🗄️ Database Schema
-
-### Key Entities
-
-#### Users Table
-```sql
-CREATE TABLE users (
-    user_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    phone VARCHAR(20),
-    role ENUM('CUSTOMER', 'ADMIN') DEFAULT 'CUSTOMER',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-#### Hotels Table
-```sql
-CREATE TABLE hotels (
-    hotel_id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(200) NOT NULL,
-    location VARCHAR(255) NOT NULL,
-    description TEXT,
-    rating DECIMAL(2,1),
-    image_url VARCHAR(500),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-#### Room Types Table
-```sql
-CREATE TABLE room_types (
-    room_type_id INT PRIMARY KEY AUTO_INCREMENT,
-    hotel_id INT NOT NULL,
-    type_name VARCHAR(100) NOT NULL,
-    base_price DECIMAL(10,2) NOT NULL,
-    capacity INT NOT NULL,
-    description TEXT,
-    amenities JSON,
-    FOREIGN KEY (hotel_id) REFERENCES hotels(hotel_id)
-);
-```
-
-#### Rooms Table
-```sql
-CREATE TABLE rooms (
-    room_id INT PRIMARY KEY AUTO_INCREMENT,
-    room_type_id INT NOT NULL,
-    room_number VARCHAR(20) NOT NULL,
-    status ENUM('AVAILABLE', 'OCCUPIED', 'MAINTENANCE') DEFAULT 'AVAILABLE',
-    FOREIGN KEY (room_type_id) REFERENCES room_types(room_type_id)
-);
-```
-
-#### Bookings Table
-```sql
-CREATE TABLE bookings (
-    booking_id INT PRIMARY KEY AUTO_INCREMENT,
-    user_id INT NOT NULL,
-    hotel_id INT NOT NULL,
-    room_type_id INT NOT NULL,
-    check_in DATE NOT NULL,
-    check_out DATE NOT NULL,
-    guests INT NOT NULL,
-    rooms INT NOT NULL,
-    price DECIMAL(10,2) NOT NULL,
-    status ENUM('PENDING', 'CONFIRMED', 'CANCELLED') DEFAULT 'PENDING',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(user_id),
-    FOREIGN KEY (hotel_id) REFERENCES hotels(hotel_id),
-    FOREIGN KEY (room_type_id) REFERENCES room_types(room_type_id)
-);
-```
-
-#### Payments Table
-```sql
-CREATE TABLE payments (
-    payment_id INT PRIMARY KEY AUTO_INCREMENT,
-    booking_id INT NOT NULL,
-    amount DECIMAL(10,2) NOT NULL,
-    payment_method VARCHAR(50),
-    transaction_id VARCHAR(100),
-    status ENUM('PENDING', 'COMPLETED', 'FAILED') DEFAULT 'PENDING',
-    payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
-);
-```
-
----
-
-## ☁️ Deployment
-
-### Oracle Cloud Deployment
-
-This application is deployed on Oracle Cloud Infrastructure. For detailed deployment instructions, see [ORACLE_DEPLOYMENT_GUIDE.md](ORACLE_DEPLOYMENT_GUIDE.md).
-
-#### Production URLs
-- **Frontend**: `http://your-frontend-ip`
-- **API Gateway**: `http://your-backend-ip:8080`
-
-#### Quick Deployment Steps
-
-1. **Set up Oracle Cloud compute instances**
-2. **Install required software** (Java, Node.js, MySQL, Nginx)
-3. **Build and deploy backend services**
-   ```bash
-   ./mvnw clean package
-   java -jar target/*.jar
-   ```
-4. **Build and deploy frontend**
-   ```bash
-   npm run build
-   # Copy dist/ to nginx web root
-   ```
-5. **Configure Nginx** as reverse proxy
-6. **Set up environment variables** for production
-
----
-
-## 🔒 Security
-
-### Authentication & Authorization
-- **JWT Tokens**: Secure token-based authentication with expiration
-- **Password Hashing**: BCrypt algorithm for password storage
-- **Role-Based Access**: Separate permissions for customers and admins
-- **Protected Routes**: Frontend route guards for authenticated pages
-
-### API Security
-- **CORS Configuration**: Controlled cross-origin resource sharing
-- **Input Validation**: Server-side validation for all endpoints
-- **SQL Injection Prevention**: JPA/Hibernate prepared statements
-- **XSS Prevention**: Input sanitization and output encoding
-
-### Production Security Checklist
-- [ ] Enable HTTPS with SSL certificates
-- [ ] Configure firewall rules
-- [ ] Set strong database passwords
-- [ ] Enable database encryption at rest
-- [ ] Implement rate limiting
-- [ ] Set up monitoring and logging
-- [ ] Regular security audits
-- [ ] Keep dependencies updated
-
----
-
-## 🧪 Testing
-
-### Run Backend Tests
 ```bash
-# Run tests for specific service
-cd user-service
-./mvnw test
-
-# Run all tests with coverage
-./mvnw clean test jacoco:report
+./deploy/start-all-services.sh              # build everything, then start
+./deploy/start-all-services.sh --skip-build # start without rebuilding
+./deploy/check-services.sh
+./deploy/stop-all-services.sh
 ```
 
-### Run Frontend Tests
-```bash
-cd frontend
-npm run test
-```
+Set the production database host and credentials in each service's `application-prod.properties` or through environment variables before starting.
 
----
+## Known limitations
 
-## 📝 Environment Variables
+- **Write routes are not all protected.** The gateway requires a token only for paths on its protected list. Creating, editing and deleting hotels, room types and rooms through `/api/room-service` works without a token, and no endpoint checks whether the caller is an admin. Admin screens are hidden in the frontend only.
+- **Payments are a mock.** No payment provider is called; every payment is saved as `PAID`.
+- **The JWT is kept in `localStorage`,** which is exposed to any script running on the page. An `httpOnly` cookie would be safer.
+- **No automated tests** beyond Spring's default context-load tests, and the frontend has no test script.
+- **No pagination** on list endpoints, and no global exception handlers.
+- **JWT code is duplicated** between api-gateway and user-service.
 
-### Backend Services
-Set in `.env` (see `.env.example`): `DB_PASSWORD`, `JWT_SECRET`, and `MYSQL_ROOT_PASSWORD` for Docker.
+## License
 
-```properties
-# Database
-spring.datasource.url=jdbc:mysql://localhost:3306/hotel_booking_db
-spring.datasource.username=your_username
-spring.datasource.password=${DB_PASSWORD}
-
-# JWT
-jwt.secret=${JWT_SECRET}
-jwt.expiration=86400000
-
-# Server
-server.port=8081
-```
-
-### Frontend
-```env
-VITE_API_BASE_URL=http://localhost:8080/api
-```
-
----
-
-## 📄 License
-
-This project was developed for **educational purposes** as part of academic coursework
-
----
-
-<p align="center">
-  <sub>Built with ❤️ as a 2nd Year Software Engineering Project</sub>
-</p>
+This was built as university coursework and has no license file, so no reuse rights are granted by default.
