@@ -5,7 +5,9 @@ import com.hbs.room_service.Service.RoomTypeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 public class RoomTypeController {
@@ -17,6 +19,23 @@ public class RoomTypeController {
     @GetMapping(path = "/room-types")
     public List<RoomType> getAllRoomTypes() {
         return roomTypeService.getAllRoomTypes();
+    }
+
+    // Get the amenity flags of every room type (homepage Amenities section)
+    @GetMapping(path = "/room-types/amenities")
+    public List<Map<String, Boolean>> getAvailableAmenities() {
+        return roomTypeService.getAllRoomTypes().stream().map(rt -> {
+            Map<String, Boolean> amenities = new LinkedHashMap<>();
+            amenities.put("hasAc", rt.isHasAc());
+            amenities.put("hasWifi", rt.isHasWifi());
+            amenities.put("hasTv", rt.isHasTv());
+            amenities.put("hasMinibar", rt.isHasMinibar());
+            amenities.put("hasBalcony", rt.isHasBalcony());
+            amenities.put("hasKitchenette", rt.isHasKitchenette());
+            amenities.put("hasJacuzzi", rt.isHasJacuzzi());
+            amenities.put("hasSafe", rt.isHasSafe());
+            return amenities;
+        }).toList();
     }
 
     // Get room type by ID

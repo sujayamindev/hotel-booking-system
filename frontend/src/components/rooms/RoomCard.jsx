@@ -48,13 +48,14 @@ const RoomCard = ({ room, availableRooms, nights = 1 }) => {
       elevation={0}
       sx={{ 
         display: 'flex',
-        flexDirection: 'row',
+        flexDirection: { xs: 'column', sm: 'row' },
         bgcolor: 'white',
-        //border: '1px solid #e0e0e0',
+        border: '1px solid',
+        borderColor: 'border.main',
         borderRadius: 5,
-        overflow: 'visible',
+        overflow: 'hidden',
         position: 'relative',
-        width: '990px',
+        width: '100%',
         margin: '0 auto',
         boxShadow: '0 0px 2px rgba(0, 0, 0, 0.1)',
       }}
@@ -63,10 +64,10 @@ const RoomCard = ({ room, availableRooms, nights = 1 }) => {
         <CardMedia
           component="img"
           sx={{ 
-            width: '300px',
-            height: '300px',
+            width: { xs: '100%', sm: '300px' },
+            height: { xs: '200px', sm: '300px' },
             objectFit: 'cover',
-            borderRadius: '15px 0 0 15px'
+            borderRadius: 0
           }}
           image={`${room.imageUrl}?quality=80&auto=format&w=300&h=300&fit=crop`}
           alt={room.name}
@@ -171,8 +172,8 @@ const RoomCard = ({ room, availableRooms, nights = 1 }) => {
         </Box>
 
         <Box sx={{ flexGrow: 1 }} />
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 3 }}>
-          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: { xs: 'stretch', sm: 'center' }, justifyContent: 'space-between', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, mt: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 1 }}>
             <Typography sx={{ fontWeight: 600, fontSize: '1.8rem', color: '#1a1a1a' }}>
               ${room.price * nights}
             </Typography>
@@ -195,8 +196,8 @@ const RoomCard = ({ room, availableRooms, nights = 1 }) => {
               py: 0.8,
               fontSize: '1rem',
               '&:hover': {
-                bgcolor: availableRooms < 1 ? 'grey.400' : 'rgb(255, 255, 255)',
-                color: availableRooms < 1 ? 'grey.700' : 'black',
+                bgcolor: availableRooms < 1 ? 'grey.400' : 'primary.dark',
+                color: availableRooms < 1 ? 'grey.700' : 'white',
                 boxShadow: 'none',
               },
               textTransform: 'none',

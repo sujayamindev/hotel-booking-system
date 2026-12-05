@@ -197,7 +197,7 @@ const BookingPage = () => {
   }
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f4f4f4', py: 6, mt: 6 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 6, mt: 6 }}>
       <Container maxWidth="lg">
         <Button
           variant="outlined"
@@ -216,56 +216,56 @@ const BookingPage = () => {
           Back to Room Listing
         </Button>
         <Grid container spacing={4} alignItems="flex-start">
-          <Grid item xs={12} md={3} lg={2} xl={2} sx={{ width: 600 }}>
+          <Grid size={{ xs: 12, md: 7 }}>
             <Box>
               <Paper sx={{ p: 4, borderRadius: 4, mb: 4, boxShadow: 2 }}>
                 <Typography variant="h5" fontWeight={600} mb={2}>
                   Guest Information
                 </Typography>
                 <Grid container spacing={2}>
-                    <Grid item xs={12} sm={6}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                         label="First Name"
                         name="firstName"
                         value={guest.firstName}
                         onChange={handleGuestChange}
                         fullWidth
-                        sx={{width: 260}}
+                        sx={{ width: '100%' }}
                         slotProps={{ input: { readOnly: true } }}
                         />
                     </Grid>
-                    <Grid item xs={12} sm={6}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                         label="Last Name"
                         name="lastName"
                         value={guest.lastName}
                         onChange={handleGuestChange}
                         fullWidth
-                        sx={{width: 260}}
+                        sx={{ width: '100%' }}
                         slotProps={{ input: { readOnly: true } }}
                         />
                     </Grid>
                   </Grid>
                   <Grid container spacing={2} sx={{ mt: 2 }}>
-                    <Grid item xs={12} sm={6}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                         label="Email Address"
                         name="email"
                         value={guest.email}
                         onChange={handleGuestChange}
                         fullWidth
-                        sx={{width: 260}}
+                        sx={{ width: '100%' }}
                         slotProps={{ input: { readOnly: true } }}
                         />
                     </Grid>
-                    <Grid item xs={12} sm={6}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                         label="Phone Number"
                         name="phone_number"
                         value={guest.phone_number}
                         onChange={handleGuestChange}
                         fullWidth
-                        sx={{width: 260}}
+                        sx={{ width: '100%' }}
                         slotProps={{ input: { readOnly: true } }}
                         />
                     </Grid>
@@ -285,6 +285,7 @@ const BookingPage = () => {
                   value="This is a mock payment section. Dummy data is used."
                   InputProps={{ readOnly: true, disableUnderline: true }}
                   variant="filled"
+                  multiline
                   fullWidth
                   sx={{ mb: 2, borderRadius: 2, backgroundColor: ' #f4f4f4', '& .MuiInputBase-input': { color: 'rgba(0, 0, 0, 0.5)', fontWeight: 500, fontSize: 15 }, '& .MuiFilledInput-root': { borderRadius: 2, backgroundColor: '#f4f4f4' }, boxShadow: 0 }}
                 />
@@ -293,7 +294,7 @@ const BookingPage = () => {
                 </RadioGroup>
                 <form onSubmit={handleSubmit}>
                   <Grid container spacing={2}>
-                    <Grid item xs={12}>
+                    <Grid size={{ xs: 12 }}>
                       <TextField
                         label="Cardholder Name"
                         name="name"
@@ -302,11 +303,11 @@ const BookingPage = () => {
                         fullWidth
                         margin="normal"
                         required
-                        sx={{width: 260}}
+                        sx={{ width: '100%' }}
                         slotProps={{ input: { readOnly: true } }}
                       />
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid size={{ xs: 12 }}>
                       <TextField
                         label="Card Number"
                         name="cardNumber"
@@ -315,13 +316,13 @@ const BookingPage = () => {
                         fullWidth
                         margin="normal"
                         required
-                        sx={{width: 260}}
+                        sx={{ width: '100%' }}
                         slotProps={{ input: { readOnly: true } }}
                       />
                     </Grid>
                     </Grid>
                     <Grid container spacing={2} sx={{ mt: -1 }}>
-                    <Grid item xs={6}>
+                    <Grid size={{ xs: 6 }}>
                       <TextField
                         label="Expiry Date (MM/YY)"
                         name="expiry"
@@ -330,11 +331,11 @@ const BookingPage = () => {
                         fullWidth
                         margin="normal"
                         required
-                        sx={{width: 260}}
+                        sx={{ width: '100%' }}
                         slotProps={{ input: { readOnly: true } }}
                       />
                     </Grid>
-                    <Grid item xs={6}>
+                    <Grid size={{ xs: 6 }}>
                       <TextField
                         label="CVC/CVV"
                         name="cvc"
@@ -343,7 +344,7 @@ const BookingPage = () => {
                         fullWidth
                         margin="normal"
                         required
-                        sx={{width: 260}}
+                        sx={{ width: '100%' }}
                         slotProps={{ input: { readOnly: true } }}
                       />
                     </Grid>
@@ -356,7 +357,7 @@ const BookingPage = () => {
               </Paper>
             </Box>
           </Grid>
-          <Grid item xs={12} md={9} lg={10} xl={10} sx={{ flexGrow: 1,  }}> 
+          <Grid size={{ xs: 12, md: 5 }}> 
             <Paper sx={{ p: 3, borderRadius: 4, boxShadow: 2, position: 'sticky', top: 32, maxWidth: 520, width: '100%' }}>
               {room.imageUrl && (
                 <Box sx={{ mb: 2, borderRadius: 2, overflow: 'hidden' }}>

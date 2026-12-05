@@ -12,13 +12,13 @@ import ApartmentIcon from '@mui/icons-material/Apartment';
 import logoSvg from '../../assets/images/lotus.svg';
 import { getHotelById } from '../../services/roomService';
 import { getHotelImage } from '../../utils/hotelImages';
-import { useTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import theme from '../../theme/theme';
 
 const HotelHeader = ({ hotelId }) => {
   const [hotel, setHotel] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const theme = useTheme();
 
   useEffect(() => {
     const fetchHotelDetails = async () => {
@@ -52,92 +52,107 @@ const HotelHeader = ({ hotelId }) => {
   }
 
   return (
-    <Box>
-      {/* Hotel Details */}
-      <Box sx={{ 
-        bgcolor: 'secondary.main', 
-        color: 'white',
-        py: 4,
-        borderBottom: '1px solid rgba(255,255,255,0.1)',
-        mt: 7
-      }}>
-        <Container>
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            <Box
-              component="img"
-              src={logoSvg}
-              alt="Hotel Logo"
-              sx={{
-                pl: 6,
-                height: 75,
-                objectFit: 'contain',
-                filter: 'brightness(0) invert(1)'
-              }}
-            />
-            <Stack spacing={1} sx={{ml: 2, alignSelf: 'center'}}>
-              <Typography variant="h5" component="h1" 
-              sx={{ 
-                fontWeight: 600,
-                letterSpacing: '-0.2px',
-                fontFamily: "Old Standard TT",
-              }}>
-                {hotel?.name}
-              </Typography>
-              <Stack spacing={4} sx={{ color: 'rgba(255,255,255,0.9)' }}>
-                <Stack direction="row" spacing={4}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+    <ThemeProvider theme={theme}>
+      <Box sx={{ mx: { xs: 1.5, md: 9 }, mt: 7 }}>
+        {/* Combined Hotel Image with Overlay Details */}
+        <Box sx={{
+          width: '100%',
+          height: { xs: '280px', md: '400px' },
+          position: 'relative',
+          overflow: 'hidden',
+          borderBottomLeftRadius: { xs: '32px', md: '80px' },
+          borderBottomRightRadius: { xs: '32px', md: '80px' },
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            // Darker on the left where the name and address sit
+            background: 'linear-gradient(90deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.15) 100%)',
+            zIndex: 1,
+          }
+        }}>
+          {/* Background Image */}
+          <Box
+            component="img"
+            src={getHotelImage(hotel?.hotelId)}
+            alt={`${hotel?.name} Exterior`}
+            sx={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              filter: 'saturate(1.1)',
+            }}
+          />
+          
+          {/* Hotel Details Overlay */}
+          <Container sx={{ 
+            position: 'absolute', 
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 2, 
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            color: 'white'
+          }}>
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+              <Box
+                component="img"
+                src={logoSvg}
+                alt="Hotel Logo"
+                sx={{
+                  display: { xs: 'none', sm: 'block' },
+                  pl: { sm: 2, md: 6 },
+                  mt: 0.5,
+                  height: 100,
+                  objectFit: 'contain',
+                  filter: 'brightness(0) invert(1)',
+                  dropShadow: '0 2px 4px rgba(0,0,0,0.3)'
+                }}
+              />
+              <Stack spacing={1} sx={{ ml: { xs: 0, sm: 2 } }}>
+                <Typography variant="h4" component="h1" 
+                sx={{ 
+                  fontWeight: 700,
+                  letterSpacing: '-0.2px',
+                  fontSize: { xs: '1.6rem', md: '2.125rem' },
+                  textShadow: '0 2px 4px rgba(0,0,0,0.5)',
+                  mb: 1
+                }}>
+                  {hotel?.name}
+                </Typography>
+                <Stack spacing={1} sx={{ color: 'rgba(255,255,255,0.95)' }}>
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 1, sm: 4 }} sx={{ alignItems: { xs: 'flex-start', sm: 'center' } }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <ApartmentIcon sx={{ fontSize: 20 }} />
-                    <Typography variant="body2">Hotel Details</Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <PlaceIcon sx={{ fontSize: 20 }} />
-                    <Typography variant="body2">{hotel?.address}</Typography>
-                  </Box>
-                  <Typography variant="body2"> | </Typography>
-                  <Rating 
-                    value={hotel?.rating} 
-                    precision={0.1} 
-                    readOnly 
-                    sx={{ color: 'rgba(255,255,255,0.9)', fontSize: '1rem' }}
-                  />
-                  
-                  </Box>
+                      <PlaceIcon sx={{ fontSize: 20, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))' }} />
+                      <Typography variant="body1" sx={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>
+                        {hotel?.address}
+                      </Typography>
+                    </Box>
+
+                    <Rating 
+                      value={hotel?.rating} 
+                      precision={0.1} 
+                      readOnly 
+                      sx={{ 
+                        color: 'rgba(255,255,255,0.95)', 
+                        fontSize: '1rem',
+                        filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
+                      }}
+                    />
+                  </Stack>
                 </Stack>
               </Stack>
-            </Stack>
-          </Box>
-        </Container>
+            </Box>
+          </Container>
+        </Box>
       </Box>
-
-      {/* Hotel Image */}
-      <Box sx={{
-        width: '100%',
-        height: '350px',
-        position: 'relative',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: '40%',
-          background: 'linear-gradient(to top, rgba(0,0,0,0.5), transparent)',
-        }
-      }}>
-        <Box
-          component="img"
-          src={getHotelImage(hotel?.hotelId)}
-          alt={`${hotel?.name} Exterior`}
-          sx={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            filter: 'saturate(1.1)',
-          }}
-        />
-      </Box>
-    </Box>
+    </ThemeProvider>
   );
 };
 

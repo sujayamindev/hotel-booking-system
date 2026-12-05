@@ -120,6 +120,13 @@ const roomTypeColumnLabels = {
  * EntityTable component for displaying and managing entity data
  * Supports filtering, sorting, and CRUD operations
  */
+// "roomTypeId" -> "Room Type ID", "checkIn" -> "Check In"
+const humanizeKey = (key) =>
+  key
+    .replace(/Id$/, ' ID')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/^./, (c) => c.toUpperCase());
+
 function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading, columns: propColumns, hotelMap, columnLabels, roomTypeMap }) {
   const [filter, setFilter] = useState('');
   const [filterCol, setFilterCol] = useState('ALL');
@@ -216,7 +223,7 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 1, gap: 1, position: 'relative' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', mb: 1, gap: 1, position: 'relative' }}>
         <TextField
           select
           size="small"
@@ -227,7 +234,7 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
         >
           <MenuItem value="ALL">All Columns</MenuItem>
           {columns.map(col => (
-            <MenuItem key={col} value={col}>{col.charAt(0).toUpperCase() + col.slice(1)}</MenuItem>
+            <MenuItem key={col} value={col}>{humanizeKey(col)}</MenuItem>
           ))}
         </TextField>
         <TextField
@@ -272,12 +279,12 @@ function EntityTable({ section, data, onEdit, onDelete, onAdd, showAdd, loading,
                   onClick={() => handleSort(key)}
                   title={`Sort by ${key}`}
                 >
-                  {columnLabels && columnLabels[key] ? columnLabels[key] : key.toUpperCase()}
+                  {columnLabels && columnLabels[key] ? columnLabels[key] : humanizeKey(key)}
                   {sortCol === key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
                 </TableCell>
               ))}
               {/* Only show Actions column if not Rooms tab */}
-              {section !== 'Rooms' && <TableCell>ACTIONS</TableCell>}
+              {section !== 'Rooms' && <TableCell>Actions</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -385,19 +392,19 @@ function EntityDialog({ open, columns, entity, onClose, onSave, title, loading, 
             {isUser ? (
               <>
                 
-                <Grid item xs={12} sm={6}><TextField size="small" label="First Name" name="firstName" value={form.firstName || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="Last Name" name="lastName" value={form.lastName || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="Email Address" name="email" type="email" value={form.email || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="Phone Number" name="phoneNumber" type="tel" value={form.phoneNumber || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="Street Address Line 1" name="address1" value={form.address1 || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="Street Address Line 2" name="address2" value={form.address2 || ''} onChange={handleChange} fullWidth sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="City" name="city" value={form.city || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="State/Province" name="state" value={form.state || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="Postal Code" name="postalCode" value={form.postalCode || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="Country" name="country" value={form.country || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label={form.userId ? 'New Password' : 'Password'} name="password" type="password" value={form.password || ''} onChange={handleChange} fullWidth required={!form.userId} sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} sm={6}><TextField size="small" label="Confirm Password" name="confirmPassword" type="password" value={confirmPassword} onChange={handleConfirmPasswordChange} fullWidth required={!form.userId || !!form.password} sx={{ minWidth: 265, textAlign: 'left' }} /></Grid>
-                <Grid item xs={12} display="flex" alignItems="center" justifyContent="flex-start">
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="First Name" name="firstName" value={form.firstName || ''} onChange={handleChange} fullWidth required sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="Last Name" name="lastName" value={form.lastName || ''} onChange={handleChange} fullWidth required sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="Email Address" name="email" type="email" value={form.email || ''} onChange={handleChange} fullWidth required sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="Phone Number" name="phoneNumber" type="tel" value={form.phoneNumber || ''} onChange={handleChange} fullWidth required sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="Street Address Line 1" name="address1" value={form.address1 || ''} onChange={handleChange} fullWidth required sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="Street Address Line 2" name="address2" value={form.address2 || ''} onChange={handleChange} fullWidth sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="City" name="city" value={form.city || ''} onChange={handleChange} fullWidth required sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="State/Province" name="state" value={form.state || ''} onChange={handleChange} fullWidth required sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="Postal Code" name="postalCode" value={form.postalCode || ''} onChange={handleChange} fullWidth required sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="Country" name="country" value={form.country || ''} onChange={handleChange} fullWidth required sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label={form.userId ? 'New Password' : 'Password'} name="password" type="password" value={form.password || ''} onChange={handleChange} fullWidth required={!form.userId} sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12, sm: 6 }}><TextField size="small" label="Confirm Password" name="confirmPassword" type="password" value={confirmPassword} onChange={handleConfirmPasswordChange} fullWidth required={!form.userId || !!form.password} sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }} /></Grid>
+                <Grid size={{ xs: 12 }} display="flex" alignItems="center" justifyContent="flex-start">
                   <FormControlLabel
                     control={<Switch checked={form.userType === 'admin'} onChange={handleRoleChange} color="primary" name="userType" />}
                     label="Is Admin?"
@@ -406,7 +413,7 @@ function EntityDialog({ open, columns, entity, onClose, onSave, title, loading, 
               </>
             ) : (
               columns.map(col => (
-                <Grid item xs={12} sm={6} key={col} sx={{ display: 'flex', justifyContent: 'flex-start' }}>
+                <Grid size={{ xs: 12, sm: 6 }} key={col} sx={{ display: 'flex', justifyContent: 'flex-start' }}>
                   <TextField
                     size="small"
                     label={col.charAt(0).toUpperCase() + col.slice(1)}
@@ -415,7 +422,7 @@ function EntityDialog({ open, columns, entity, onClose, onSave, title, loading, 
                     onChange={handleChange}
                     fullWidth
                     required
-                    sx={{ minWidth: 265, textAlign: 'left' }}
+                    sx={{ minWidth: { xs: 0, sm: 265 }, textAlign: 'left' }}
                   />
                 </Grid>
               ))
@@ -464,41 +471,41 @@ function RoomTypeDialog({ open, roomType, onClose, onSave, loading, hotels, onDe
       <DialogContent>
         <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <TextField select label="Hotel" name="hotelId" size='small' value={form.hotelId} onChange={handleChange} fullWidth required sx={{minWidth: 265}}>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField select label="Hotel" name="hotelId" size='small' value={form.hotelId} onChange={handleChange} fullWidth required sx={{minWidth: { xs: 0, sm: 265 }}}>
                 {hotels.map(h => <MenuItem key={h.hotelId} value={h.hotelId}>{h.name}</MenuItem>)}
               </TextField>
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField label="Type" name="type" size='small' value={form.type} onChange={handleChange} fullWidth required sx={{minWidth: 265}}/>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField label="Type" name="type" size='small' value={form.type} onChange={handleChange} fullWidth required sx={{minWidth: { xs: 0, sm: 265 }}}/>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField label="Capacity" name="capacity" type="number" size='small' value={form.capacity} onChange={handleChange} fullWidth required sx={{width: 125}}/>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField label="Price (USD)" name="price" type="number" size='small' value={form.price} onChange={handleChange} fullWidth required sx={{width: 125}}/>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField label="Total Rooms" name="totalRooms" type="number" size='small' value={form.totalRooms} onChange={handleChange} fullWidth required sx={{width: 125}}/>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField label="Room Size (sqft)" name="roomSizeSqft" type="number" size='small' value={form.roomSizeSqft} onChange={handleChange} fullWidth required sx={{width: 123}}/>
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField label="Bed Type" name="bedType" size='small' value={form.bedType} onChange={handleChange} fullWidth required sx={{minWidth: 265}}/>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField label="Bed Type" name="bedType" size='small' value={form.bedType} onChange={handleChange} fullWidth required sx={{minWidth: { xs: 0, sm: 265 }}}/>
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField label="View Type" name="viewType" size='small' value={form.viewType} onChange={handleChange} fullWidth required sx={{minWidth: 265}}/>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <TextField label="View Type" name="viewType" size='small' value={form.viewType} onChange={handleChange} fullWidth required sx={{minWidth: { xs: 0, sm: 265 }}}/>
             </Grid>
-            <Grid item xs={12}>
-              <TextField label="Description" name="description" size='small' value={form.description} onChange={handleChange} fullWidth required multiline minRows={4} sx={{minWidth: 545}}/>
+            <Grid size={{ xs: 12 }}>
+              <TextField label="Description" name="description" size='small' value={form.description} onChange={handleChange} fullWidth required multiline minRows={4} sx={{minWidth: { xs: 0, sm: 545 }}}/>
             </Grid>
-            <Grid item xs={12}>
-              <TextField label="Image URL" name="imageUrl" size='small' value={form.imageUrl} onChange={handleChange} fullWidth required sx={{minWidth: 545}}/>
+            <Grid size={{ xs: 12 }}>
+              <TextField label="Image URL" name="imageUrl" size='small' value={form.imageUrl} onChange={handleChange} fullWidth required sx={{minWidth: { xs: 0, sm: 545 }}}/>
             </Grid>
             {/* Amenities checkboxes */}
             {['hasAc','hasWifi','hasTv','hasMinibar','hasBalcony','hasKitchenette','hasJacuzzi','hasSafe'].map(field => (
-              <Grid item xs={6} sm={3} key={field}>
+              <Grid size={{ xs: 6, sm: 3 }} key={field}>
                 <FormControlLabel
                   control={<input type="checkbox" checked={!!form[field]} onChange={e => handleChange({ target: { name: field, type: 'checkbox', checked: e.target.checked } })} name={field} />} sx={{ marginLeft: 1 }}
                   label={field.replace('has',' ').replace(/([A-Z])/g,' $1').trim()}
@@ -542,10 +549,10 @@ function RoomEditDialog({ open, room, onClose, onSave, loading }) {
       <DialogContent>
         <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <TextField label="Room Number" name="roomNumber" size='small' value={form.roomNumber || ''} onChange={handleChange} fullWidth required sx={{ width: 150 }}/>
             </Grid>
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <TextField select label="Status" name="status" size='small' value={form.status || ''} onChange={handleChange} fullWidth required sx={{ minWidth: 200 }}>
                 <MenuItem value="Available">Available</MenuItem>
                 <MenuItem value="Booked">Booked</MenuItem>
@@ -654,8 +661,8 @@ const AdminDashboard = () => {
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const monthlyCounts = Array(12).fill(0);
         bookings.forEach(b => {
-          if (b.date) {
-            const d = new Date(b.date);
+          if (b.date || b.checkIn) {
+            const d = new Date(b.date || b.checkIn);
             if (d.getFullYear() === year) monthlyCounts[d.getMonth()]++;
           }
         });
@@ -960,9 +967,9 @@ const AdminDashboard = () => {
     <Box sx={{ minHeight: '100vh', bgcolor: 'primary.light', display: 'flex' }}>
       <CssBaseline />
       {/* Sidebar */}
-      <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}>
+      <Box component="nav" sx={{ width: { xs: 0, sm: drawerWidth }, flexShrink: { sm: 0 } }}>
         {/* Mobile menu button */}
-        <IconButton color="primary" aria-label="open drawer" edge="start" onClick={() => setMobileOpen(true)} sx={{ display: { sm: 'none' }, m: 2 }}>
+        <IconButton color="primary" aria-label="open drawer" edge="start" onClick={() => setMobileOpen(true)} sx={{ display: { sm: 'none' }, position: 'fixed', top: 12, left: 12, zIndex: 1200, bgcolor: 'background.paper', boxShadow: 1, '&:hover': { bgcolor: 'background.paper' } }}>
           <MenuIcon />
         </IconButton>
         <Drawer
@@ -983,7 +990,7 @@ const AdminDashboard = () => {
         </Drawer>
       </Box>
       {/* Main content */}
-      <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, mx: { sm: 5 }, minHeight: '100vh', transition: 'margin 0.3s' }}>
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 4 }, pt: { xs: 9, sm: 2, md: 4 }, mx: { sm: 5 }, minHeight: '100vh', transition: 'margin 0.3s' }}>
         {tab === 0 ? (
           <>
             <Box sx={{ mb: 3, mt: 1 }}>
@@ -995,9 +1002,9 @@ const AdminDashboard = () => {
               </Typography>
             </Box>
             <Divider sx={{ mb: 3 }} />
-            <Grid container spacing={3} justifyContent="flex-start" alignItems="stretch">
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 3 }}>
               {overviewCards.map((card, idx) => (
-                <Grid item xs={12} sm={6} md={4} lg={2.4} key={card.label}>
+                <Box key={card.label}>
                   <Paper
                     elevation={0}
                     sx={{
@@ -1008,7 +1015,7 @@ const AdminDashboard = () => {
                       position: 'relative',
                       overflow: 'hidden',
                       height: 200,
-                      width: 206,
+                      width: '100%',
                       bgcolor: `linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)`,
                       color: (theme) => theme.palette[card.color.split('.')[0]][card.color.split('.')[1]],
                       transition: 'transform 0.2s, box-shadow 0.2s',
@@ -1036,20 +1043,20 @@ const AdminDashboard = () => {
                     }}>
                       {card.icon}
                     </Box>
-                    <Typography variant="h3" fontWeight={900} mb={0} sx={{ fontSize: 36 }}>
+                    <Typography variant="h3" fontWeight={900} mb={0} sx={{ fontSize: String(card.value).length > 6 ? 26 : 36 }}>
                       {card.value}
                     </Typography>
                     <Typography variant="subtitle1" fontWeight={700} sx={{ opacity: 0.9, letterSpacing: 0.5 }}>
                       {card.label}
                     </Typography>
                   </Paper>
-                </Grid>
+                </Box>
               ))}
-            </Grid>
+            </Box>
             {/* Room Booked vs Available Chart */}
             <Grid container spacing={3} justifyContent="left" alignItems="stretch" sx={{ mt: 5 }}>
-              <Grid item xs={12} md={6}>
-                <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 4, boxShadow: 2, width: 320, mx: 'auto' }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 4, boxShadow: 2, width: '100%', maxWidth: 360, mx: 'auto' }}>
                   <Typography variant="h6" fontWeight={700} color="primary.main" sx={{ mb: 2, textAlign: 'center' }}>
                     Room Status Overview
                   </Typography>
@@ -1065,8 +1072,8 @@ const AdminDashboard = () => {
                         fill="#8884d8"
                         label
                       >
-                        <Cell key="Booked" fill="#1976d2" />
-                        <Cell key="Available" fill="#43a047" />
+                        <Cell key="Booked" fill="#fb8500" />
+                        <Cell key="Available" fill="#2f6b63" />
                       </Pie>
                       <Tooltip />
                       <Legend verticalAlign="bottom" height={36} />
@@ -1074,8 +1081,8 @@ const AdminDashboard = () => {
                   </ResponsiveContainer>
                 </Box>
               </Grid>
-              <Grid item xs={12} md={6}>
-                <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 4, boxShadow: 2, width: 780, mx: 'auto' }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 4, boxShadow: 2, width: '100%', maxWidth: 780, mx: 'auto' }}>
                   <Typography variant="h6" fontWeight={700} color="primary.main" sx={{ mb: 2, textAlign: 'center' }}>
                     Monthly Bookings ({new Date().getFullYear()})
                   </Typography>
@@ -1086,7 +1093,7 @@ const AdminDashboard = () => {
                       <YAxis allowDecimals={false} />
                       <Tooltip />
                       <Legend />
-                      <Bar dataKey="bookings" fill="#1976d2" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="bookings" fill="#1b3a36" radius={[8, 8, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </Box>

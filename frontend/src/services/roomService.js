@@ -69,6 +69,17 @@ export const getRoomAvailability = async (hotelId, guests, checkIn, checkOut) =>
   }
 };
 
+// Amenity flags of every room type (used by the homepage Amenities section)
+export const getAvailableAmenities = async () => {
+  try {
+    const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/room-types/amenities`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching amenities:', error);
+    throw error;
+  }
+};
+
 export const getRoomTypes = async () => {
   try {
     const response = await axios.get(`${API_CONFIG.ROOM_SERVICE}/room-types`);

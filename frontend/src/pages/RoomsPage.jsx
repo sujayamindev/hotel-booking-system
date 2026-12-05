@@ -102,7 +102,7 @@ const RoomsPage = () => {
   }
 
   return (
-    <Box sx={{ bgcolor: '#f4f4f4', minHeight: '100vh' }}>
+    <Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
       <HotelHeader hotelId={hotelId} />
 
       {/* Main Content */}
@@ -112,17 +112,20 @@ const RoomsPage = () => {
             mb: 3, 
             display: 'flex',
             backgroundColor: 'white',
-            //border: '1px solid #ddd',
+            border: '1px solid',
+            borderColor: 'border.main',
             borderRadius: 5,
             p: 2,
-            px: 5,
-            mx: 10,
+            px: { xs: 2.5, md: 5 },
+            mx: { xs: 0, md: 10 },
             boxShadow: '0 0px 2px rgba(0, 0, 0, 0.1)',
           }}>
             <Box sx={{ 
               display: 'flex',
               alignItems: 'center',
-              gap: 5
+              flexWrap: 'wrap',
+              width: '100%',
+              gap: { xs: 2, md: 5 }
             }}>
               <Box>
                 <Typography variant="caption" 
@@ -131,7 +134,7 @@ const RoomsPage = () => {
                   display: 'block',
                   mb: 0.5,
                   fontWeight: 500,
-                  width: 150
+                  minWidth: { md: 150 }
                 }}>
                   CITY
                 </Typography>
@@ -141,15 +144,15 @@ const RoomsPage = () => {
               </Box>
 
               <Box sx={{ 
-                borderLeft: '1px solid #ddd', 
-                pl: 3,
+                borderLeft: { xs: 'none', sm: '1px solid #ddd' }, 
+                pl: { xs: 0, sm: 3 },
               }}>
                 <Typography variant="caption" sx={{ 
                   color: '#666',
                   display: 'block',
                   mb: 0.5,
                   fontWeight: 500,
-                  width: 250,
+                  minWidth: { md: 250 },
                 }}>
                   STAY DATES
                 </Typography>
@@ -159,15 +162,15 @@ const RoomsPage = () => {
               </Box>
 
               <Box sx={{ 
-                borderLeft: '1px solid #ddd', 
-                pl: 3,
+                borderLeft: { xs: 'none', sm: '1px solid #ddd' }, 
+                pl: { xs: 0, sm: 3 },
               }}>
                 <Typography variant="caption" sx={{ 
                   color: '#666',
                   display: 'block',
                   mb: 0.5,
                   fontWeight: 500,
-                  width: 150,
+                  minWidth: { md: 150 },
                 }}>
                   GUESTS
                 </Typography>
@@ -176,20 +179,20 @@ const RoomsPage = () => {
                 </Typography>
               </Box>
 
-              <Box sx={{ 
-                borderLeft: '1px solidrgba(221, 221, 221, 0)', 
-                pl: 3,
-              }}>
+              <Box sx={{ ml: { xs: 0, md: 'auto' }, width: { xs: '100%', sm: 'auto' } }}>
                 
               <Button
                 variant="outlined"
                 sx={{
                   bgcolor: 'rgba(0, 0, 0, 0)',
-                  border: '2px solid rgba(0, 0, 0, 0.8)',
-                  color: 'rgba(0, 0, 0, 0.8)',
+                  border: '2px solid',
+                  borderColor: 'primary.main',
+                  color: 'primary.main',
                   mt: 0,
                   py: 0.5,
-                  ml: 7.5,
+                  px: 3,
+                  whiteSpace: 'nowrap',
+                  width: { xs: '100%', sm: 'auto' },
                   fontSize: '1rem',
                   '&:hover': {
                     bgcolor: 'rgb(229, 229, 229)',
@@ -213,10 +216,12 @@ const RoomsPage = () => {
           sx={{ 
             borderRadius: 2,
             backgroundColor: 'transparent',
-            mx: 10, 
+            mx: { xs: 0, md: 10 },
+            // MUI 7 Grid ignores item xs={12}; make each room card take the full row
+            '& > .MuiGrid-root': { width: '100%' },
             }}>
             {rooms.map((room) => (
-              <Grid item xs={12} key={room.id || room.roomTypeId}>
+              <Grid size={{ xs: 12 }} key={room.id || room.roomTypeId}>
                 <RoomCard room={room} availableRooms={room.availableRooms} nights={nights} />
               </Grid>
             ))}

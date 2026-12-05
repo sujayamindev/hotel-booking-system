@@ -1,60 +1,40 @@
 import { createTheme } from '@mui/material/styles';
 
-// Color palette
-const colors = {
-  primary: {
-    main: '#0a0a0a',  // Main brand color used in header, buttons, etc.
-    dark: '#00464b',  // Darker version for hover states
-    light: '#f8f8f8', // Light version used for backgrounds
-  },
-  secondary: {
-    main: '#00464b',  // Used in hotel header background
-    dark: '#003438',
-    light: '#e0e0e0', // Used for borders
-  },
-  text: {
-    primary: '#1a1a1a',
-    secondary: '#666666',
-  },
-  background: {
-    default: '#f5f5f5',
-    paper: '#ffffff',
-    light: '#f8f8f8',
-  },
-  border: {
-    main: '#dddddd',
-    light: '#e0e0e0',
-  },
-  action: {
-    hover: '#e5e5e5',
-  },
-};
-
-// Create theme
 const theme = createTheme({
   palette: {
     primary: {
-      main: colors.primary.main,
-      dark: colors.primary.dark,
-      light: colors.primary.light,
+      main: '#1b3a36',
+      light: '#e6efed',
+      lighter: '#f0f5f4',
+      dark: '#0f2421',
+      contrastText: '#ffffff',
     },
+    // Strong accent used by pages (profile header, 404 actions)
     secondary: {
-      main: colors.secondary.main,
-      dark: colors.secondary.dark,
-      light: colors.secondary.light,
+      main: '#2f6b63',
+      light: '#e6efed',
+      dark: '#1b3a36',
+      contrastText: '#ffffff',
     },
-    text: {
-      primary: colors.text.primary,
-      secondary: colors.text.secondary,
+    // Section labels on the homepage (About, Hotels, Amenities, call-to-action)
+    accent: {
+      main: '#fb8500',
     },
     background: {
-      default: colors.background.default,
-      paper: colors.background.paper,
-      light: colors.background.light,
+      default: '#FFFDF6',
+      paper: '#ffffff',
+      light: '#f8f8f8',
     },
-    border: colors.border,
-    action: {
-      hover: colors.action.hover,
+    text: {
+      primary: 'rgba(0, 0, 0, 0.87)',
+      secondary: 'rgba(0, 0, 0, 0.5)',
+      dark: 'rgba(0, 0, 0, 0.7)',
+      light: 'rgba(255, 255, 255, 1)',
+      hint: 'rgba(255, 255, 255, 0.5)',
+    },
+    // Used for dividers/borders (e.g. the dashboard sidebar)
+    border: {
+      main: '#e0e0e0',
     },
   },
   typography: {
@@ -63,11 +43,9 @@ const theme = createTheme({
       fontWeight: 600,
       letterSpacing: '-0.02em',
     },
-    h5: {
-      fontWeight: 600,
-    },
     h6: {
-      fontWeight: 600,
+      fontWeight: 400,
+      lineHeight: 1.5,
     },
     button: {
       textTransform: 'none',
@@ -78,34 +56,21 @@ const theme = createTheme({
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 10,
-          boxShadow: 'none',
-          '&:hover': {
-            boxShadow: 'none',
+          borderRadius: 100,
+          whiteSpace: 'nowrap',
+        },
+        // Pill buttons on normal-size buttons only, so small/dense buttons (dialogs, dashboard) keep their size
+        sizeMedium: {
+          fontSize: '1rem',
+          padding: '12px 32px',
+          // Side-by-side full-width buttons (e.g. dashboard Go Back / Logout) need less side padding
+          '&.MuiButton-fullWidth': {
+            paddingLeft: 12,
+            paddingRight: 12,
           },
         },
       },
-    },
-    MuiInputBase: {
-      styleOverrides: {
-        root: {
-          fontFamily: "'DM Sans', sans-serif",
-        },
-      },
-    },
-    MuiOutlinedInput: {
-      styleOverrides: {
-        root: {
-          borderRadius: 8,
-          '& fieldset': {
-            borderColor: colors.border.main,
-          },
-          '&:hover fieldset': {
-            borderColor: colors.border.main,
-          },
-        },
-      },
-    },
+    }
   },
 });
 

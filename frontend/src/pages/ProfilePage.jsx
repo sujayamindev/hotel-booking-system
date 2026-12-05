@@ -92,19 +92,26 @@ const ProfilePage = () => {
             const hotelData = await getHotelById(booking.hotelId);
             
             // Fetch room type data
-            let roomTypeName = 'Standard Room';
+            let roomTypeName = 'Room';
+            let nightlyPrice = null;
             try {
               const roomTypeData = await getRoomTypeById(booking.roomTypeId);
-              roomTypeName = roomTypeData.name || roomTypeData.typeName || 'Standard Room';
+              // The room-type entity calls its name "type"
+              roomTypeName = roomTypeData.type || roomTypeData.name || 'Room';
+              nightlyPrice = roomTypeData.price ?? null;
             } catch (roomErr) {
               console.error(`Failed to fetch room type ${booking.roomTypeId}:`, roomErr);
             }
 
+            // Bookings don't store a price, so derive it from the nightly rate
+            const nights = Math.max(1, Math.ceil((new Date(booking.checkOut) - new Date(booking.checkIn)) / 86400000));
+
             return {
               ...booking,
               hotelName: hotelData.name,
-              hotelLocation: hotelData.location,
-              roomTypeName: roomTypeName
+              hotelLocation: hotelData.city || hotelData.location,
+              roomTypeName: roomTypeName,
+              price: booking.price ?? (nightlyPrice != null ? nightlyPrice * nights : null)
             };
           } catch (err) {
             console.error(`Failed to fetch details for booking ${booking.bookingId}:`, err);
@@ -112,7 +119,7 @@ const ProfilePage = () => {
               ...booking,
               hotelName: booking.hotelName || `Hotel ${booking.hotelId}`,
               hotelLocation: 'Unknown',
-              roomTypeName: 'Standard Room'
+              roomTypeName: 'Room'
             };
           }
         })
@@ -330,7 +337,7 @@ const ProfilePage = () => {
                   Rooms
                 </Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.875rem' }}>
-                  {booking.rooms || 1} Rooms
+                  {booking.rooms || 1} {(booking.rooms || 1) === 1 ? 'Room' : 'Rooms'}
                 </Typography>
               </Box>
             </Box>
@@ -385,16 +392,16 @@ const ProfilePage = () => {
             </Box>
 
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 'fit-content' }}>
-              <CheckIcon sx={{ fontSize: 20, color: 'warning.main' }} />
+              <CheckIcon sx={{ fontSize: 20, color: 'success.main' }} />
               <Box>
                 <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.7rem', mb: 0.25 }}>
                   Payment Status
                 </Typography>
                 <Chip 
-                  label="CONFIRMED"
+                  label="PAID"
                   size="small"
                   sx={{ 
-                    bgcolor: '#ff6f00', 
+                    bgcolor: 'success.main', 
                     color: 'white',
                     borderRadius: '6px', 
                     fontWeight: 600,
@@ -494,7 +501,7 @@ const ProfilePage = () => {
               {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label="First Name"
                     name="firstName"
@@ -504,7 +511,7 @@ const ProfilePage = () => {
                     disabled={!editMode}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label="Last Name"
                     name="lastName"
@@ -514,7 +521,7 @@ const ProfilePage = () => {
                     disabled={!editMode}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6} width={300}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label="Email"
                     name="email"
@@ -524,7 +531,7 @@ const ProfilePage = () => {
                     disabled={!editMode}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label="Phone Number"
                     name="phone_number"

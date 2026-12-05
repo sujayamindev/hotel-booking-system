@@ -87,27 +87,31 @@ const SignupPage = () => {
       alignItems: 'center',
       justifyContent: 'center',
       bgcolor: 'background.default',
+      // Space for the fixed header above and the footer below
+      pt: 12,
+      pb: 8,
     }}>
       {/* Left panel with image and message + signup card */}
       <Box
         sx={{
-          display: { xs: 'none', md: 'flex' },
+          // The form is always shown; the photo panel only appears from md up
+          display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'flex-start',
-          width: 950,
-          background: 'linear-gradient(rgba(0, 0, 0, 0.1),rgba(0, 0, 0, 0.6)), url(https://images.unsplash.com/photo-1506059612708-99d6c258160e)',
+          width: { xs: 'calc(100% - 32px)', md: 950 },
+          maxWidth: 950,
+          backgroundImage: { xs: 'none', md: 'linear-gradient(90deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.3) 70%, rgba(0, 0, 0, 0.2) 100%), url(https://images.unsplash.com/photo-1506059612708-99d6c258160e)' },
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          borderRadius: '20px 40px 40px 20px',
+          borderRadius: { xs: '20px', md: '20px 40px 40px 20px' },
           mr: 0,
-          mt: 7,
           boxShadow: '0px 4px 20px rgba(0, 0, 0, 0)',
           position: 'relative',
         }}
       >
         {/* Optional: left message overlay */}
-        <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', pl: 6 }}>
+        <Box sx={{ flex: 1, display: { xs: 'none', md: 'flex' }, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', pl: 6 }}>
           <Typography variant="h3" sx={{ color: ' #ffffff', fontWeight: 700, mb: 2}}>
             Join Us!
           </Typography>
@@ -120,8 +124,8 @@ const SignupPage = () => {
           sx={{
             p: 4,
             px: 5,
-            borderRadius: '0 20px 20px 0',
-            width: 500,
+            borderRadius: { xs: '20px', md: '0 20px 20px 0' },
+            width: { xs: '100%', md: 500 },
             maxWidth: '100%',
             display: 'flex',
             flexDirection: 'column',
@@ -131,7 +135,7 @@ const SignupPage = () => {
             background: 'rgb(255, 255, 255)',
             border: '1px solid rgba(0, 0, 0, 0.1)',
             boxShadow: '0px 4px 20px rgba(0, 0, 0, 0)',
-            ml: 'auto',
+            ml: { xs: 0, md: 'auto' },
           }}>
           <Typography variant="h4" sx={{ mb: 0, fontWeight: 700, color: 'primary.main', textAlign: 'left', alignSelf: 'flex-start' }}>
             Create Account
@@ -143,46 +147,46 @@ const SignupPage = () => {
           <form onSubmit={handleSubmit} style={{ width: '100%' }}>
             <Typography variant="h6" sx={{ mt: 1, mb: 1, ml: 0, textAlign: 'left', alignSelf: 'flex-start', color: 'primary.main' }}>Personal Information</Typography>
             <Grid container spacing={2} sx={{ mb: 2 }}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField size="small" label="First Name" name="firstName" value={form.firstName} onChange={handleChange} fullWidth required />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField size="small" label="Last Name" name="lastName" value={form.lastName} onChange={handleChange} fullWidth required />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField size="small" label="Email Address" name="email" type="email" value={form.email} onChange={handleChange} fullWidth required />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField size="small" label="Phone Number" name="phone1" type="tel" value={form.phone1} onChange={handleChange} fullWidth required />
               </Grid>
             </Grid>
             <Typography variant="h6" sx={{ mt: 1, mb: 1, ml: 0, textAlign: 'left', alignSelf: 'flex-start', color: 'primary.main' }}>Address Information</Typography>
             <Grid container spacing={2} sx={{ mb: 2 }}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField size="small" label="Street Address Line 1" name="street1" value={form.street1} onChange={handleChange} fullWidth required />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField size="small" label="Street Address Line 2" name="street2" value={form.street2} onChange={handleChange} fullWidth />
               </Grid>
-              <Grid item xs={12} sm={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <TextField size="small" label="City" name="city" value={form.city} onChange={handleChange} fullWidth required />
               </Grid>
-              <Grid item xs={12} sm={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <TextField size="small" label="State/Province" name="state" value={form.state} onChange={handleChange} fullWidth required />
               </Grid>
-              <Grid item xs={12} sm={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <TextField size="small" label="Postal Code" name="postalCode" value={form.postalCode} onChange={handleChange} fullWidth required />
               </Grid>
-              <Grid item xs={12} sm={12}>
+              <Grid size={{ xs: 12, sm: 12 }}>
                 <TextField size="small" label="Country" name="country" value={form.country} onChange={handleChange} fullWidth required />
               </Grid>
             </Grid>
             <Typography variant="h6" sx={{ mt: 1, mb: 1, ml: 0, textAlign: 'left', alignSelf: 'flex-start', color: 'primary.main' }}>Security Information</Typography>
             <Grid container spacing={2} sx={{ mb: 2 }}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField size="small" label="Password" name="password" type="password" value={form.password} onChange={handleChange} fullWidth required />
               </Grid>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField size="small" label="Confirm Password" name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} fullWidth required />
               </Grid>
             </Grid>

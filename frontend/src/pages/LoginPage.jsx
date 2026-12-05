@@ -50,25 +50,29 @@ const LoginPage = () => {
       alignItems: 'center',
       justifyContent: 'center',
       bgcolor: 'background.default',
+      // Space for the fixed header above and the footer below
+      pt: 12,
+      pb: 8,
     }}>
       <Box
         sx={{
-          display: { xs: 'none', md: 'flex' },
+          // The form is always shown; the photo panel only appears from md up
+          display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'flex-start',
-          width: 950,
-          background: 'linear-gradient(rgba(0, 0, 0, 0.1),rgba(0, 0, 0, 0.6)), url(https://images.unsplash.com/photo-1610641818989-c2051b5e2cfd)',
+          width: { xs: 'calc(100% - 32px)', md: 950 },
+          maxWidth: 950,
+          backgroundImage: { xs: 'none', md: 'linear-gradient(90deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.3) 70%, rgba(0, 0, 0, 0.2) 100%), url(https://images.unsplash.com/photo-1610641818989-c2051b5e2cfd)' },
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          borderRadius: '20px 40px 40px 20px',
+          borderRadius: { xs: '20px', md: '20px 40px 40px 20px' },
           mr: 0,
-          mt: 7,
           boxShadow: '0px 4px 20px rgba(0, 0, 0, 0)',
           position: 'relative',
         }}
       >
-        <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', pl: 6 }}>
+        <Box sx={{ flex: 1, display: { xs: 'none', md: 'flex' }, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', pl: 6 }}>
           <Typography variant="h3" sx={{ color: ' #ffffff', fontWeight: 700, mb: 2}}>
             Welcome Back!
           </Typography>
@@ -81,8 +85,8 @@ const LoginPage = () => {
           sx={{
             p: 4,
             px: 5,
-            borderRadius: '0 20px 20px 0',
-            width: 500,
+            borderRadius: { xs: '20px', md: '0 20px 20px 0' },
+            width: { xs: '100%', md: 500 },
             maxWidth: '100%',
             display: 'flex',
             flexDirection: 'column',
@@ -92,7 +96,7 @@ const LoginPage = () => {
             background: 'rgb(255, 255, 255)',
             border: '1px solid rgba(0, 0, 0, 0.1)',
             boxShadow: '0px 4px 20px rgba(0, 0, 0, 0)',
-            ml: 'auto',
+            ml: { xs: 0, md: 'auto' },
           }}>
           <Typography variant="h4" sx={{ mb: 0, fontWeight: 700, color: 'primary.main', textAlign: 'left', alignSelf: 'flex-start' }}>
             Sign In
