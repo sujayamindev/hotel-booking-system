@@ -37,7 +37,7 @@ A full-stack hotel booking app built as four Spring Boot microservices behind a 
 
 **Security**
 - JWT authentication issued by user-service and checked at the gateway
-- Role checks at the gateway: only admins can change hotels, room types and rooms or manage users; guests can read and edit only their own account
+- Role checks at the gateway and in the services: only admins can change hotels, room types and rooms, manage users, or see all bookings and payments; guests can read and edit only their own account and see only their own bookings and payments
 - New sign-ups are always guests; only an admin can create admins or change an account's type
 - The gateway passes the verified user id and type to the services (`X-Auth-User-Id`, `X-Auth-User-Type`) and strips any client-supplied copies; requests with path tricks (`;`, `//`, `..`, encoded slashes) are rejected
 - Passwords hashed with BCrypt
@@ -188,7 +188,7 @@ All requests go through the gateway. Paths below are relative to the gateway (`h
 
 | Method | Path | Purpose | Token |
 |---|---|---|---|
-| POST | `/api/create-booking` | Create a booking, record the payment and mark a room booked | Yes |
+| POST | `/api/create-booking` | Create a booking, record the payment and mark a room booked (for your own account; admins can book for anyone) | Yes |
 | GET | `/api/room-availability?hotelId=&checkIn=&checkOut=&guests=` | Room types with free rooms for a hotel, dates and guest count | No |
 | POST, PUT | `/api/room-types/manage`, `/api/room-types/manage/{id}` | Create or update a room type together with its rooms | Admin |
 
@@ -221,7 +221,7 @@ All requests go through the gateway. Paths below are relative to the gateway (`h
 
 All GET requests are public. POST, PUT and DELETE need an admin token.
 
-**booking-service** (`/api/booking-service`, token required)
+**booking-service** (`/api/booking-service`): admin only, except `GET /bookings/user/{your id}`
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -229,7 +229,7 @@ All GET requests are public. POST, PUT and DELETE need an admin token.
 | GET, PUT, DELETE | `/bookings/{id}` | One booking |
 | GET | `/bookings/user/{userId}`, `/bookings/hotel/{hotelId}`, `/bookings/availability` | Booking lookups |
 
-**payment-service** (`/api/payment-service`, token required)
+**payment-service** (`/api/payment-service`): admin only, except `GET /payments/user/{your id}`
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -290,7 +290,8 @@ Set the production database host and credentials in each service's `application-
 
 ## Known limitations
 
-- **Bookings and payments are not checked for ownership.** Any signed-in user can read another user's bookings or payments by id (for example `/api/booking-service/bookings/user/{userId}`). The gateway only checks ownership for user accounts.
+- **The price comes from the browser.** `create-booking` stores the amount the client sends instead of working it out from the room type's nightly rate.
+- **Room availability ignores dates.** Booking marks a physical room `BOOKED` permanently, so rooms run out after a few bookings even for different dates; and `create-booking` saves the booking and payment before it looks for a free room, which leaves orphan records when none is left.
 - **Payments are a mock.** No payment provider is called; every payment is saved as `PAID`.
 - **The JWT is kept in `localStorage`,** which is exposed to any script running on the page. An `httpOnly` cookie would be safer.
 - **No automated tests** beyond Spring's default context-load tests, and the frontend has no test script.
