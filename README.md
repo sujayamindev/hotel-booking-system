@@ -37,6 +37,9 @@ A full-stack hotel booking app built as four Spring Boot microservices behind a 
 
 **Security**
 - JWT authentication issued by user-service and checked at the gateway
+- Role checks at the gateway: only admins can change hotels, room types and rooms or manage users; guests can read and edit only their own account
+- New sign-ups are always guests; only an admin can create admins or change an account's type
+- The gateway passes the verified user id and type to the services (`X-Auth-User-Id`, `X-Auth-User-Type`) and strips any client-supplied copies; requests with path tricks (`;`, `//`, `..`, encoded slashes) are rejected
 - Passwords hashed with BCrypt
 - Secrets (database password, JWT key) come from `.env` and environment variables, never from the repository
 
@@ -117,7 +120,7 @@ docker exec -i hbs-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" < seed.sql
 | http://localhost:5173 | Frontend |
 | http://localhost:8086 | API gateway |
 
-Compose also publishes MySQL (3306) and each service (8081 to 8084) on the host. On a server, publish only the frontend and gateway, for example with a `docker-compose.override.yml`.
+Only these two ports are published. MySQL and the four services are reachable only inside the Compose network, so every request goes through the gateway's checks.
 
 ### Option B: Run each part locally
 
@@ -187,18 +190,20 @@ All requests go through the gateway. Paths below are relative to the gateway (`h
 |---|---|---|---|
 | POST | `/api/create-booking` | Create a booking, record the payment and mark a room booked | Yes |
 | GET | `/api/room-availability?hotelId=&checkIn=&checkOut=&guests=` | Room types with free rooms for a hotel, dates and guest count | No |
-| POST, PUT | `/api/room-types/manage`, `/api/room-types/manage/{id}` | Create or update a room type together with its rooms | Yes |
+| POST, PUT | `/api/room-types/manage`, `/api/room-types/manage/{id}` | Create or update a room type together with its rooms | Admin |
 
 **user-service** (`/api/user-service`)
 
 | Method | Path | Purpose | Token |
 |---|---|---|---|
-| POST | `/signup` | Register | No |
+| POST | `/signup` | Register (always a guest unless an admin calls it) | No |
 | POST | `/login` | Log in; returns a JWT and the user | No |
 | POST | `/logout` | Log out | No |
 | GET | `/me` | Current user from the token | Yes |
 | GET | `/validate-token` | Check a token | No |
-| GET, PUT, DELETE | `/users`, `/users/{userId}` | User admin | Yes |
+| GET | `/users` | List all users | Admin |
+| GET, PUT | `/users/{userId}` | Read or update an account (only an admin can change `userType`) | Owner or admin |
+| DELETE | `/users/{userId}` | Delete an account | Admin |
 
 **room-service** (`/api/room-service`)
 
@@ -214,7 +219,7 @@ All requests go through the gateway. Paths below are relative to the gateway (`h
 | GET | `/rooms/hotel/{hotelId}`, `/rooms/room-type/{roomTypeId}`, `/rooms/status?status=`, `/rooms/search?hotelId=&roomTypeId=&status=` | Room lookups |
 | PUT | `/rooms/updateStatus` | Change a room's status |
 
-GET requests to `/hotels` and `/room-types` are public. See [Known limitations](#known-limitations) for the write routes.
+All GET requests are public. POST, PUT and DELETE need an admin token.
 
 **booking-service** (`/api/booking-service`, token required)
 
@@ -285,7 +290,7 @@ Set the production database host and credentials in each service's `application-
 
 ## Known limitations
 
-- **Write routes are not all protected.** The gateway requires a token only for paths on its protected list. Creating, editing and deleting hotels, room types and rooms through `/api/room-service` works without a token, and no endpoint checks whether the caller is an admin. Admin screens are hidden in the frontend only.
+- **Bookings and payments are not checked for ownership.** Any signed-in user can read another user's bookings or payments by id (for example `/api/booking-service/bookings/user/{userId}`). The gateway only checks ownership for user accounts.
 - **Payments are a mock.** No payment provider is called; every payment is saved as `PAID`.
 - **The JWT is kept in `localStorage`,** which is exposed to any script running on the page. An `httpOnly` cookie would be safer.
 - **No automated tests** beyond Spring's default context-load tests, and the frontend has no test script.
