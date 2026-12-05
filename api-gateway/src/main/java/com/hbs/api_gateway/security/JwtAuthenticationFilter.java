@@ -24,8 +24,10 @@ import java.util.regex.Pattern;
  * Access rules:
  * - Public: login, signup, GET of hotels / room types / rooms / room availability, health checks.
  * - Admin only: any change to hotels, room types or rooms, room-type management, listing or deleting users.
- * - Owner or admin: reading or updating a single user (/api/user-service/users/{id}).
- * - Signed in: everything else under /api.
+ * - Owner or admin: reading or updating a single user (/api/user-service/users/{id}),
+ *   listing bookings or payments (/api/booking-service/bookings/user/{id}, /api/payment-service/payments/user/{id}).
+ * - Admin only: every other booking-service and payment-service route.
+ * - Signed in: everything else under /api (for example create-booking).
  *
  * The caller's verified identity is passed to the services in X-Auth-User-Id and X-Auth-User-Type.
  * Any client-supplied values for those headers are removed first, so services can trust them.
@@ -37,6 +39,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public static final String USER_TYPE_HEADER = "X-Auth-User-Type";
 
     private static final String USERS_PREFIX = "/api/user-service/users/";
+    private static final String BOOKING_SERVICE = "/api/booking-service/";
+    private static final String PAYMENT_SERVICE = "/api/payment-service/";
     private static final Pattern MULTIPLE_SLASHES = Pattern.compile("/{2,}");
 
     @Autowired
@@ -101,6 +105,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     return;
                 }
             }
+            // Bookings and payments: a non-admin may only list their own, by their own canonical id
+            if (!admin && (path.startsWith(BOOKING_SERVICE) || path.startsWith(PAYMENT_SERVICE))
+                    && !isOwnList(path, method, userId)) {
+                writeError(response, HttpServletResponse.SC_FORBIDDEN, "You can only view your own bookings and payments");
+                return;
+            }
         }
 
         if (signedIn) {
@@ -125,6 +135,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return path.startsWith("/api/room-service/") || path.equals("/api/room-availability");
         }
         return !path.startsWith("/api/");
+    }
+
+    /** GET /api/booking-service/bookings/user/{own id} or /api/payment-service/payments/user/{own id}. */
+    private boolean isOwnList(String path, String method, Integer userId) {
+        if (!"GET".equals(method)) {
+            return false;
+        }
+        for (String prefix : new String[]{BOOKING_SERVICE + "bookings/user/", PAYMENT_SERVICE + "payments/user/"}) {
+            String own = prefix + userId;
+            if (path.equals(own) || path.equals(own + "/")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Paths only admins may call. */

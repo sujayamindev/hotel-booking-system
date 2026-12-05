@@ -1,6 +1,7 @@
 package com.hbs.api_gateway.Controller;
 
 import com.hbs.api_gateway.config.ServiceUrlsConfig;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,7 +23,7 @@ public class CreateBookingController {
     private ServiceUrlsConfig serviceUrls;
 
     @PostMapping(path = "/api/create-booking")
-    public ResponseEntity<?> createBooking(@RequestBody Map<String, Object> bookingRequest) {
+    public ResponseEntity<?> createBooking(@RequestBody Map<String, Object> bookingRequest, HttpServletRequest request) {
 
         // Parse userId
         Object userIdObj = bookingRequest.get("userId");
@@ -38,6 +39,12 @@ public class CreateBookingController {
         }
         if (userId == null || userId == 0) {
             return ResponseEntity.badRequest().body("Missing or invalid userId");
+        }
+        // Users book for themselves; only an admin may book on someone else's behalf
+        Object callerId = request.getAttribute("userId");
+        boolean callerIsAdmin = "admin".equalsIgnoreCase(String.valueOf(request.getAttribute("userType")));
+        if (!callerIsAdmin && (callerId == null || !userId.equals(callerId))) {
+            return ResponseEntity.status(403).body("You can only book for your own account");
         }
 
         // Parse hotelId
