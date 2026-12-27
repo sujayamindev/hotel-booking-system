@@ -52,8 +52,8 @@
 🌐 SERVICE ENDPOINTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Frontend:        http://168.138.169.184
-API Gateway:     http://168.138.169.184:8080
+Frontend:        http://<server-address>
+API Gateway:     http://<server-address>:8080
 User Service:    http://localhost:8081
 Room Service:    http://localhost:8082
 Booking Service: http://localhost:8083
