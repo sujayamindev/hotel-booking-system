@@ -1,6 +1,6 @@
 # Sapphire Hotels: Hotel Booking System
 
-A full-stack hotel booking app built as four Spring Boot microservices behind a Spring Cloud Gateway, with a React and Material UI frontend. Guests search hotels and book rooms; admins manage hotels, room types, rooms, users, bookings and payments from a dashboard.
+A full-stack hotel booking app built as four Spring Boot microservices behind a Spring Cloud Gateway, with a React and Material UI frontend. Guests search hotels and book rooms; admins manage hotels, room types and users, and view rooms, bookings and payments, from a dashboard.
 
 ![Java 17](https://img.shields.io/badge/Java-17-007396?style=flat-square&logo=openjdk&logoColor=white) ![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?style=flat-square&logo=springboot&logoColor=white) ![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black) ![MUI 7](https://img.shields.io/badge/MUI-7-007FFF?style=flat-square&logo=mui&logoColor=white) ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white) ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
 
@@ -25,19 +25,19 @@ A full-stack hotel booking app built as four Spring Boot microservices behind a 
 **Guests**
 - Browse hotels and amenities on the home page, then search by city, dates and number of guests
 - See each room type's price for the stay, capacity, bed, size and amenities
-- Book a room through a single checkout (booking, payment and room status are handled in one gateway call)
+- Book a room through a single checkout (booking and payment are handled in one gateway call)
 - Sign up, log in, and see past and upcoming bookings on the profile page
 - Responsive layout from phones to large desktops
 
 **Admins**
 - Dashboard with totals (users, hotels, rooms, bookings, revenue), a room status chart and monthly bookings
-- Add, edit and delete hotels, room types, users and bookings; rooms are created from each room type's room count
-- Review rooms and payments
+- Add, edit and delete hotels, room types and users; rooms are created from each room type's room count
+- View rooms, bookings and payments
 - Filter any table by a chosen column
 
 **Security**
 - JWT authentication issued by user-service and checked at the gateway
-- Role checks at the gateway and in the services: only admins can change hotels, room types and rooms, manage users, or see all bookings and payments; guests can read and edit only their own account and see only their own bookings and payments
+- Role checks at the gateway, with owner checks in the user, booking and payment services: only admins can change hotels, room types and rooms, manage users, or see all bookings and payments; guests can read and edit only their own account and see only their own bookings and payments
 - New sign-ups are always guests; only an admin can create admins or change an account's type
 - The gateway passes the verified user id and type to the services (`X-Auth-User-Id`, `X-Auth-User-Type`) and strips any client-supplied copies; requests with path tricks (`;`, `//`, `..`, encoded slashes) are rejected
 - Passwords hashed with BCrypt
@@ -168,7 +168,7 @@ Values in the root `.env` file (see `.env.example`):
 | `JWT_SECRET` | user-service, api-gateway | JWT signing key, at least 32 characters; both must use the same value |
 | `MYSQL_ROOT_PASSWORD` | Docker Compose | Root password for the MySQL container, also passed to the services |
 | `VITE_API_BASE_URL` | Docker Compose (optional) | Gateway URL baked into the frontend build; defaults to `http://localhost:8086` |
-| `CORS_ALLOWED_ORIGINS` | Docker Compose (optional) | Origin allowed to call the gateway; defaults to `http://localhost:5173` |
+| `CORS_ALLOWED_ORIGINS` | Docker Compose (optional), api-gateway with the `prod` profile | Origin allowed to call the gateway; defaults to `http://localhost:5173` |
 
 Other settings, all with working local defaults:
 
@@ -277,7 +277,16 @@ hotel-booking-system/
 
 ## Deploying to a server
 
-The scripts in `deploy/` build and run the services as jars with the `prod` profile and serve the frontend build. They assume the repository is at `~/hotel-booking-system` and load `.env` from there.
+The scripts in `deploy/` build and run the services as jars with the `prod` profile and serve the frontend build. They assume the repository is at `~/hotel-booking-system` and load `.env` from there. Maven must be installed, because the scripts call `mvn` and not the wrapper.
+
+Before the first build:
+
+1. Set the production database host and credentials in each service's `application-prod.properties` or through environment variables.
+2. Set `VITE_API_BASE_URL` in `frontend/.env.production` to the public address of your gateway. It is built into the frontend, so rebuild after changing it.
+3. Set `CORS_ALLOWED_ORIGINS` in `.env` to the address the frontend is served from. Without it, the gateway only accepts `http://localhost:5173`.
+4. Block ports 8081 to 8084 from outside the server (see [Known limitations](#known-limitations)).
+
+Then:
 
 ```bash
 ./deploy/start-all-services.sh              # build everything, then start
@@ -286,10 +295,10 @@ The scripts in `deploy/` build and run the services as jars with the `prod` prof
 ./deploy/stop-all-services.sh
 ```
 
-Set the production database host and credentials in each service's `application-prod.properties` or through environment variables before starting.
-
 ## Known limitations
 
+- **The services trust the gateway.** room-service has no access check of its own, and the other services rely on the headers the gateway sets. With Docker Compose they are only reachable inside the Compose network. With Option B or the `deploy/` scripts, ports 8081 to 8084 listen on every network interface, so block them with a firewall or anyone who can reach them skips the gateway's checks.
+- **Bookings and payments are view-only in the dashboard.** Their Edit and Delete buttons show, but don't change anything yet.
 - **Two bookings at the same moment can overbook.** `create-booking` counts free rooms and then saves, with no lock or transaction across services, so simultaneous requests for the last room can both succeed.
 - **No room is assigned.** A booking reserves one room of a type for its dates; the physical room number is not recorded.
 - **Payments are a mock.** No payment provider is called; every payment is saved as `PAID`.

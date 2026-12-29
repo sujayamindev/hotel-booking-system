@@ -114,7 +114,7 @@ Frontend Build:  ~/hotel-booking-system/frontend/dist
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📚 Documentation: deploy/README.md
-🐛 Issues: Check logs first, then review ORACLE_DEPLOYMENT_GUIDE.md
+📚 Documentation: README.md, "Deploying to a server"
+🐛 Issues: Check the logs first
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
